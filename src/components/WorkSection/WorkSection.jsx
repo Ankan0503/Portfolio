@@ -8,11 +8,10 @@ export function WorkSection({ className = '', onBackToTop, isActive = false }) {
   const fallback = useMotionValue(1);
   const progress = heroScroll ?? fallback;
 
-  // Editorial ivory canvas rises smoothly upward into sharp focus out of the warm solar bloom
+  // Editorial ivory canvas blooms smoothly forward from soft focus into crisp clarity
   const sectionOpacity = useTransform(progress, [0.42, 0.72, 0.92], [0, 0.84, 1]);
-  const imgY = useTransform(progress, [0.42, 1], ['6svh', '0svh']);
-  const imgScale = useTransform(progress, [0.42, 1], [1.09, 1]);
-  const blurPx = useTransform(progress, [0.42, 0.86], [14, 0]);
+  const imgScale = useTransform(progress, [0.42, 1], [1.14, 1]);
+  const blurPx = useTransform(progress, [0.42, 0.86], [16, 0]);
   const imgFilter = useMotionTemplate`blur(${blurPx}px)`;
 
   // Subtle back-to-top button settles in cleanly once inside Work
@@ -35,7 +34,6 @@ export function WorkSection({ className = '', onBackToTop, isActive = false }) {
         alt="Minimalist warm ivory editorial portfolio background"
         className="work-section__bg"
         style={{
-          y: imgY,
           scale: imgScale,
           filter: imgFilter,
         }}

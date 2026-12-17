@@ -89,17 +89,14 @@ export default function App() {
     ['#0b0b0d', '#241108', '#8f3f13', '#df8548', '#f2e8de', '#f7f1eb'],
   );
 
-  // Expanding solar shockwave rings + sunlit peach-ivory bloom rising smoothly upward
+  // Expanding solar shockwave rings + sunlit peach-ivory bloom radiating from center
   const ring1Scale = useTransform(smoothProgress, [0.1, 0.68], [0.42, 3.1]);
-  const ring1Y = useTransform(smoothProgress, [0.1, 0.68], ['0svh', '-14svh']);
   const ring1Opacity = useTransform(smoothProgress, [0.1, 0.34, 0.66], [0, 0.85, 0]);
 
   const ring2Scale = useTransform(smoothProgress, [0.2, 0.82], [0.28, 3.4]);
-  const ring2Y = useTransform(smoothProgress, [0.2, 0.82], ['0svh', '-18svh']);
   const ring2Opacity = useTransform(smoothProgress, [0.2, 0.48, 0.82], [0, 0.72, 0]);
 
   const bloomScale = useTransform(smoothProgress, [0.22, 0.78], [0.85, 1.35]);
-  const bloomY = useTransform(smoothProgress, [0.22, 0.78], ['4svh', '-8svh']);
   const bloomOpacity = useTransform(smoothProgress, [0.22, 0.54, 0.86], [0, 0.92, 0]);
 
   const stopScrollAnimation = useCallback(() => {
@@ -214,17 +211,17 @@ export default function App() {
             {/* Concentric Portal Shockwave Rings, Floating Motes & Sunlit Bloom */}
             <motion.div
               className="portal-shockwave-ring"
-              style={{ scale: ring1Scale, y: ring1Y, opacity: ring1Opacity }}
+              style={{ scale: ring1Scale, opacity: ring1Opacity }}
               aria-hidden="true"
             />
             <motion.div
               className="portal-shockwave-ring portal-shockwave-ring--soft"
-              style={{ scale: ring2Scale, y: ring2Y, opacity: ring2Opacity }}
+              style={{ scale: ring2Scale, opacity: ring2Opacity }}
               aria-hidden="true"
             />
             <motion.div
               className="portal-light-bloom"
-              style={{ scale: bloomScale, y: bloomY, opacity: bloomOpacity }}
+              style={{ scale: bloomScale, opacity: bloomOpacity }}
               aria-hidden="true"
             />
             {PORTAL_MOTES.map((mote) => (

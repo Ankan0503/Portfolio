@@ -6,8 +6,8 @@ import './EnergyRing.css';
 
 /**
  * Reusable Phase 3 3D Liquid-Glass EnergyRing component.
- * Both 'back' and 'front' segments share identical scroll transforms so the
- * continuous elliptical ring never splits apart and ascends upward as one unit.
+ * Only the ring moves straight upward during transition, with identical transforms
+ * for both 'back' and 'front' segments so the continuous loop stays intact.
  */
 export function EnergyRing({ layer = 'front', className = '' }) {
   const containerRef = useRef(null);
@@ -15,10 +15,10 @@ export function EnergyRing({ layer = 'front', className = '' }) {
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
-  // Identical curves for both 'back' and 'front' keep the 3D ring unified without breaking
-  const y = useTransform(progress, [0, 0.62], ['0svh', '-26svh']);
-  const scale = useTransform(progress, [0, 0.62], [1, 1.18]);
-  const opacity = useTransform(progress, [0.16, 0.6], [1, 0]);
+  // Identical pure upward motion for both halves so the ring ascends intact
+  const y = useTransform(progress, [0, 0.64], ['0svh', '-28svh']);
+  const scale = useTransform(progress, [0, 0.64], [1, 1.16]);
+  const opacity = useTransform(progress, [0.16, 0.62], [1, 0]);
 
   useEffect(() => {
     const el = containerRef.current;
