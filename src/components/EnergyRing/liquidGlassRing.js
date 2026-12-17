@@ -1,14 +1,8 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-
-export type RingLayer = 'back' | 'front';
-
-export interface LiquidGlassRingHandle {
-  dispose: () => void;
-}
 
 const ORBIT_RX = 4.65;
 const ORBIT_RY = 2.16;
@@ -26,9 +20,9 @@ const COLOR_BRIGHT_HIGHLIGHT = new THREE.Color('#FFF0D5');
 const COLOR_MAGENTA_REFLECT = new THREE.Color('#EC3BBD');
 const COLOR_VIOLET_REFLECT = new THREE.Color('#762BFF');
 
-let cachedSoftwareWebGL: boolean | null = null;
+let cachedSoftwareWebGL = null;
 
-function detectSoftwareWebGL(): boolean {
+function detectSoftwareWebGL() {
   if (cachedSoftwareWebGL !== null) return cachedSoftwareWebGL;
   try {
     const canvas = document.createElement('canvas');
@@ -54,7 +48,7 @@ function detectSoftwareWebGL(): boolean {
  * in its exact fixed position and shape, passing behind the upper torso (z < 0)
  * and across the front T-shirt (z > 0).
  */
-function sampleOrbitPoint(u: number, target: THREE.Vector3): THREE.Vector3 {
+function sampleOrbitPoint(u, target) {
   const x = ORBIT_RX * Math.cos(u);
   const y = ORBIT_RY * Math.sin(u);
   const z = 0.04 * Math.sin(2 * u);
@@ -65,11 +59,11 @@ function sampleOrbitPoint(u: number, target: THREE.Vector3): THREE.Vector3 {
  * Builds a closed, continuous, seamless circular-cross-section elliptical tube
  * with strictly uniform cylindrical diameter along its entire path.
  */
-function createLiquidGlassRibbonGeometry(): THREE.BufferGeometry {
-  const positions: number[] = [];
-  const circumDirs: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
+function createLiquidGlassRibbonGeometry() {
+  const positions = [];
+  const circumDirs = [];
+  const uvs = [];
+  const indices = [];
 
   const center = new THREE.Vector3();
   const prevPt = new THREE.Vector3();
@@ -169,10 +163,10 @@ function createLiquidGlassRibbonGeometry(): THREE.BufferGeometry {
  * for broad, curved liquid-glass specular reflections.
  */
 function createStudioCardTexture(
-  innerHex: string,
-  midHex: string,
-  outerRgba: string,
-): THREE.CanvasTexture {
+  innerHex,
+  midHex,
+  outerRgba,
+) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 128;
@@ -197,13 +191,13 @@ function createStudioCardTexture(
  * - Rich translucent amber-orange wrap fills (darker below for 3D underside contrast)
  * - Subtle pink & violet grazing studio accents
  */
-function createLiquidGlassEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+function createLiquidGlassEnvironment(renderer) {
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color('#040100');
 
-  const createdGeos: THREE.BufferGeometry[] = [];
-  const createdMats: THREE.Material[] = [];
-  const createdTex: THREE.Texture[] = [];
+  const createdGeos = [];
+  const createdMats = [];
+  const createdTex = [];
 
   const warmStripTex = createStudioCardTexture('#FFF0D5', '#FFB454', 'rgba(255, 114, 0, 0)');
   const amberStripTex = createStudioCardTexture('#FF8C1A', '#FF7200', 'rgba(40, 10, 0, 0)');
@@ -213,13 +207,13 @@ function createLiquidGlassEnvironment(renderer: THREE.WebGLRenderer): THREE.Text
   createdTex.push(warmStripTex, amberStripTex, deepAmberTex, violetCardTex, pinkCardTex);
 
   const addPanel = (
-    w: number,
-    h: number,
-    tex: THREE.Texture,
-    colorHex: string,
-    intensity: number,
-    pos: [number, number, number],
-    lookAt: [number, number, number] = [0, 0, 0],
+    w,
+    h,
+    tex,
+    colorHex,
+    intensity,
+    pos,
+    lookAt = [0, 0, 0],
   ) => {
     const geo = new THREE.PlaneGeometry(w, h);
     const mat = new THREE.MeshBasicMaterial({
@@ -274,9 +268,9 @@ function createLiquidGlassEnvironment(renderer: THREE.WebGLRenderer): THREE.Text
  * - 100% seamless across front/back clipping planes
  */
 function createMoltenLiquidGlassMaterial(
-  layer: RingLayer,
-  timeUniform: { value: number },
-): THREE.MeshPhysicalMaterial {
+  layer,
+  timeUniform,
+) {
   const isFront = layer === 'front';
   const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, isFront ? 1 : -1), 0);
 
@@ -475,15 +469,15 @@ function createMoltenLiquidGlassMaterial(
  * for either the 'back' (behind character) or 'front' (in front of torso) depth layer.
  */
 export function mountLiquidGlassRing(
-  container: HTMLElement,
-  layer: RingLayer,
-): LiquidGlassRingHandle {
+  container,
+  layer,
+) {
   const isSoftwareGl = detectSoftwareWebGL();
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let renderer: THREE.WebGLRenderer;
+  let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
@@ -556,9 +550,9 @@ export function mountLiquidGlassRing(
   scene.add(ringGroup);
 
   // Restrained optical specular polish bloom (never blows out or brightens hero)
-  let composer: EffectComposer | null = null;
-  let bloomPass: UnrealBloomPass | null = null;
-  let renderTarget: THREE.WebGLRenderTarget | null = null;
+  let composer = null;
+  let bloomPass = null;
+  let renderTarget = null;
 
   if (!isSoftwareGl && renderer.capabilities.isWebGL2) {
     try {
@@ -582,7 +576,7 @@ export function mountLiquidGlassRing(
       composer.addPass(renderPass);
 
       bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.036, 0.16, 0.78);
-      const tintPalette: [number, number, number][] = [
+      const tintPalette = [
         [1.0, 0.80, 0.46],
         [1.0, 0.60, 0.18],
         [0.95, 0.45, 0.06],
@@ -643,14 +637,14 @@ export function mountLiquidGlassRing(
   const resizeObserver = new ResizeObserver(updateSize);
   resizeObserver.observe(container);
 
-  const renderFrame = (elapsedSec: number) => {
+  const renderFrame = (elapsedSec) => {
     if (disposed || contextLost) return;
     // Use shared wall-clock seconds so 'back' and 'front' canvases stay 100% synchronized
     const t = elapsedSec;
     const phase = ((t % ORBIT_DURATION_SEC) / ORBIT_DURATION_SEC) * Math.PI * 2;
     timeUniform.value = t;
 
-    // Full-swing vertical float and smooth right-to-left / left-to-right tilt across 0°
+    // Full-swing vertical float and smooth right-to-left / left-to-right tilt across 0Â°
     ringGroup.position.y = -1.05 + 0.16 * Math.sin(t * 0.82);
     ringGroup.rotation.z = THREE.MathUtils.degToRad(2 + 18 * Math.sin(t * 0.45));
     ringGroup.rotation.x = THREE.MathUtils.degToRad(-58 + 2.5 * Math.cos(t * 0.62));
@@ -667,9 +661,9 @@ export function mountLiquidGlassRing(
     }
   };
 
-  const afterDraw = (cb: () => void) => {
+  const afterDraw = (cb) => {
     if (disposed) return;
-    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const gl = renderer.getContext();
     if (gl && typeof gl.fenceSync === 'function') {
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
@@ -705,7 +699,7 @@ export function mountLiquidGlassRing(
     }
   };
 
-  const onContextLost = (e: Event) => {
+  const onContextLost = (e) => {
     e.preventDefault();
     contextLost = true;
     cancelAnimationFrame(frameId);
