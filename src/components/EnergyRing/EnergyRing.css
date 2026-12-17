@@ -3,6 +3,22 @@
    Independent Back (behind character) and Front (in front of character) canvases.
    ========================================================================== */
 
+.hero-energy-ring-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.hero-energy-ring-stage--back {
+  z-index: 8;
+}
+
+.hero-energy-ring-stage--front {
+  z-index: 12;
+}
+
 .hero-energy-ring {
   position: absolute;
   left: 50%;
@@ -14,14 +30,6 @@
   pointer-events: none;
   user-select: none;
   overflow: visible;
-}
-
-.hero-energy-ring--back {
-  z-index: 8;
-}
-
-.hero-energy-ring--front {
-  z-index: 12;
 }
 
 /* Tablet scaling */

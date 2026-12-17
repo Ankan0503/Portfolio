@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { useHeroScroll } from '../../context/HeroScrollContext';
 import './Navbar.css';
 
 const NAV_ITEMS = ['HOME', 'WORK', 'ABOUT', 'CONTACT'];
@@ -13,6 +15,13 @@ const NAV_ITEMS = ['HOME', 'WORK', 'ABOUT', 'CONTACT'];
 export function Navbar({ initialActive = 'HOME', onNavigate }) {
   const [activeItem, setActiveItem] = useState(initialActive);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const heroScroll = useHeroScroll();
+  const fallback = useMotionValue(0);
+  const progress = heroScroll ?? fallback;
+
+  const y = useTransform(progress, [0, 0.28], [0, -28]);
+  const opacity = useTransform(progress, [0.02, 0.26], [1, 0]);
 
   const handleSelect = (item) => {
     setActiveItem(item);
@@ -44,7 +53,7 @@ export function Navbar({ initialActive = 'HOME', onNavigate }) {
   }, [mobileOpen]);
 
   return (
-    <header className="portfolio-header">
+    <motion.header className="portfolio-header" style={{ y, opacity }}>
       {/* Left Branding Zone: AG/ + Horizontal Line */}
       <div className="portfolio-brand">
         <a
@@ -126,7 +135,7 @@ export function Navbar({ initialActive = 'HOME', onNavigate }) {
           })}
         </ul>
       </nav>
-    </header>
+    </motion.header>
   );
 }
 

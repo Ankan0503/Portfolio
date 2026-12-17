@@ -8,3 +8,4 @@ export { HeroNameTypography } from './HeroNameTypography/HeroNameTypography';
 export { Navbar } from './Navbar/Navbar';
 export { ScrollIndicator } from './ScrollIndicator/ScrollIndicator';
 export { SocialLinks } from './SocialLinks/SocialLinks';
+export { WorkSection } from './WorkSection/WorkSection';

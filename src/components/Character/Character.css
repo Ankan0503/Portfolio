@@ -3,6 +3,14 @@
    Kept separate from Phase 1 background styles in src/index.css.
    ========================================================================== */
 
+.hero-character-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 .hero-character {
   position: absolute;
   left: 50%;
@@ -13,7 +21,6 @@
   max-width: none;
   object-fit: contain;
   object-position: center bottom;
-  z-index: 10;
   pointer-events: none;
   user-select: none;
   display: block;

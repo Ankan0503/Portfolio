@@ -1,3 +1,5 @@
+import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { useHeroScroll } from '../../context/HeroScrollContext';
 import './HeroNameTypography.css';
 
 function EditorialWord({ text, variant }) {
@@ -19,8 +21,8 @@ function EditorialWord({ text, variant }) {
 /**
  * Reusable HeroNameTypography component.
  * Renders "ANKAN" (upper-left, layered behind character) and "GIRI" (lower-right,
- * layered in the foreground across the character's T-shirt) as oversized, straight,
- * horizontal editorial typography.
+ * layered in the foreground across the character's T-shirt) with smooth upward
+ * parallax during scroll transition.
  */
 export function HeroNameTypography({
   firstName = 'ANKAN',
@@ -32,9 +34,19 @@ export function HeroNameTypography({
   const showLast = part === 'both' || part === 'last';
   const layerClass = part === 'last' ? 'hero-name--foreground' : '';
 
+  const heroScroll = useHeroScroll();
+  const fallback = useMotionValue(0);
+  const progress = heroScroll ?? fallback;
+
+  const isForeground = part === 'last';
+  const y = useTransform(progress, [0, 0.52], ['0svh', isForeground ? '-24svh' : '-18svh']);
+  const scale = useTransform(progress, [0, 0.52], [1, isForeground ? 1.06 : 0.98]);
+  const opacity = useTransform(progress, [0.06, isForeground ? 0.48 : 0.42], [1, 0]);
+
   return (
-    <section
+    <motion.section
       className={`hero-name ${layerClass} ${className}`.trim()}
+      style={{ y, scale, opacity }}
       aria-label={showFirst ? `${firstName} ${lastName}` : undefined}
       aria-hidden={!showFirst ? true : undefined}
     >
@@ -55,7 +67,7 @@ export function HeroNameTypography({
           <EditorialWord text={lastName} variant="last" />
         </div>
       )}
-    </section>
+    </motion.section>
   );
 }
 

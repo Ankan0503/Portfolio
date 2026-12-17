@@ -1,0 +1,56 @@
+.work-section {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.work-section__bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, filter;
+}
+
+/* Subtle editorial back-to-top control tucked neatly in the bottom-right corner */
+.work-section__back-btn {
+  position: absolute;
+  right: clamp(24px, 3vw, 44px);
+  bottom: clamp(24px, 3.2vw, 44px);
+  z-index: 35;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(247, 241, 235, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(53, 35, 30, 0.16);
+  color: #35231e;
+  cursor: pointer;
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    color 250ms ease,
+    transform 250ms ease;
+}
+
+.work-section__back-btn:hover {
+  background-color: #f2e8de;
+  border-color: #e87524;
+  color: #e87524;
+  transform: translateY(-2px);
+}
+
+.work-section__back-btn:focus-visible {
+  outline: 2px solid #e87524;
+  outline-offset: 3px;
+}

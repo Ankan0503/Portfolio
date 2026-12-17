@@ -7,25 +7,68 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
-    background-color: #0d0d0f;
-    overflow: hidden;
+    min-height: 100%;
+    background-color: #0b0b0d;
+    overflow-x: clip;
   }
 }
 
 /* ==========================================================================
-   HeroBackground — Phase 1 Atmospheric Canvas, Halo & Corner Markers
-   Isolated styling for the reusable background component.
+   Sticky Cinema Stage — Zero-Seam Portal Morph from Hero to Work
    ========================================================================== */
 
-.hero-bg {
+.portfolio-cinema-stage {
   position: relative;
-  width: 100vw;
+  width: 100%;
+  height: 260svh;
+}
+
+.portfolio-cinema-anchor {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.portfolio-cinema-anchor--home {
+  top: 0;
+  height: 1px;
+}
+
+.portfolio-cinema-anchor--work {
+  bottom: 0;
+  height: 100svh;
+}
+
+.portfolio-cinema-viewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
   height: 100svh;
   min-height: 100vh;
   overflow: hidden;
-  background-color: #0d0d0f;
   isolation: isolate;
+}
+
+.portfolio-cinema-viewport--work .portfolio-header,
+.portfolio-cinema-viewport--work .hero-audio,
+.portfolio-cinema-viewport--work .hero-intro,
+.portfolio-cinema-viewport--work .hero-scroll {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ==========================================================================
+   HeroBackground — Phase 1 Atmospheric Canvas, Halo & Corner Markers
+   ========================================================================== */
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: transparent;
 }
 
 /* Layer 1: Base dark gradient (upper ~35% predominantly near-black #0B0B0D) */
@@ -123,6 +166,14 @@
 }
 
 /* Central Orange Halo Disc — luminous primary studio light source */
+.hero-bg__halo-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 .hero-bg__halo {
   position: absolute;
   left: 49.5%;
@@ -132,7 +183,6 @@
   max-width: 76svh;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  z-index: 5;
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 42%,
@@ -149,6 +199,73 @@
     0 0 150px rgba(255, 114, 0, 0.18),
     0 0 220px rgba(232, 102, 0, 0.10),
     inset 0 0 36px rgba(255, 178, 86, 0.24);
+}
+
+/* Portal Shockwave Rings, Floating Light Motes & Sunlit Peach-Ivory Bloom */
+.portal-shockwave-ring {
+  position: absolute;
+  left: 49.5%;
+  top: 40%;
+  width: 44vw;
+  max-width: 78svh;
+  aspect-ratio: 1 / 1;
+  margin-left: calc(-0.5 * min(44vw, 78svh));
+  margin-top: calc(-0.5 * min(44vw, 78svh));
+  border-radius: 50%;
+  z-index: 16;
+  pointer-events: none;
+  border: 2px solid rgba(255, 168, 92, 0.72);
+  box-shadow:
+    0 0 42px rgba(255, 120, 31, 0.55),
+    0 0 110px rgba(243, 197, 168, 0.48),
+    inset 0 0 48px rgba(255, 178, 110, 0.35);
+  will-change: transform, opacity;
+}
+
+.portal-shockwave-ring--soft {
+  border-width: 1.5px;
+  border-color: rgba(247, 241, 235, 0.8);
+  box-shadow:
+    0 0 65px rgba(243, 197, 168, 0.65),
+    0 0 150px rgba(255, 120, 31, 0.35);
+}
+
+.portal-light-bloom {
+  position: absolute;
+  inset: -12%;
+  z-index: 17;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 52% 40%,
+      rgba(247, 241, 235, 0.92) 0%,
+      rgba(243, 197, 168, 0.78) 28%,
+      rgba(255, 120, 31, 0.42) 56%,
+      rgba(232, 117, 36, 0) 82%
+    ),
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(255, 120, 31, 0.55) 0%,
+      rgba(232, 117, 36, 0.25) 38%,
+      rgba(247, 241, 235, 0) 72%
+    );
+  filter: blur(28px);
+  will-change: transform, opacity;
+}
+
+.portal-mote {
+  position: absolute;
+  border-radius: 50%;
+  z-index: 17;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 244, 230, 0.95) 0%,
+    rgba(255, 152, 72, 0.62) 45%,
+    rgba(232, 117, 36, 0) 100%
+  );
+  filter: blur(2px);
+  will-change: transform, opacity;
 }
 
 /* Decorative Corner Markers */

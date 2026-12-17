@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { useHeroScroll } from '../../context/HeroScrollContext';
 import './AudioPlayer.css';
 
 const DEFAULT_TRACK_SRC = '/audio/ashke.mp3';
@@ -16,6 +18,13 @@ export function AudioPlayer({
   const audioRef = useRef(null);
   const [isMuted, setIsMuted] = useState(true);
   const [hasError, setHasError] = useState(false);
+
+  const heroScroll = useHeroScroll();
+  const fallback = useMotionValue(0);
+  const progress = heroScroll ?? fallback;
+
+  const y = useTransform(progress, [0, 0.28], [0, -24]);
+  const opacity = useTransform(progress, [0.02, 0.26], [1, 0]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -53,7 +62,7 @@ export function AudioPlayer({
   };
 
   return (
-    <div className={`hero-audio ${className}`.trim()}>
+    <motion.div className={`hero-audio ${className}`.trim()} style={{ y, opacity }}>
       <audio
         ref={audioRef}
         src={src}
@@ -85,7 +94,7 @@ export function AudioPlayer({
           {isMuted ? 'MUTED' : title.toUpperCase()}
         </span>
       </button>
-    </div>
+    </motion.div>
   );
 }
 

@@ -1,15 +1,27 @@
 import { ChevronDown } from 'lucide-react';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { useHeroScroll } from '../../context/HeroScrollContext';
 import './ScrollIndicator.css';
 
 /**
  * Reusable Phase 4 minimal futuristic vertical scroll indicator.
- * Scrolls smoothly to the next existing section below the hero if present;
- * does not invent a destination when no next section exists yet.
+ * Uses Framer Motion smooth scroll callback when provided, falling back to
+ * scrolling smoothly to the next section below the hero.
  */
-export function ScrollIndicator({ targetId, className = '' }) {
-  const handleScrollClick = () => {
-    if (typeof document === 'undefined') return;
+export function ScrollIndicator({ targetId, onScrollExplore, className = '' }) {
+  const heroScroll = useHeroScroll();
+  const fallback = useMotionValue(0);
+  const progress = heroScroll ?? fallback;
 
+  const opacity = useTransform(progress, [0, 0.22], [1, 0]);
+
+  const handleScrollClick = () => {
+    if (onScrollExplore) {
+      onScrollExplore(targetId);
+      return;
+    }
+
+    if (typeof document === 'undefined') return;
     const explicitTarget = targetId ? document.getElementById(targetId) : null;
     const heroEl = document.querySelector('main.hero-bg');
     const nextSection =
@@ -22,8 +34,9 @@ export function ScrollIndicator({ targetId, className = '' }) {
   };
 
   return (
-    <button
+    <motion.button
       type="button"
+      style={{ opacity }}
       className={`hero-scroll ${className}`.trim()}
       onClick={handleScrollClick}
       aria-label="Scroll to explore"
@@ -38,7 +51,7 @@ export function ScrollIndicator({ targetId, className = '' }) {
       <span className="hero-scroll__chevron" aria-hidden="true">
         <ChevronDown size={13} strokeWidth={2} />
       </span>
-    </button>
+    </motion.button>
   );
 }
 
