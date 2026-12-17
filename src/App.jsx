@@ -1,10 +1,11 @@
-﻿/**
+/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
 
 import { useCallback, useState } from 'react';
 import {
+  AudioPlayer,
   AvailabilityStatus,
   Character,
   EnergyRing,
@@ -44,6 +45,7 @@ export default function App() {
         onNavigate={(item) => navigateToSection(item, false)}
       />
       <AvailabilityStatus />
+      <AudioPlayer />
       <EnergyRing layer="back" />
       <HeroNameTypography part="first" />
       <Character />

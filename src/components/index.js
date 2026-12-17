@@ -1,4 +1,5 @@
-﻿export { AvailabilityStatus } from './AvailabilityStatus/AvailabilityStatus';
+export { AudioPlayer } from './AudioPlayer/AudioPlayer';
+export { AvailabilityStatus } from './AvailabilityStatus/AvailabilityStatus';
 export { Character } from './Character/Character';
 export { EnergyRing } from './EnergyRing/EnergyRing';
 export { HeroBackground } from './HeroBackground/HeroBackground';
