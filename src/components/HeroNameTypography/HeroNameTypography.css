@@ -1,0 +1,254 @@
+/* ==========================================================================
+   HeroNameTypography — Phase 2.1 Oversized Editorial Typography ("ANKAN GIRI")
+   Straight, horizontal, monumental Archivo Black lettering layered cleanly
+   behind the central character and front orbital ring.
+   Zero modifications to Phase 1 background, character, orbital ring, or navbar.
+   ========================================================================== */
+
+.hero-name {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Foreground layering for GIRI so it always sits cleanly above both the character's
+   T-shirt and the front orbital ring, remaining 100% readable */
+.hero-name--foreground {
+  z-index: 13;
+}
+
+.hero-name__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Horizontal anchor wrappers — zero rotation, zero tilt, zero perspective distortion */
+.hero-name__slot {
+  position: absolute;
+  will-change: clip-path, transform, opacity;
+}
+
+/* Upper-left anchor: ANKAN — clears navbar, extends horizontally behind character hair/head */
+.hero-name__slot--first {
+  top: clamp(106px, 14.5svh, 165px);
+  left: clamp(30px, 3.8vw, 76px);
+  animation: heroNameRevealLeftToRight 900ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+/* Lower-right foreground anchor: GIRI — positioned on the right side on desktop,
+   overlapping cleanly over the T-shirt in the foreground on smaller viewports */
+.hero-name__slot--last {
+  right: clamp(30px, 3.8vw, 76px);
+  bottom: clamp(40px, 7.5svh, 102px);
+  animation: heroNameRevealRightToLeft 900ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+/* Directional editorial reveal: ANKAN left-to-right */
+@keyframes heroNameRevealLeftToRight {
+  0% {
+    opacity: 0.15;
+    clip-path: inset(-12% 100% -18% -6%);
+    transform: translate3d(-24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(-12% -6% -18% -6%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Directional editorial reveal: GIRI right-to-left */
+@keyframes heroNameRevealRightToLeft {
+  0% {
+    opacity: 0.15;
+    clip-path: inset(-12% -6% -18% 100%);
+    transform: translate3d(24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(-12% -6% -18% -6%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Editorial Word Container */
+.hero-name__word {
+  position: relative;
+  display: inline-block;
+  font-family: 'Archivo Black', 'Space Grotesk', sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* ANKAN & GIRI: matched editorial scale so all 5 letters of ANKAN remain visible */
+.hero-name__word--first,
+.hero-name__word--last {
+  font-size: clamp(6rem, 7.8vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+}
+
+/* Subtle 6px extrusion (#29202E) + restrained violet ambient shadow */
+.hero-name__extrusion {
+  display: inline-block;
+  color: #29202e;
+  padding: 0.04em 0.06em;
+  margin: -0.04em -0.06em;
+  text-shadow:
+    1px 1px 0 #29202e,
+    2px 2px 0 #29202e,
+    3px 3px 0 #29202e,
+    4px 4px 0 #29202e,
+    5px 5px 0 #29202e,
+    6px 6px 0 #29202e,
+    0 12px 28px rgba(139, 43, 226, 0.25),
+    0 6px 18px rgba(11, 11, 13, 0.45);
+}
+
+/* Clean, bright, mostly flat warm ivory front surface (#F5F1E8 -> #DCD2C5)
+   with very restrained #FF7518 orange reflection facing the central glow */
+.hero-name__face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  padding: 0.04em 0.06em;
+  margin: -0.04em -0.06em;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-name__word--first .hero-name__face {
+  background-image:
+    radial-gradient(
+      ellipse 42% 68% at 96% 86%,
+      rgba(255, 117, 24, 0.18) 0%,
+      rgba(255, 117, 24, 0.06) 45%,
+      rgba(255, 117, 24, 0) 78%
+    ),
+    linear-gradient(
+      180deg,
+      #f5f1e8 0%,
+      #f5f1e8 36%,
+      #ebe3d6 70%,
+      #dcd2c5 100%
+    );
+}
+
+.hero-name__word--last .hero-name__face {
+  background-image:
+    radial-gradient(
+      ellipse 46% 72% at 6% 18%,
+      rgba(255, 117, 24, 0.2) 0%,
+      rgba(255, 117, 24, 0.07) 45%,
+      rgba(255, 117, 24, 0) 78%
+    ),
+    linear-gradient(
+      180deg,
+      #f5f1e8 0%,
+      #f5f1e8 36%,
+      #ebe3d6 70%,
+      #dcd2c5 100%
+    );
+}
+
+/* ==========================================================================
+   Responsive Scaling — Compact Desktop, Tablet & Mobile
+   ========================================================================== */
+
+/* Compact desktop (1025px–1320px): smooth proportional scale, begins riding over T-shirt */
+@media (max-width: 1320px) {
+  .hero-name__slot--last {
+    right: clamp(28px, 4.5vw, 60px);
+    bottom: clamp(44px, 8.5svh, 104px);
+  }
+
+  .hero-name__word--first,
+  .hero-name__word--last {
+    font-size: clamp(5rem, 7.6vw, 6.75rem);
+  }
+}
+
+/* Tablet: horizontal alignment preserved, GIRI sits clearly over the T-shirt */
+@media (max-width: 1024px) {
+  .hero-name__slot--first {
+    top: clamp(92px, 12.5svh, 130px);
+    left: clamp(22px, 3.5vw, 44px);
+  }
+
+  .hero-name__slot--last {
+    right: clamp(24px, 5.5vw, 60px);
+    bottom: clamp(44px, 9svh, 96px);
+  }
+
+  .hero-name__word--first,
+  .hero-name__word--last {
+    font-size: clamp(3.5rem, 7.8vw, 5.25rem);
+  }
+
+  .hero-name__extrusion {
+    text-shadow:
+      1px 1px 0 #29202e,
+      2px 2px 0 #29202e,
+      3px 3px 0 #29202e,
+      4px 4px 0 #29202e,
+      5px 5px 0 #29202e,
+      0 10px 22px rgba(139, 43, 226, 0.24),
+      0 5px 14px rgba(11, 11, 13, 0.42);
+  }
+}
+
+/* Mobile: straight, readable, zero clipping, central character clearly visible */
+@media (max-width: 640px) {
+  .hero-name__slot--first {
+    top: clamp(82px, 11svh, 106px);
+    left: 5vw;
+  }
+
+  .hero-name__slot--last {
+    right: clamp(20px, 6vw, 38px);
+    bottom: clamp(36px, 7.5svh, 68px);
+  }
+
+  .hero-name__word--first,
+  .hero-name__word--last {
+    font-size: clamp(2.5rem, 10.5vw, 3.75rem);
+    letter-spacing: -0.025em;
+  }
+
+  .hero-name__extrusion {
+    text-shadow:
+      1px 1px 0 #29202e,
+      2px 2px 0 #29202e,
+      3px 3px 0 #29202e,
+      4px 4px 0 #29202e,
+      0 8px 18px rgba(139, 43, 226, 0.22),
+      0 4px 12px rgba(11, 11, 13, 0.4);
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .hero-name__slot--first,
+  .hero-name__slot--last {
+    animation: none;
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+  }
+}

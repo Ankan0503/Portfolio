@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useState } from 'react';
-import { Character, HeroBackground, Navbar } from './components';
+import { Character, HeroBackground, HeroNameTypography, Navbar } from './components';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('HOME');
@@ -33,7 +33,9 @@ export default function App() {
         initialActive={activeSection}
         onNavigate={(item) => navigateToSection(item, false)}
       />
+      <HeroNameTypography part="first" />
       <Character />
+      <HeroNameTypography part="last" />
     </HeroBackground>
   );
 }
