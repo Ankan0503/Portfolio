@@ -1,7 +1,9 @@
-﻿export { Character } from './Character/Character';
+﻿export { AvailabilityStatus } from './AvailabilityStatus/AvailabilityStatus';
+export { Character } from './Character/Character';
 export { EnergyRing } from './EnergyRing/EnergyRing';
 export { HeroBackground } from './HeroBackground/HeroBackground';
 export { HeroIntro } from './HeroIntro/HeroIntro';
 export { HeroNameTypography } from './HeroNameTypography/HeroNameTypography';
 export { Navbar } from './Navbar/Navbar';
+export { ScrollIndicator } from './ScrollIndicator/ScrollIndicator';
 export { SocialLinks } from './SocialLinks/SocialLinks';

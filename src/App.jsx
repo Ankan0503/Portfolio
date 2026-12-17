@@ -5,12 +5,14 @@
 
 import { useCallback, useState } from 'react';
 import {
+  AvailabilityStatus,
   Character,
   EnergyRing,
   HeroBackground,
   HeroIntro,
   HeroNameTypography,
   Navbar,
+  ScrollIndicator,
   SocialLinks,
 } from './components';
 
@@ -41,6 +43,7 @@ export default function App() {
         initialActive={activeSection}
         onNavigate={(item) => navigateToSection(item, false)}
       />
+      <AvailabilityStatus />
       <EnergyRing layer="back" />
       <HeroNameTypography part="first" />
       <Character />
@@ -49,6 +52,7 @@ export default function App() {
       <HeroIntro onNavigate={(item) => navigateToSection(item, true)}>
         <SocialLinks />
       </HeroIntro>
+      <ScrollIndicator />
     </HeroBackground>
   );
 }

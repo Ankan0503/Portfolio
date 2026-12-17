@@ -1,0 +1,199 @@
+/* ==========================================================================
+   ScrollIndicator — Phase 4 Minimal Futuristic Vertical Scroll Indicator
+   Anchored cleanly along the far right edge of the hero section,
+   clear of the orbital ring, GIRI typography, and navbar.
+   ========================================================================== */
+
+.hero-scroll {
+  position: absolute;
+  right: clamp(35px, 2.8vw, 45px);
+  top: 52%;
+  transform: translateY(-50%);
+  z-index: 14;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  user-select: none;
+  pointer-events: auto;
+  color: #a9a29d;
+}
+
+.hero-scroll:focus-visible {
+  outline: 2px solid #ff8a32;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Vertical 90-degree rotated uppercase label */
+.hero-scroll__text {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #a9a29d;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  white-space: nowrap;
+  transition: color 250ms ease;
+}
+
+.hero-scroll:hover .hero-scroll__text {
+  color: #f5f1e8;
+}
+
+/* Track wrapper (wide enough for 3px runner + glow without clipping) */
+.hero-scroll__track {
+  position: relative;
+  width: 9px;
+  height: 55px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 1px centered base line */
+.hero-scroll__line {
+  width: 1px;
+  height: 100%;
+  background-color: #665044;
+  display: block;
+}
+
+/* 3px x 12px glowing orange indicator traveling smoothly down the line */
+.hero-scroll__runner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 12px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background-color: #ff7518;
+  box-shadow:
+    0 0 7px rgba(255, 117, 24, 0.82),
+    0 0 14px rgba(255, 117, 24, 0.38);
+  will-change: transform, opacity;
+  animation: heroScrollRunner 1.5s ease-in-out infinite;
+}
+
+@keyframes heroScrollRunner {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(43px);
+    opacity: 0;
+  }
+}
+
+/* Tiny downward chevron below the line */
+.hero-scroll__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff7518;
+  margin-top: -4px;
+  transition: transform 250ms ease;
+}
+
+.hero-scroll:hover .hero-scroll__chevron {
+  transform: translateY(2px);
+}
+
+/* ==========================================================================
+   Responsive Positioning — Tablet & Mobile (Zero Overlap, Zero Overflow)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .hero-scroll {
+    right: 22px;
+    top: 44%;
+    gap: 10px;
+  }
+
+  .hero-scroll__track {
+    height: 44px;
+  }
+
+  @keyframes heroScrollRunner {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(32px);
+      opacity: 0;
+    }
+  }
+}
+
+/* Mobile: tucked cleanly in the open upper-right negative space clear of ANKAN, intro, character & GIRI */
+@media (max-width: 640px) {
+  .hero-scroll {
+    right: 14px;
+    top: clamp(92px, 18svh, 150px);
+    transform: none;
+    gap: 8px;
+    padding: 4px;
+  }
+
+  .hero-scroll__text {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+  }
+
+  .hero-scroll__track {
+    height: 36px;
+  }
+
+  @keyframes heroScrollRunner {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll__runner {
+    animation: none;
+    transform: translateY(18px);
+    opacity: 0.9;
+  }
+
+  .hero-scroll__text,
+  .hero-scroll__chevron {
+    transition: none;
+  }
+}
