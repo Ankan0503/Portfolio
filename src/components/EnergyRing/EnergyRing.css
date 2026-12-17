@@ -1,0 +1,47 @@
+/* ==========================================================================
+   EnergyRing — Phase 3 3D WebGL Liquid-Glass Elliptical Orbit
+   Independent Back (behind character) and Front (in front of character) canvases.
+   ========================================================================== */
+
+.hero-energy-ring {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  height: 100svh;
+  width: 177.78svh;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.hero-energy-ring--back {
+  z-index: 8;
+}
+
+.hero-energy-ring--front {
+  z-index: 12;
+}
+
+/* Tablet scaling */
+@media (max-width: 1024px) {
+  .hero-energy-ring {
+    top: auto;
+    bottom: 4svh;
+    width: min(118vw, 155svh);
+    height: auto;
+    aspect-ratio: 1600 / 900;
+  }
+}
+
+/* Mobile scaling */
+@media (max-width: 640px) {
+  .hero-energy-ring {
+    top: auto;
+    bottom: 9svh;
+    width: 126vw;
+    height: auto;
+    aspect-ratio: 1600 / 900;
+  }
+}

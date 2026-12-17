@@ -4,7 +4,13 @@
  */
 
 import { useCallback, useState } from 'react';
-import { Character, HeroBackground, HeroNameTypography, Navbar } from './components';
+import {
+  Character,
+  EnergyRing,
+  HeroBackground,
+  HeroNameTypography,
+  Navbar,
+} from './components';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('HOME');
@@ -33,9 +39,11 @@ export default function App() {
         initialActive={activeSection}
         onNavigate={(item) => navigateToSection(item, false)}
       />
+      <EnergyRing layer="back" />
       <HeroNameTypography part="first" />
       <Character />
       <HeroNameTypography part="last" />
+      <EnergyRing layer="front" />
     </HeroBackground>
   );
 }
