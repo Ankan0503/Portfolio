@@ -1,0 +1,6 @@
+{
+  "name": "AG/ Portfolio",
+  "description": "Futuristic developer portfolio — Phase 1 atmospheric background and central halo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
