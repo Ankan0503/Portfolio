@@ -1,0 +1,81 @@
+/* ==========================================================================
+   SocialLinks — Phase 6 Minimal Social Media Links
+   Flows directly beneath the HeroIntro CTA buttons on the left editorial rail
+   so it never overlaps the buttons, corner bracket, or orbital ring at any size.
+   ========================================================================== */
+
+.hero-socials {
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  pointer-events: auto;
+}
+
+.hero-socials__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  margin: -4px;
+  background: transparent;
+  border: 0;
+  color: #e5dfd7;
+  text-decoration: none;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 8px rgba(11, 11, 13, 0.85));
+  transition:
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+.hero-socials__link:hover {
+  color: #ff7518;
+  transform: translateY(-2px);
+}
+
+.hero-socials__link:focus-visible {
+  outline: 2px solid #ff8a32;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.hero-socials__icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+@media (max-width: 1024px) {
+  .hero-socials {
+    margin-top: 22px;
+    gap: 22px;
+  }
+
+  .hero-socials__icon {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-socials {
+    margin-top: 18px;
+    gap: 22px;
+  }
+
+  .hero-socials__icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-socials__link {
+    transition: color 200ms ease;
+  }
+
+  .hero-socials__link:hover {
+    transform: none;
+  }
+}

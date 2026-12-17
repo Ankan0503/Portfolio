@@ -1,0 +1,265 @@
+/* ==========================================================================
+   HeroIntro — Phase 3 Introductory Text & Call-to-Action Buttons
+   Positioned in the left-side negative space directly beneath ANKAN,
+   clear of the central character and the lower-left orbital ring sweep.
+   Isolated styling — zero changes to existing hero phases.
+   ========================================================================== */
+
+.hero-intro {
+  position: absolute;
+  left: clamp(30px, 3.8vw, 76px);
+  top: calc(
+    clamp(106px, 14.5svh, 165px) +
+    0.88 * clamp(6rem, 7.8vw, 9rem) +
+    clamp(24px, 3.2svh, 38px)
+  );
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: auto;
+  animation: heroIntroFadeIn 750ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+
+@keyframes heroIntroFadeIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Minimal intro label + 6px static orange circular indicator */
+.hero-intro__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.hero-intro__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #ff7518;
+  flex-shrink: 0;
+}
+
+.hero-intro__label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff7518;
+}
+
+/* Description paragraph */
+.hero-intro__description {
+  margin: 0 0 24px;
+  max-width: 340px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #d6d1cc;
+  text-shadow: 0 1px 10px rgba(11, 11, 13, 0.65);
+}
+
+/* CTA Button Row */
+.hero-intro__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Shared CTA base */
+.hero-intro__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 15px 23px;
+  border-radius: 3px;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    color 250ms ease;
+}
+
+.hero-intro__cta:focus-visible {
+  outline: 2px solid #ff8a32;
+  outline-offset: 3px;
+}
+
+/* Primary CTA: EXPLORE MY WORK */
+.hero-intro__cta--primary {
+  background-color: #ff7518;
+  border: 1px solid #ff7518;
+  color: #0b0b0d;
+  font-weight: 700;
+}
+
+.hero-intro__cta--primary:hover {
+  background-color: #ff8a32;
+  border-color: #ff8a32;
+}
+
+.hero-intro__cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: transform 250ms ease;
+}
+
+.hero-intro__cta--primary:hover .hero-intro__cta-arrow {
+  transform: translateX(4px);
+}
+
+/* Secondary CTA: LET'S CONNECT */
+.hero-intro__cta--secondary {
+  background-color: transparent;
+  border: 1px solid rgba(245, 241, 232, 0.45);
+  color: #f5f1e8;
+  font-weight: 600;
+}
+
+.hero-intro__cta--secondary:hover {
+  border-color: #ff7518;
+  color: #ff8a32;
+}
+
+/* ==========================================================================
+   Responsive Scaling — Compact Desktop, Tablet & Mobile
+   Synced precisely with ANKAN typography breakpoints in HeroNameTypography.css
+   ========================================================================== */
+
+/* Compact desktop (1025px–1320px) */
+@media (max-width: 1320px) {
+  .hero-intro {
+    top: calc(
+      clamp(106px, 14.5svh, 165px) +
+      0.88 * clamp(5rem, 7.6vw, 6.75rem) +
+      clamp(20px, 2.8svh, 32px)
+    );
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .hero-intro {
+    left: clamp(22px, 3.5vw, 44px);
+    top: calc(
+      clamp(92px, 12.5svh, 130px) +
+      0.88 * clamp(3.5rem, 7.8vw, 5.25rem) +
+      clamp(18px, 2.5svh, 28px)
+    );
+  }
+
+  .hero-intro__eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .hero-intro__description {
+    max-width: 300px;
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 20px;
+  }
+
+  .hero-intro__actions {
+    gap: 12px;
+  }
+
+  .hero-intro__cta {
+    padding: 13px 18px;
+    font-size: 12.5px;
+  }
+}
+
+/* Small Tablet / Large Mobile */
+@media (max-width: 768px) {
+  .hero-intro__description {
+    max-width: 265px;
+  }
+
+  .hero-intro__actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .hero-intro {
+    left: 5vw;
+    top: calc(
+      clamp(82px, 11svh, 106px) +
+      0.88 * clamp(2.5rem, 10.5vw, 3.75rem) +
+      14px
+    );
+    max-width: min(280px, 78vw);
+  }
+
+  .hero-intro__eyebrow {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .hero-intro__label {
+    font-size: 12px;
+    letter-spacing: 0.07em;
+  }
+
+  .hero-intro__description {
+    max-width: 260px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    text-shadow: 0 2px 14px rgba(11, 11, 13, 0.92);
+  }
+
+  .hero-intro__actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .hero-intro__cta {
+    min-height: 44px;
+    padding: 12px 18px;
+    font-size: 12px;
+  }
+
+  .hero-intro__cta--secondary {
+    background-color: rgba(11, 11, 13, 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-intro__cta,
+  .hero-intro__cta-arrow {
+    transition: none;
+  }
+}

@@ -8,8 +8,10 @@ import {
   Character,
   EnergyRing,
   HeroBackground,
+  HeroIntro,
   HeroNameTypography,
   Navbar,
+  SocialLinks,
 } from './components';
 
 export default function App() {
@@ -44,6 +46,9 @@ export default function App() {
       <Character />
       <HeroNameTypography part="last" />
       <EnergyRing layer="front" />
+      <HeroIntro onNavigate={(item) => navigateToSection(item, true)}>
+        <SocialLinks />
+      </HeroIntro>
     </HeroBackground>
   );
 }
