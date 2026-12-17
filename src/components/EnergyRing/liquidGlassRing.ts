@@ -1,4 +1,4 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -12,7 +12,7 @@ export interface LiquidGlassRingHandle {
 
 const ORBIT_RX = 4.65;
 const ORBIT_RY = 2.16;
-const BASE_RADIUS = 0.245;
+const BASE_RADIUS = 0.305;
 const TUBULAR_SEGMENTS = 384;
 const RADIAL_SEGMENTS = 96;
 const ORBIT_DURATION_SEC = 20;
@@ -650,10 +650,10 @@ export function mountLiquidGlassRing(
     const phase = ((t % ORBIT_DURATION_SEC) / ORBIT_DURATION_SEC) * Math.PI * 2;
     timeUniform.value = t;
 
-    // Full-swing vertical float and smooth right-to-left / left-to-right tilt across 0Â°
-    ringGroup.position.y = -1.12;
-    ringGroup.rotation.z = THREE.MathUtils.degToRad(18);
-    ringGroup.rotation.x = THREE.MathUtils.degToRad(-58);
+    // Full-swing vertical float and smooth right-to-left / left-to-right tilt across 0°
+    ringGroup.position.y = -1.05 + 0.16 * Math.sin(t * 0.82);
+    ringGroup.rotation.z = THREE.MathUtils.degToRad(2 + 18 * Math.sin(t * 0.45));
+    ringGroup.rotation.x = THREE.MathUtils.degToRad(-58 + 2.5 * Math.cos(t * 0.62));
 
     // Smooth, gentle studio highlight glide across the wet molten-glass surface
     goldGlideLight.position.x = -4.8 * Math.cos(phase);
