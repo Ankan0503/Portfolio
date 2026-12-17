@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { HeroBackground } from './components';
+
 export default function App() {
-  return <main className="min-h-screen bg-[#0d0d0f]" />;
+  return <HeroBackground />;
 }

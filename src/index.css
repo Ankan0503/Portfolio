@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @layer base {
   html,
@@ -10,5 +10,225 @@
     height: 100%;
     background-color: #0d0d0f;
     overflow: hidden;
+  }
+}
+
+/* ==========================================================================
+   HeroBackground — Phase 1 Atmospheric Canvas, Halo & Corner Markers
+   Isolated styling for the reusable background component.
+   ========================================================================== */
+
+.hero-bg {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #0d0d0f;
+  isolation: isolate;
+}
+
+/* Layer 1: Base dark gradient (upper ~35% predominantly near-black #0B0B0D) */
+.hero-bg__base {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #0b0b0d 0%,
+    #0b0b0d 24%,
+    #0d0d0f 40%,
+    #0d0d0f 75%,
+    #140f0c 100%
+  );
+}
+
+/* Layer 2: Central and lower-middle warm dark-brown/orange atmospheric illumination */
+.hero-bg__warm-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 48% 42% at 49.5% 40%,
+      rgba(255, 114, 0, 0.24) 0%,
+      rgba(168, 68, 10, 0.18) 38%,
+      rgba(54, 24, 10, 0.10) 66%,
+      rgba(11, 11, 13, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 72% 46% at 50% 68%,
+      rgba(92, 42, 10, 0.68) 0%,
+      rgba(58, 28, 10, 0.50) 32%,
+      rgba(32, 20, 14, 0.36) 58%,
+      rgba(11, 11, 13, 0) 86%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 11, 13, 0) 0%,
+      rgba(11, 11, 13, 0) 36%,
+      rgba(32, 20, 14, 0.42) 66%,
+      rgba(78, 36, 8, 0.58) 89%,
+      rgba(84, 39, 8, 0.72) 100%
+    );
+}
+
+/* Layer 3: Bottom radial orange floor illumination with smooth outer falloff */
+.hero-bg__bottom-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 60% 32% at 50% 102%,
+      rgba(255, 114, 0, 0.88) 0%,
+      rgba(232, 117, 0, 0.76) 18%,
+      rgba(169, 74, 0, 0.58) 42%,
+      rgba(84, 39, 8, 0.34) 66%,
+      rgba(32, 20, 14, 0.12) 84%,
+      rgba(11, 11, 13, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 98% 38% at 50% 104%,
+      rgba(232, 117, 0, 0.48) 0%,
+      rgba(169, 74, 0, 0.38) 32%,
+      rgba(84, 39, 8, 0.24) 60%,
+      rgba(32, 20, 14, 0.10) 82%,
+      rgba(11, 11, 13, 0) 100%
+    );
+}
+
+/* Upper corner vignette safeguard to keep upper 35% and upper corners deeply dark */
+.hero-bg__upper-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 50% 42% at 0% 0%,
+      #0b0b0d 0%,
+      rgba(11, 11, 13, 0.72) 48%,
+      rgba(11, 11, 13, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 50% 42% at 100% 0%,
+      #0b0b0d 0%,
+      rgba(11, 11, 13, 0.72) 48%,
+      rgba(11, 11, 13, 0) 100%
+    );
+}
+
+/* Central Orange Halo Disc — luminous primary studio light source */
+.hero-bg__halo {
+  position: absolute;
+  left: 49.5%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  width: 42vw;
+  max-width: 76svh;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    #ff9a36 0%,
+    #ff8618 26%,
+    #ff7200 58%,
+    #e66000 84%,
+    #c94d00 100%
+  );
+  border: 1.5px solid rgba(255, 182, 92, 0.72);
+  box-shadow:
+    0 0 28px rgba(255, 154, 54, 0.36),
+    0 0 78px rgba(255, 114, 0, 0.30),
+    0 0 150px rgba(255, 114, 0, 0.18),
+    0 0 220px rgba(232, 102, 0, 0.10),
+    inset 0 0 36px rgba(255, 178, 86, 0.24);
+}
+
+/* Decorative Corner Markers */
+.hero-bg__corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.85;
+  border-color: #eaeaea;
+  border-style: solid;
+  border-width: 0;
+  border-radius: 0;
+}
+
+.hero-bg__corner--tl {
+  top: 22px;
+  left: 22px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.hero-bg__corner--tr {
+  top: 22px;
+  right: 22px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.hero-bg__corner--bl {
+  bottom: 22px;
+  left: 22px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.hero-bg__corner--br {
+  bottom: 22px;
+  right: 22px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+/* Responsive halo scaling for tablets and mobile */
+@media (max-width: 1024px) {
+  .hero-bg__halo {
+    width: 56vw;
+    max-width: 68svh;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-bg__halo {
+    width: 74vw;
+    max-width: 60svh;
+  }
+
+  .hero-bg__corner {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hero-bg__corner--tl {
+    top: 16px;
+    left: 16px;
+  }
+
+  .hero-bg__corner--tr {
+    top: 16px;
+    right: 16px;
+  }
+
+  .hero-bg__corner--bl {
+    bottom: 16px;
+    left: 16px;
+  }
+
+  .hero-bg__corner--br {
+    bottom: 16px;
+    right: 16px;
   }
 }
