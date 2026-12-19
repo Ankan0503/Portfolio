@@ -824,7 +824,7 @@ export function FilmCanister3D({
       if (m && m.boxH > 0 && m.maxCanW > 0) {
         const pxPerUnit = m.boxH / VISIBLE_WORLD_H;
         const desiredFullDiameterWorld = m.maxCanW / Math.max(1, pxPerUnit);
-        widthMatch = Math.max(0.55, Math.min(1.5, desiredFullDiameterWorld / (BASE_R * 2)));
+        widthMatch = Math.max(0.38, Math.min(1.5, desiredFullDiameterWorld / (BASE_R * 2)));
       }
       const fixedR = BASE_R * widthMatch;
 

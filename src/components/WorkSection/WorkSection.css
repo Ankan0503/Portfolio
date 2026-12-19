@@ -2674,6 +2674,12 @@
 
   .froll-controls {
     padding: 0 14px;
+    gap: 12px;
+  }
+
+  .froll-spool-stamp-dom {
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
   }
 
   .mockup-stage {
@@ -2786,6 +2792,33 @@
   .reel-rec-dot {
     width: 5px;
     height: 5px;
+  }
+
+  .froll-controls {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .froll-stops {
+    flex-wrap: nowrap;
+    gap: 4px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .froll-stops::-webkit-scrollbar {
+    display: none;
+  }
+
+  .froll-stop-btn {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  .pinboard__grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 
   .froll-card {
@@ -2968,19 +3001,35 @@
 
 @media (max-height: 560px) and (orientation: landscape) {
   .work-editorial {
-    margin-top: 14svh;
+    margin-top: 12svh;
   }
 
   .reel-intro {
-    padding: 8px clamp(16px, 3vw, 36px) 2px;
+    padding: 6px clamp(14px, 3vw, 36px) 2px;
   }
 
   .reel-intro__heading {
-    font-size: clamp(2rem, 6.4vw, 3.1rem);
+    font-size: clamp(1.85rem, 6vw, 2.9rem);
+  }
+
+  .reel-intro__description {
+    font-size: 0.92rem;
+    margin-top: 2px;
+  }
+
+  .froll-stage {
+    padding: 0 0 4px;
   }
 
   .froll-controls {
+    margin-top: 6px;
     margin-bottom: 2px;
+    gap: 8px 16px;
+  }
+
+  .froll-spool-stamp-dom {
+    font-size: 8px;
+    letter-spacing: 0.04em;
   }
 }
 

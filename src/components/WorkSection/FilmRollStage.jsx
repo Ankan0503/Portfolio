@@ -127,26 +127,28 @@ export function FilmRollStage({
     const wide = W >= 1680;
     const short = vH < 520;
 
-    // Stationary rigid upright 35mm metal canister on the left — scales cleanly with screen size
-    const maxCanW = compact
-      ? clamp(Math.round(W * 0.22), 70, 98)
-      : tablet
-        ? clamp(Math.round(W * 0.18), 138, 184)
-        : wide
-          ? clamp(Math.round(W * 0.14), 210, 284)
-          : clamp(Math.round(W * 0.15), 165, 224);
-
     // Total stage height guarantees 100% visibility of top rewind knob, top cap, body, bottom cap & shadow
-    const H = compact
-      ? clamp(Math.round(vH * 0.52), 308, 396)
-      : tablet
-        ? clamp(Math.round(vH * 0.50), 420, 510)
-        : wide
-          ? clamp(Math.round(vH * 0.58), 540, 650)
-          : clamp(Math.round(vH * 0.60), 460, 560);
+    const H = short
+      ? clamp(Math.round(vH * 0.68), 240, 320)
+      : compact
+        ? clamp(Math.round(vH * 0.46), 288, 368)
+        : tablet
+          ? clamp(Math.round(vH * 0.48), 400, 490)
+          : wide
+            ? clamp(Math.round(vH * 0.56), 540, 620)
+            : clamp(Math.round(vH * 0.58), 420, 540);
 
     // Exact 3D-to-DOM vertical projection using CANISTER_3D_METRICS (zero clipping!)
     const { BODY_H, CAP_H, KNOB_H, VISIBLE_WORLD_H, LOOK_Y } = CANISTER_3D_METRICS;
+    const estCanH = Math.round(H * (BODY_H / VISIBLE_WORLD_H));
+
+    // Stationary rigid upright 35mm metal canister on the left — authentic Kodak proportions across all screens
+    const maxCanW = short
+      ? clamp(Math.round(estCanH * 0.48), 72, 110)
+      : compact
+        ? clamp(Math.round(Math.min(estCanH * 0.46, W * 0.27)), 74, 115)
+        : clamp(Math.round(estCanH * 0.49), 130, 212);
+
     const pxPerUnit = H / VISIBLE_WORLD_H;
     const toPxY = (wy) => H / 2 - (wy - LOOK_Y) * pxPerUnit;
 
@@ -160,7 +162,16 @@ export function FilmRollStage({
     const topPad = Math.max(8, Math.round(toPxY(BODY_H / 2 + CAP_H + KNOB_H + 0.045)));
 
     // Pin canister horizontal center axis firmly on the left side — NEVER moves!
-    const leftEdgeMargin = tiny ? 8 : compact ? 10 : wide ? clamp(W * 0.036, 48, 86) : clamp(W * 0.034, 24, 62);
+    // Extra mobile/short breathing room accounts for the crimped end-caps (~7-9% wider than cylinder body).
+    const leftEdgeMargin = tiny
+      ? 22
+      : short
+        ? clamp(Math.round(W * 0.034), 24, 36)
+        : compact
+          ? clamp(Math.round(W * 0.045), 22, 32)
+          : wide
+            ? clamp(W * 0.036, 48, 86)
+            : clamp(W * 0.034, 24, 62);
     const canCenterX = Math.round(leftEdgeMargin + maxCanW / 2);
 
     const pClamped = clamp(winding, 0, 1);
@@ -179,25 +190,30 @@ export function FilmRollStage({
     const thicknessRatio = Math.sqrt(1 - pClamped * (1 - minCoilRatio * minCoilRatio));
 
     // Straight film strip sits comfortably inside the rigid canister body height & velvet jaws
-    const stripInsetY = Math.round(Math.max(compact || short ? 14 : 20, canH * 0.08));
+    const stripInsetY = Math.round(Math.max(compact || short ? 10 : 18, canH * (compact || short ? 0.065 : 0.08)));
     const stripTopY = canBodyTop + stripInsetY;
     const stripH = canH - stripInsetY * 2;
-    const railPadY = tiny || short ? 14 : compact ? 16 : wide ? 28 : 22;
+    const railPadY = tiny || short ? 10 : compact ? 14 : wide ? 26 : 20;
     const cardH = stripH - railPadY * 2;
-    const availRightW = W - leftEdgeMargin - maxCanW;
-    const idealShotH = Math.max(104, cardH - (compact ? 60 : 80));
+    const availRightW = Math.max(180, W - leftEdgeMargin - maxCanW - (compact || short ? 14 : 28));
+    const cardChromeH = compact || short ? 54 : 74;
+    const cardPadX = compact || short ? 14 : 28;
+    const idealShotH = Math.max(66, cardH - cardChromeH);
+    const idealCardW = Math.round(idealShotH * 1.6 + cardPadX);
     const cardW = compact
-      ? clamp(Math.round(availRightW - 14), 210, 380)
-      : tablet
-        ? clamp(Math.round(idealShotH * 1.6 + 28), 300, Math.max(300, availRightW - 36))
-        : wide
-          ? clamp(Math.round(idealShotH * 1.6 + 30), 420, 680)
-          : clamp(Math.round(idealShotH * 1.6 + 28), 320, 520);
+      ? clamp(idealCardW, 176, Math.max(176, availRightW))
+      : short
+        ? clamp(idealCardW, 196, Math.max(196, availRightW))
+        : tablet
+          ? clamp(idealCardW, 256, Math.min(availRightW, 380))
+          : wide
+            ? clamp(idealCardW, 360, Math.min(availRightW, 560))
+            : clamp(idealCardW, 260, Math.min(availRightW, 440));
 
-    const tongueLen = tiny ? 58 : compact ? 76 : tablet ? 124 : wide ? 184 : 150;
-    const frameGap = tiny ? 16 : compact ? 22 : tablet ? 38 : wide ? 72 : 54;
-    const startPadAfterLip = tiny ? 8 : compact ? 12 : wide ? 40 : 28;
-    const tailPadBehindLast = compact ? 44 : wide ? 156 : 116;
+    const tongueLen = tiny ? 54 : short ? 68 : compact ? 74 : tablet ? 118 : wide ? 176 : 144;
+    const frameGap = tiny ? 14 : short ? 18 : compact ? 20 : tablet ? 36 : wide ? 68 : 50;
+    const startPadAfterLip = tiny ? 8 : short || compact ? 12 : wide ? 38 : 26;
+    const tailPadBehindLast = short || compact ? 40 : wide ? 148 : 112;
 
     // Frame positions measured backwards from the leading right tip:
     // Leader tongue -> Frame 01 .. Frame 05 (pinned GitHub projects)
@@ -210,7 +226,7 @@ export function FilmRollStage({
       };
     });
 
-    const minExposed = compact ? tongueLen + 2 : tongueLen + 8;
+    const minExposed = short || compact ? tongueLen + 2 : tongueLen + 8;
     const lastSpan = frameSpans[frameSpans.length - 1];
     const maxExposed = lastSpan.distFromTipEnd + tailPadBehindLast;
     // Soft rubber-band stretch past ends (damped tanh-like pull)
@@ -321,6 +337,7 @@ export function FilmRollStage({
       W,
       H,
       compact,
+      short,
       canCenterX,
       canW,
       maxCanW,
@@ -363,13 +380,18 @@ export function FilmRollStage({
   milestonesRef.current = geom.milestones;
 
   // Mount 3D canvas strictly to full stage height H at top: 0 so NOTHING ever clips!
-  const canisterBoxW = Math.round(geom.maxCanW * 2.05);
+  const canisterBoxW = Math.round(geom.maxCanW * 1.85);
   const canisterBoxH = geom.H;
   canisterMetricsRef.current = {
     maxCanW: geom.maxCanW,
     canH: geom.canH,
     boxH: canisterBoxH,
   };
+
+  // Wake 3D canister on viewport resize so widthMatch updates even while idle
+  useEffect(() => {
+    canisterApiRef.current?.wake?.();
+  }, [stageWidth, viewportH, geom.maxCanW, geom.H]);
 
   // Track active frame accurately across ALL projects (previously hardcoded for 3)
   const syncActiveIndex = useCallback(
@@ -1034,7 +1056,7 @@ export function FilmRollStage({
           aria-hidden="true"
           style={{
             left: `${Math.round(geom.canCenterX)}px`,
-            top: `${Math.max(geom.botCapPx + 14, geom.H - 20)}px`,
+            top: `${Math.min(geom.H - 14, geom.botCapPx + (geom.compact || geom.short ? 5 : 10))}px`,
           }}
         >
           {Math.round((1 - geom.pClamped) * 100)}% COIL
@@ -1046,12 +1068,12 @@ export function FilmRollStage({
             type="button"
             className="froll-prompt froll-prompt--side is-visible"
             style={{
-              left: `${Math.round(Math.min(geom.W - (geom.compact ? 118 : 158), geom.tipX + (geom.compact ? 10 : 18)))}px`,
+              left: `${Math.round(Math.min(geom.W - (geom.compact || geom.short ? 114 : 158), geom.tipX + (geom.compact || geom.short ? 10 : 18)))}px`,
               top: `${Math.round(geom.stripTopY + geom.stripH * 0.25)}px`,
             }}
             onClick={() => stepMilestone(1)}
           >
-            <MoveHorizontal size={geom.compact ? 12 : 14} strokeWidth={2.2} />
+            <MoveHorizontal size={geom.compact || geom.short ? 12 : 14} strokeWidth={2.2} />
             <span>Pull reel</span>
           </button>
         )}
