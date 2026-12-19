@@ -1,23 +1,7 @@
 import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
-import { SecureVaultPreview } from './previews/SecureVaultPreview';
-import { OrgPlatformPreview } from './previews/OrgPlatformPreview';
-import { PaperbackPreview } from './previews/PaperbackPreview';
-
-function ExpandedPreview({ type }) {
-  switch (type) {
-    case 'secure-vault':
-      return <SecureVaultPreview />;
-    case 'org-platform':
-      return <OrgPlatformPreview />;
-    case 'paperback':
-      return <PaperbackPreview />;
-    default:
-      return null;
-  }
-}
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, X } from 'lucide-react';
+import { LiveSitePreview } from './previews/LiveSitePreview';
 
 export function ExpandedFrameOverlay({
   projects,
@@ -54,117 +38,7 @@ export function ExpandedFrameOverlay({
     };
   }, [isOpen, expandedIndex, projects.length, onClose, onSwitchIndex]);
 
-  // Project-specific GSAP internal layer assembly animation on open / switch
-  useEffect(() => {
-    if (!isOpen || !project || prefersReduced) return undefined;
-    const el = containerRef.current;
-    if (!el) return undefined;
-
-    const ctx = gsap.context(() => {
-      const q = gsap.utils.selector(el);
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      if (project.previewType === 'secure-vault') {
-        tl.fromTo(
-          q('[data-anim="vault-browser"]'),
-          { scale: 0.92, y: 26, rotateY: -6, opacity: 0 },
-          { scale: 1, y: 0, rotateY: 0, opacity: 1, duration: 0.65 },
-        )
-          .fromTo(
-            q('[data-anim="vault-sidebar"]'),
-            { x: -34, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.5 },
-            0.14,
-          )
-          .fromTo(
-            q('[data-anim="vault-row"]'),
-            { y: 18, opacity: 0 },
-            { y: 0, opacity: 1, stagger: 0.075, duration: 0.45 },
-            0.22,
-          )
-          .fromTo(
-            q('[data-anim="vault-indicator"]'),
-            { scale: 0.7, opacity: 0.2 },
-            { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4 },
-            0.3,
-          )
-          .fromTo(
-            q('[data-anim="vault-float"]'),
-            { x: 42, y: 26, rotateZ: 3, opacity: 0 },
-            { x: 0, y: 0, rotateZ: 0, opacity: 1, duration: 0.58 },
-            0.34,
-          );
-      } else if (project.previewType === 'org-platform') {
-        tl.fromTo(
-          q('[data-anim="org-browser"]'),
-          { x: 48, scale: 0.94, opacity: 0 },
-          { x: 0, scale: 1, opacity: 1, duration: 0.65 },
-        )
-          .fromTo(
-            q('[data-anim="org-rail"]'),
-            { y: -24, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.48 },
-            0.16,
-          )
-          .fromTo(
-            q('[data-anim="org-row"]'),
-            { x: 24, opacity: 0 },
-            { x: 0, opacity: 1, stagger: 0.08, duration: 0.45 },
-            0.22,
-          )
-          .fromTo(
-            q('[data-anim="org-check"]'),
-            { scale: 0, opacity: 0 },
-            { scale: 1, opacity: 1, stagger: 0.03, duration: 0.36, ease: 'back.out(1.6)' },
-            0.34,
-          )
-          .fromTo(
-            q('[data-anim="org-float"]'),
-            { x: -42, y: 22, opacity: 0 },
-            { x: 0, y: 0, opacity: 1, duration: 0.55 },
-            0.36,
-          )
-          .fromTo(
-            q('[data-anim="org-bar"]'),
-            { scaleY: 0, transformOrigin: 'bottom center' },
-            { scaleY: 1, stagger: 0.07, duration: 0.5 },
-            0.44,
-          );
-      } else if (project.previewType === 'paperback') {
-        tl.fromTo(
-          q('[data-anim="paper-browser"]'),
-          { y: 40, scale: 0.94, opacity: 0 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.66 },
-        )
-          .fromTo(
-            q('[data-anim="paper-book"]'),
-            {
-              y: 44,
-              opacity: 0,
-              rotateZ: (_i, target) => Number(target.getAttribute('data-tilt') || 0),
-            },
-            { y: 0, opacity: 1, rotateZ: 0, stagger: 0.085, duration: 0.62 },
-            0.18,
-          )
-          .fromTo(
-            q('[data-anim="paper-ribbon"]'),
-            { scaleY: 0, transformOrigin: 'top center' },
-            { scaleY: 1, duration: 0.42 },
-            0.46,
-          )
-          .fromTo(
-            q('[data-anim="paper-float"]'),
-            { x: 46, y: 28, rotateZ: 3, opacity: 0 },
-            { x: 0, y: 0, rotateZ: 0, opacity: 1, duration: 0.58 },
-            0.36,
-          );
-      }
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [isOpen, project, prefersReduced]);
-
-  const externalUrl = project ? project.liveUrl || project.repoUrl : null;
+  const totalLabel = String(projects.length).padStart(2, '0');
 
   return (
     <AnimatePresence>
@@ -236,7 +110,7 @@ export function ExpandedFrameOverlay({
               </button>
             </div>
 
-            {/* Body Split: Staggered Typography Left + Assembling Live UI Right */}
+            {/* Body Split: Typography Left + Real Homepage Screenshot / Live Site Right */}
             <div className="expanded-sheet__grid">
               <motion.div
                 key={`info-${project.id}`}
@@ -265,25 +139,34 @@ export function ExpandedFrameOverlay({
                   ))}
                 </div>
 
-                {externalUrl ? (
-                  <a
-                    href={externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="expanded-sheet__cta"
-                  >
-                    <span>Explore project</span>
-                    <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <p className="expanded-sheet__note">
-                    Live preview and repository links available upon request.
-                  </p>
-                )}
+                <div className="expanded-sheet__actions">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="expanded-sheet__cta"
+                    >
+                      <span>Live Demo</span>
+                      <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  )}
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`expanded-sheet__cta ${project.liveUrl ? 'is-ghost' : ''}`}
+                    >
+                      <Github size={15} strokeWidth={2} aria-hidden="true" />
+                      <span>GitHub Repo</span>
+                    </a>
+                  )}
+                </div>
               </motion.div>
 
               <div className="expanded-sheet__preview-wrap">
-                <ExpandedPreview key={`preview-${project.id}`} type={project.previewType} />
+                <LiveSitePreview key={`live-${project.id}`} project={project} />
               </div>
             </div>
 
@@ -300,7 +183,7 @@ export function ExpandedFrameOverlay({
               </button>
 
               <span className="expanded-sheet__index">
-                {project.number} / 0{projects.length}
+                {project.number} / {totalLabel}
               </span>
 
               <button

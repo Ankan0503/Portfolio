@@ -4,12 +4,50 @@
    so it never overlaps the buttons, corner bracket, or orbital ring at any size.
    ========================================================================== */
 
+.hero-socials-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+
 .hero-socials {
   margin-top: 26px;
   display: inline-flex;
   align-items: center;
   gap: 24px;
   pointer-events: auto;
+}
+
+.hero-socials__toast {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background-color: rgba(20, 16, 14, 0.92);
+  border: 1px solid rgba(255, 138, 61, 0.45);
+  color: #f7f1eb;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+  z-index: 40;
+}
+
+.hero-socials__toast-link {
+  color: #ff9447;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-socials__toast-link:hover {
+  text-decoration: underline;
 }
 
 .hero-socials__link {
@@ -84,6 +122,13 @@
   .hero-socials__icon {
     width: 19px;
     height: 19px;
+  }
+
+  .hero-socials__toast {
+    font-size: 10.5px;
+    white-space: normal;
+    flex-wrap: wrap;
+    max-width: calc(100vw - 48px);
   }
 }
 

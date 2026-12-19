@@ -1,6 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import {
+  CONTACT_EMAIL,
   EMAIL_URL,
   GITHUB_URL,
+  GMAIL_COMPOSE_URL,
   INSTAGRAM_URL,
   LINKEDIN_URL,
   isConfiguredExternalUrl,
@@ -94,6 +97,15 @@ export function SocialLinks({
   emailUrl = EMAIL_URL,
   className = '',
 }) {
+  const [emailFeedback, setEmailFeedback] = useState(false);
+  const hideTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    };
+  }, []);
+
   const items = [
     {
       name: 'GitHub',
@@ -120,10 +132,26 @@ export function SocialLinks({
       name: 'Email',
       href: emailUrl,
       icon: <EmailIcon />,
-      label: 'Send an email',
+      label: `Email ${CONTACT_EMAIL}`,
       isMailto: true,
     },
   ];
+
+  const copyEmailFallback = async () => {
+    try {
+      await navigator.clipboard?.writeText(CONTACT_EMAIL);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = CONTACT_EMAIL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  };
 
   const handleLinkClick = (event, href, isMailto) => {
     const isValid = isMailto
@@ -132,28 +160,54 @@ export function SocialLinks({
 
     if (!isValid) {
       event.preventDefault();
+      return;
+    }
+
+    if (isMailto) {
+      copyEmailFallback();
+      setEmailFeedback(true);
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = setTimeout(() => setEmailFeedback(false), 4500);
     }
   };
 
   return (
-    <nav
-      className={`hero-socials ${className}`.trim()}
-      aria-label="Social media and contact links"
-    >
-      {items.map(({ name, href, icon, label, isMailto }) => (
-        <a
-          key={name}
-          href={href}
-          target={isMailto ? undefined : '_blank'}
-          rel={isMailto ? undefined : 'noopener noreferrer'}
-          className="hero-socials__link"
-          aria-label={label}
-          onClick={(e) => handleLinkClick(e, href, isMailto)}
-        >
-          {icon}
-        </a>
-      ))}
-    </nav>
+    <div className={`hero-socials-wrap ${className}`.trim()}>
+      <nav
+        className="hero-socials"
+        aria-label="Social media and contact links"
+      >
+        {items.map(({ name, href, icon, label, isMailto }) => (
+          <a
+            key={name}
+            href={href}
+            target={isMailto ? '_top' : '_blank'}
+            rel={isMailto ? undefined : 'noopener noreferrer'}
+            className="hero-socials__link"
+            aria-label={label}
+            title={isMailto ? `Copy or email ${CONTACT_EMAIL}` : name}
+            onClick={(e) => handleLinkClick(e, href, isMailto)}
+          >
+            {icon}
+          </a>
+        ))}
+      </nav>
+
+      {emailFeedback && (
+        <div className="hero-socials__toast" role="status" aria-live="polite">
+          <span>Copied {CONTACT_EMAIL}</span>
+          <span aria-hidden="true">·</span>
+          <a
+            href={GMAIL_COMPOSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hero-socials__toast-link"
+          >
+            Open Gmail ↗
+          </a>
+        </div>
+      )}
+    </div>
   );
 }
 

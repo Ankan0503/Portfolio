@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, Sparkles } from 'lucide-react';
+import { CONTACT_EMAIL, EMAIL_URL, GMAIL_COMPOSE_URL } from '../../config/socialLinks';
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
@@ -19,8 +21,8 @@ const PIN_NOTES = [
     id: 'toolkit',
     kicker: 'TOOLKIT',
     title: 'Favorite stack',
-    tags: ['React', 'Node.js', 'Prisma', 'Spring Boot', 'MySQL', 'MERN', 'Tailwind'],
-    footer: 'Across 03 shipped builds',
+    tags: ['React', 'TypeScript', 'Python', 'FastAPI', 'Django', 'ESP32', 'Qdrant', 'PostgreSQL'],
+    footer: 'Across 05 pinned builds',
     bgClass: 'pin-card--blush',
     tapeClass: 'pin-tape--mint',
     tilt: 1.7,
@@ -42,7 +44,7 @@ const PIN_NOTES = [
     kicker: 'SAY HELLO',
     title: "Let's make something bright.",
     body: 'Always excited to talk code, design details, or new project ideas.',
-    link: { label: 'ankangiri05@gmail.com', href: 'mailto:ankangiri05@gmail.com' },
+    link: { label: CONTACT_EMAIL, href: EMAIL_URL },
     bgClass: 'pin-card--lilac',
     tapeClass: 'pin-tape--peach',
     tilt: 2.1,
@@ -52,6 +54,25 @@ const PIN_NOTES = [
 
 export function WorkPinboard() {
   const prefersReduced = useReducedMotion();
+  const [copied, setCopied] = useState(false);
+
+  const handleEmailClick = async () => {
+    try {
+      await navigator.clipboard?.writeText(CONTACT_EMAIL);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = CONTACT_EMAIL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 3500);
+  };
 
   return (
     <section className="pinboard" aria-label="Creative studio notes and toolkit pinboard">
@@ -118,10 +139,29 @@ export function WorkPinboard() {
             )}
 
             {note.link ? (
-              <a className="pin-card__link" href={note.link.href}>
-                <span>{note.link.label}</span>
-                <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
-              </a>
+              <div className="pin-card__email-actions">
+                <a
+                  className="pin-card__link"
+                  href={note.link.href}
+                  target="_top"
+                  onClick={handleEmailClick}
+                >
+                  <span>{copied ? 'Copied!' : note.link.label}</span>
+                  {copied ? (
+                    <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+                  ) : (
+                    <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
+                  )}
+                </a>
+                <a
+                  className="pin-card__gmail"
+                  href={GMAIL_COMPOSE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Gmail ↗
+                </a>
+              </div>
             ) : (
               <span className="pin-card__foot">{note.footer}</span>
             )}

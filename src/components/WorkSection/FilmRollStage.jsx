@@ -176,7 +176,7 @@ export function FilmRollStage({
     const tailPadBehindLast = compact ? 56 : wide ? 156 : 116;
 
     // Frame positions measured backwards from the leading right tip:
-    // Leader tongue -> Frame 01 (Secure Vault) -> Frame 02 (Org Platform) -> Frame 03 (PAPERBACK)
+    // Leader tongue -> Frame 01 .. Frame 05 (pinned GitHub projects)
     const frameSpans = projects.map((_, idx) => {
       const distFromTipStart = tongueLen + idx * (cardW + frameGap);
       return {
@@ -202,9 +202,14 @@ export function FilmRollStage({
     const stopP = (desiredExposed) => clamp((desiredExposed - minExposed) / spanLen, 0, 1);
     const milestones = [
       { id: 'wound', label: 'Roll', p: 0 },
-      { id: 'f1', label: '01', p: stopP(frameSpans[0].distFromTipEnd + startPadAfterLip) },
-      { id: 'f2', label: '02', p: stopP(frameSpans[1].distFromTipEnd + startPadAfterLip) },
-      { id: 'f3', label: '03', p: 1 },
+      ...projects.map((proj, idx) => ({
+        id: `f${idx + 1}`,
+        label: proj.number,
+        p:
+          idx === projects.length - 1
+            ? 1
+            : stopP(frameSpans[idx].distFromTipEnd + startPadAfterLip),
+      })),
     ];
 
     // Strip silhouette path tucked 28px seamlessly inside the dark velvet felt slot
@@ -241,7 +246,7 @@ export function FilmRollStage({
       };
     });
 
-    // Place the 3 large frames straight along the horizontal strip using GPU-friendly coordinates
+    // Place all frames straight along the horizontal strip using GPU-friendly coordinates
     const frames = projects.map((project, idx) => {
       const s = frameSpans[idx];
       const leftX = tipX - s.distFromTipEnd;
@@ -387,7 +392,7 @@ export function FilmRollStage({
       reelRefApi.current = {
         goToIndex: (frameIdx, immediate = false) => {
           const ms = milestonesRef.current;
-          const stop = ms[clamp(frameIdx + 1, 1, 3)];
+          const stop = ms[clamp(frameIdx + 1, 1, Math.max(1, ms.length - 1))];
           if (stop) {
             animateTo(stop.p, immediate ? 0.01 : null, 'power2.inOut');
           }
@@ -471,7 +476,7 @@ export function FilmRollStage({
     const dx = e.clientX - d.startX;
     const step = e.clientX - d.lastX;
 
-    const spanPx = clamp(Math.round(stageWidth * 0.78), 440, 1480);
+    const spanPx = clamp(Math.round(stageWidth * 1.12), 560, 1960);
     const rawP = d.startP + dx / spanPx;
 
     let resisted = rawP;
@@ -631,7 +636,7 @@ export function FilmRollStage({
           </div>
           <div className="froll-stops">
             {geom.milestones.map((stop) => {
-              const isNear = Math.abs(geom.pClamped - stop.p) < 0.1;
+              const isNear = Math.abs(geom.pClamped - stop.p) < 0.08;
               return (
                 <button
                   key={stop.id}
@@ -1000,10 +1005,12 @@ export function FilmRollStage({
                   x={geom.compact ? 22 : 36}
                   y={-geom.canW * 0.01}
                   textAnchor="middle"
-                  fontSize={geom.compact ? 8 : 10}
+                  fontSize={geom.compact ? 6.8 : 8.5}
                   fontWeight="600"
                 >
-                  {`${geom.frames[0]?.exposedRatio > 0.35 ? '■' : '□'} 01  ${geom.frames[1]?.exposedRatio > 0.35 ? '■' : '□'} 02  ${geom.frames[2]?.exposedRatio > 0.35 ? '■' : '□'} 03`}
+                  {geom.frames
+                    .map((f) => `${f.exposedRatio > 0.35 ? '■' : '□'}${f.project.number}`)
+                    .join(' ')}
                 </text>
 
                 <text
