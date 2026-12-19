@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { MoveVertical } from 'lucide-react';
+import { MoveHorizontal } from 'lucide-react';
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
@@ -113,9 +113,9 @@ export function WorkIntro({ activeNumber = '01' }) {
             transition={{ duration: 0.6, delay: 0.48, ease: EDITORIAL_EASE }}
           >
             <span className="reel-intro__hint-icon" aria-hidden="true">
-              <MoveVertical size={15} strokeWidth={1.85} />
+              <MoveHorizontal size={15} strokeWidth={1.85} />
             </span>
-            <span>HOLD + DRAG DOWN TO UNWIND</span>
+            <span>HOLD + DRAG RIGHT TO PULL OUT</span>
           </motion.div>
         </div>
       </div>
