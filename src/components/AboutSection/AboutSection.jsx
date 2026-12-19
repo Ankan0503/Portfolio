@@ -1,22 +1,59 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
-import { playPullChainClick, primeFilmAudio } from '../AboutTransition/filmRollAudio';
+import {
+  playClapperboardSnap,
+  playFilmStripRustle,
+  playPullChainClick,
+  primeFilmAudio,
+} from '../AboutTransition/filmRollAudio';
 import { DarkroomLightingCanvas } from './DarkroomLightingCanvas';
+import { DarkroomPropOverlay } from './DarkroomPropOverlay';
 import { DarkroomRoomSurface } from './DarkroomRoomSurface';
 import { OverheadPendantLamp } from './OverheadPendantLamp';
+import { ROOM_NATURAL_HEIGHT, ROOM_NATURAL_WIDTH, ROOM_PROPS } from './roomPropsData';
 import './AboutSection.css';
 
 const ROOM_IMAGE_SRC = '/src/assets/images/darkroom_director_props_1797695799327.jpg';
+const TEX_ASPECT = ROOM_NATURAL_WIDTH / ROOM_NATURAL_HEIGHT;
+
+function projectPropToCoverPercent(u, v, boxW, boxH, isMobile) {
+  const objX = isMobile ? 0.46 : 0.5;
+  const objY = 0.54;
+  const boxAspect = boxW / Math.max(1, boxH);
+
+  let sx = u;
+  let sy = v;
+  if (boxAspect > TEX_ASPECT) {
+    // Cropped vertically (ultrawide)
+    const scaleY = boxAspect / TEX_ASPECT;
+    sy = (v - objY) * scaleY + objY;
+  } else {
+    // Cropped horizontally (standard / narrow / mobile)
+    const scaleX = TEX_ASPECT / boxAspect;
+    sx = (u - objX) * scaleX + objX;
+  }
+
+  // Keep focus dots reachable inside narrow portrait screens without altering exact desktop lock
+  const clampedX = Math.max(0.11, Math.min(0.89, sx));
+  const clampedY = Math.max(0.14, Math.min(0.86, sy));
+
+  return {
+    leftPct: clampedX * 100,
+    topPct: clampedY * 100,
+  };
+}
 
 /**
- * About Section — Scene 1: Inside the Darkroom.
+ * About Section — Scene 1: The Director's Room.
  * Starts dark and softly out of focus with the overhead lamp OFF by default.
  * Pulling the brass lamp chain ignites the flickering tungsten filament and
- * triggers a slow, cinematic camera rack-focus reveal of the entire room.
+ * triggers a slow cinema rack-focus reveal, unlocking crisp white focus dots
+ * on the Clapperboard (The Director) and Hanging 35mm Film Strips (The Journey).
  */
 export function AboutSection({ sectionRef }) {
   const prefersReduced = useReducedMotion();
   const internalRef = useRef(null);
+  const hotspotLayerRef = useRef(null);
   const windStateRef = useRef({ windGust: 0.35, pendAngle: 0.025, intensity: 0 });
 
   const setMergedRef = useCallback(
@@ -33,13 +70,51 @@ export function AboutSection({ sectionRef }) {
 
   // Lamp starts OFF by default — visitor tugs the brass chain to illuminate & focus the room
   const [lampOn, setLampOn] = useState(false);
+  const [propsReady, setPropsReady] = useState(false);
   const [chainPulled, setChainPulled] = useState(false);
   const [igniteSignal, setIgniteSignal] = useState(0);
+  const [activePropId, setActivePropId] = useState(null);
+  const [visitedIds, setVisitedIds] = useState(() => new Set());
+  const [propPositions, setPropPositions] = useState(() =>
+    ROOM_PROPS.map((p) => ({ id: p.id, leftPct: p.u * 100, topPct: p.v * 100 })),
+  );
+
   const pullTimerRef = useRef(0);
+  const readyTimerRef = useRef(0);
 
   useEffect(() => {
     primeFilmAudio();
-    return () => clearTimeout(pullTimerRef.current);
+    return () => {
+      clearTimeout(pullTimerRef.current);
+      clearTimeout(readyTimerRef.current);
+    };
+  }, []);
+
+  // Recompute exact object-fit: cover pixel projections whenever the room resizes
+  useEffect(() => {
+    const layer = hotspotLayerRef.current;
+    if (!layer) return undefined;
+
+    const updatePositions = () => {
+      const rect = layer.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const isMobile = window.innerWidth <= 640;
+      setPropPositions(
+        ROOM_PROPS.map((p) => ({
+          id: p.id,
+          ...projectPropToCoverPercent(p.u, p.v, rect.width, rect.height, isMobile),
+        })),
+      );
+    };
+
+    updatePositions();
+    const ro = new ResizeObserver(updatePositions);
+    ro.observe(layer);
+    window.addEventListener('resize', updatePositions, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updatePositions);
+    };
   }, []);
 
   const handlePullLampChain = useCallback(() => {
@@ -47,16 +122,53 @@ export function AboutSection({ sectionRef }) {
     setChainPulled(true);
     clearTimeout(pullTimerRef.current);
     pullTimerRef.current = window.setTimeout(() => setChainPulled(false), 220);
-    setLampOn((prev) => !prev);
+
+    setLampOn((prev) => {
+      const next = !prev;
+      clearTimeout(readyTimerRef.current);
+      if (next) {
+        readyTimerRef.current = window.setTimeout(
+          () => setPropsReady(true),
+          prefersReduced ? 280 : 1850,
+        );
+      } else {
+        setPropsReady(false);
+        setActivePropId(null);
+      }
+      return next;
+    });
     setIgniteSignal((n) => n + 1);
+  }, [prefersReduced]);
+
+  const handleOpenProp = useCallback((propId) => {
+    const prop = ROOM_PROPS.find((p) => p.id === propId);
+    if (!prop) return;
+
+    if (prop.sound === 'clap') {
+      playClapperboardSnap();
+    } else {
+      playFilmStripRustle();
+    }
+
+    setActivePropId(propId);
+    setVisitedIds((prev) => {
+      if (prev.has(propId)) return prev;
+      const next = new Set(prev);
+      next.add(propId);
+      return next;
+    });
+  }, []);
+
+  const handleCloseProp = useCallback(() => {
+    setActivePropId(null);
   }, []);
 
   return (
     <section
       id="about"
       ref={setMergedRef}
-      className={`about-darkroom ${!lampOn ? 'is-lamp-off' : 'is-lamp-on'}`.trim()}
-      aria-label="About — Inside the Darkroom"
+      className={`about-darkroom ${!lampOn ? 'is-lamp-off' : 'is-lamp-on'} ${propsReady ? 'is-props-ready' : ''} ${activePropId ? 'has-open-prop' : ''}`.trim()}
+      aria-label="About — Inside the Director's Room"
     >
       {/* 1. Photorealistic wide-angle studio surface with live GPU wind-rippling linen curtains */}
       <DarkroomRoomSurface
@@ -88,6 +200,53 @@ export function AboutSection({ sectionRef }) {
         lampOn={lampOn}
         chainPulled={chainPulled}
         onPullChain={handlePullLampChain}
+      />
+
+      {/* 6. Hitman / GTA-style white focus dots on Clapperboard & 35mm Journey strips */}
+      <div
+        ref={hotspotLayerRef}
+        className="darkroom-hotspots-layer"
+        aria-hidden={!propsReady}
+      >
+        {ROOM_PROPS.map((prop, idx) => {
+          const pos = propPositions[idx];
+          if (!pos) return null;
+          const isVisited = visitedIds.has(prop.id);
+          const isLabelLeft = pos.leftPct > 62;
+
+          return (
+            <button
+              key={prop.id}
+              type="button"
+              tabIndex={propsReady && !activePropId ? 0 : -1}
+              className={`room-hotspot ${isVisited ? 'is-visited' : ''} ${isLabelLeft ? 'is-label-left' : ''}`.trim()}
+              style={{
+                left: `${pos.leftPct.toFixed(2)}%`,
+                top: `${pos.topPct.toFixed(2)}%`,
+                transitionDelay: propsReady ? `${idx * 140}ms` : '0ms',
+              }}
+              onClick={() => handleOpenProp(prop.id)}
+              aria-label={`Inspect ${prop.propName}: ${prop.chapterTitle}`}
+            >
+              <span className="room-focus-dot" aria-hidden="true">
+                <span className="room-focus-dot__wave" />
+                <span className="room-focus-dot__ring" />
+                <span className="room-focus-dot__core" />
+              </span>
+              <span className="room-hotspot__label">
+                <span className="room-hotspot__title">{prop.chapterTitle}</span>
+                <span className="room-hotspot__sub">{prop.propName}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 7. Tactile physical-artifact inspection overlay */}
+      <DarkroomPropOverlay
+        activePropId={activePropId}
+        onSelectProp={handleOpenProp}
+        onClose={handleCloseProp}
       />
     </section>
   );

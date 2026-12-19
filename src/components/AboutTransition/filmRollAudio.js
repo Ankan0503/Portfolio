@@ -277,3 +277,124 @@ export function playLampFlickerTick(depth = 0.5) {
   hum.stop(now + 0.08);
 }
 
+/**
+ * Crisp hollow hardwood cinema clapperboard *CLAP!* transient + wooden resonance.
+ */
+export function playClapperboardSnap() {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  // 1. Sharp hardwood slap transient
+  const slap = ctx.createBufferSource();
+  slap.buffer = getNoiseBuffer(ctx);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1680, now);
+  bp.Q.setValueAtTime(1.6, now);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.28, now + 0.0018);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+
+  slap.connect(bp);
+  bp.connect(g);
+  g.connect(ctx.destination);
+  slap.start(now);
+  slap.stop(now + 0.06);
+
+  // 2. Short hollow wooden clapstick body knock
+  const body = ctx.createOscillator();
+  body.type = 'triangle';
+  body.frequency.setValueAtTime(520, now);
+  body.frequency.exponentialRampToValueAtTime(165, now + 0.042);
+
+  const bg = ctx.createGain();
+  bg.gain.setValueAtTime(0.0001, now);
+  bg.gain.exponentialRampToValueAtTime(0.16, now + 0.002);
+  bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+  body.connect(bg);
+  bg.connect(ctx.destination);
+  body.start(now);
+  body.stop(now + 0.06);
+}
+
+/**
+ * Hollow brushed-aluminum 35mm film canister lid *pop* + subtle metallic ring.
+ */
+export function playMetalCanisterPop() {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  // 1. Suction-pop rim release
+  const pop = ctx.createOscillator();
+  pop.type = 'sine';
+  pop.frequency.setValueAtTime(210, now);
+  pop.frequency.exponentialRampToValueAtTime(420, now + 0.032);
+  pop.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+
+  const pg = ctx.createGain();
+  pg.gain.setValueAtTime(0.0001, now);
+  pg.gain.exponentialRampToValueAtTime(0.14, now + 0.008);
+  pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+  pop.connect(pg);
+  pg.connect(ctx.destination);
+  pop.start(now);
+  pop.stop(now + 0.12);
+
+  // 2. Subtle thin aluminum tin harmonic shimmer
+  [1180, 1840].forEach((freq, idx) => {
+    const ring = ctx.createOscillator();
+    ring.type = 'sine';
+    ring.frequency.setValueAtTime(freq, now + 0.005);
+
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0.0001, now + 0.005);
+    rg.gain.exponentialRampToValueAtTime(idx === 0 ? 0.042 : 0.024, now + 0.012);
+    rg.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+    ring.connect(rg);
+    rg.connect(ctx.destination);
+    ring.start(now + 0.005);
+    ring.stop(now + 0.26);
+  });
+}
+
+/**
+ * Delicate 35mm celluloid acetate strip slide / paper sheet brush.
+ */
+export function playFilmStripRustle() {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = getNoiseBuffer(ctx);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(2600, now);
+  bp.frequency.exponentialRampToValueAtTime(4200, now + 0.09);
+  bp.Q.setValueAtTime(2.6, now);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(0.075, now + 0.016);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+  noise.connect(bp);
+  bp.connect(g);
+  g.connect(ctx.destination);
+  noise.start(now);
+  noise.stop(now + 0.12);
+}
+
+
