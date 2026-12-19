@@ -581,6 +581,7 @@
 .froll-frame-anchor {
   position: absolute;
   pointer-events: none;
+  touch-action: pan-y;
   will-change: transform;
   transform-origin: left center;
   backface-visibility: hidden;
@@ -636,6 +637,7 @@
 .froll-prompt--side {
   transform: translateY(-50%);
   white-space: nowrap;
+  touch-action: pan-y;
 }
 
 .froll-prompt--side:hover {
@@ -665,7 +667,10 @@
   box-sizing: border-box;
   box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.66);
   overflow: hidden;
-  cursor: default;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
   transition:
     border-color 220ms ease,
     box-shadow 240ms ease,
@@ -2963,9 +2968,10 @@
   }
 
   .froll-prompt--side {
-    padding: 6px 11px;
-    font-size: 9.5px;
-    gap: 4px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 10.5px;
+    gap: 5px;
   }
 
   .froll-card {

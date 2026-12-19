@@ -81,12 +81,18 @@ export function FilmRollStage({
 
   const dragRef = useRef({
     active: false,
+    pointerId: null,
+    axis: null,
+    moved: false,
     startX: 0,
+    startY: 0,
     startP: 0,
     lastX: 0,
     lastT: 0,
     vel: 0,
   });
+  const suppressClickRef = useRef(false);
+  const suppressTimerRef = useRef(0);
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
 
@@ -579,28 +585,41 @@ export function FilmRollStage({
     };
   }, [prefersReduced, animateTo]);
 
-  // Horizontal pointer drag with damped real-world inertia & soft elastic end stops
+  // Horizontal pointer drag anywhere on the reel stage (cards, strip, tongue, canister, or Pull pill)
+  // Axis-locked so clean taps still open cards/buttons and vertical swipes scroll the page normally.
   const beginDrag = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
-    if (e.target.closest?.('button.froll-card.is-selectable')) return;
 
     clearTimeout(introTimerRef.current);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    clearTimeout(suppressTimerRef.current);
+    suppressClickRef.current = false;
+
+    const isInteractiveBtn = Boolean(e.target.closest?.('button'));
+    if (!isInteractiveBtn) {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
 
     const ph = physicsRef.current;
-    ph.mode = 'drag';
     ph.vel = 0;
 
     dragRef.current = {
       active: true,
+      pointerId: e.pointerId,
+      axis: isInteractiveBtn ? null : 'x',
+      moved: !isInteractiveBtn,
       startX: e.clientX,
+      startY: e.clientY,
       startP: windingRef.current,
       lastX: e.clientX,
       lastT: performance.now(),
       vel: 0,
     };
-    setIsDragging(true);
-    ensurePhysicsLoop();
+
+    if (!isInteractiveBtn) {
+      ph.mode = 'drag';
+      setIsDragging(true);
+      ensurePhysicsLoop();
+    }
   };
 
   const moveDrag = (e) => {
@@ -615,12 +634,37 @@ export function FilmRollStage({
     const d = dragRef.current;
     if (!d.active) return;
 
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+
+    // Decide tap vs vertical scroll vs horizontal reel pull when starting on a card or button
+    if (d.axis === null) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        d.active = false;
+        d.axis = 'y';
+        return;
+      }
+      if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy) * 0.9) {
+        d.axis = 'x';
+        d.moved = true;
+        suppressClickRef.current = true;
+        ph.mode = 'drag';
+        canvasRef.current?.setPointerCapture?.(e.pointerId);
+        setIsDragging(true);
+        ensurePhysicsLoop();
+      } else {
+        return;
+      }
+    }
+
     const now = performance.now();
     const dt = Math.max(8, now - d.lastT);
-    const dx = e.clientX - d.startX;
     const step = e.clientX - d.lastX;
 
-    const spanPx = clamp(Math.round(stageWidth * 1.1), 540, 1920);
+    const spanPx =
+      stageWidth < 720
+        ? clamp(Math.round(stageWidth * 0.88), 280, 500)
+        : clamp(Math.round(stageWidth * 1.1), 540, 1920);
     const rawP = d.startP + dx / spanPx;
 
     let resisted = rawP;
@@ -644,8 +688,23 @@ export function FilmRollStage({
     const d = dragRef.current;
     if (!d.active) return;
     d.active = false;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    const didMove = d.moved && d.axis === 'x';
+    d.axis = null;
+    d.pointerId = null;
+
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    }
     setIsDragging(false);
+
+    if (!didMove) return;
+
+    // Prevent the browser's synthetic click from opening a card/button right after dragging it
+    suppressClickRef.current = true;
+    clearTimeout(suppressTimerRef.current);
+    suppressTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 120);
 
     const ph = physicsRef.current;
     const cur = ph.pos;
@@ -669,6 +728,17 @@ export function FilmRollStage({
       ensurePhysicsLoop();
     }
   };
+
+  const handleClickCapture = (e) => {
+    if (suppressClickRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClickRef.current = false;
+      clearTimeout(suppressTimerRef.current);
+    }
+  };
+
+  useEffect(() => () => clearTimeout(suppressTimerRef.current), []);
 
   const handlePointerLeave = () => {
     const ph = physicsRef.current;
@@ -806,7 +876,9 @@ export function FilmRollStage({
             </span>
             <span className="froll-status__sub">
               {visibleCount === 0
-                ? 'Pull film straight out to the right'
+                ? isMobile
+                  ? 'Swipe anywhere or tap Pull reel'
+                  : 'Pull film straight out to the right'
                 : `Frame ${activeProject.number} · ${activeProject.title}`}
             </span>
           </div>
@@ -851,6 +923,7 @@ export function FilmRollStage({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onPointerLeave={handlePointerLeave}
+        onClickCapture={handleClickCapture}
       >
         <svg
           className="froll-svg froll-svg--clipped"
@@ -1061,18 +1134,18 @@ export function FilmRollStage({
           {Math.round((1 - geom.pClamped) * 100)}% COIL
         </div>
 
-        {/* Quick Pull Out Pill sitting right beside the curved leader tongue while wound */}
+        {/* Quick Pull Out Pill centered cleanly beside the leader tongue — tap OR drag right! */}
         {geom.pClamped < 0.1 && (
           <button
             type="button"
             className="froll-prompt froll-prompt--side is-visible"
             style={{
-              left: `${Math.round(Math.min(geom.W - (geom.compact || geom.short ? 114 : 158), geom.tipX + (geom.compact || geom.short ? 10 : 18)))}px`,
-              top: `${Math.round(geom.stripTopY + geom.stripH * 0.25)}px`,
+              left: `${Math.round(Math.min(geom.W - (geom.compact || geom.short ? 118 : 158), geom.tipX + (geom.compact || geom.short ? 10 : 18)))}px`,
+              top: `${Math.round(geom.stripTopY + geom.stripH * 0.5)}px`,
             }}
             onClick={() => stepMilestone(1)}
           >
-            <MoveHorizontal size={geom.compact || geom.short ? 12 : 14} strokeWidth={2.2} />
+            <MoveHorizontal size={geom.compact || geom.short ? 14 : 15} strokeWidth={2.2} />
             <span>Pull reel</span>
           </button>
         )}
