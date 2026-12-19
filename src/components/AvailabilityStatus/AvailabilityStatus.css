@@ -1,13 +1,13 @@
 /* ==========================================================================
    AvailabilityStatus — Phase 6 Minimal Availability Indicator
    High-legibility uppercase status with a glowing 8px #FF7518 indicator,
-   cleanly placed near the top-left AG/ branding area without modifying Navbar.
+   cleanly placed near the top-left AG/ branding area across all viewports.
    ========================================================================== */
 
 .hero-availability {
   position: absolute;
-  top: 58px;
-  left: calc(4vw + 118px + clamp(110px, 11.7vw, 195px));
+  top: calc(var(--safe-top, 0px) + 58px);
+  left: calc(max(4vw, calc(var(--safe-left, 0px) + 20px)) + 118px + clamp(110px, 11.7vw, 195px));
   transform: translateY(-50%);
   z-index: 21;
   display: inline-flex;
@@ -51,11 +51,30 @@
   text-shadow: 0 1px 8px rgba(11, 11, 13, 0.85);
 }
 
-/* Narrower desktop / tablet: sit cleanly beneath AG/ brand mark, well clear of hair & nav links */
+/* Large / 4K / Ultrawide Monitor Scaling */
+@media (min-width: 1921px) {
+  .hero-availability {
+    top: calc(var(--safe-top, 0px) + clamp(28px, 1.8vw, 44px) + (clamp(96px, 5.2vw, 132px) - clamp(28px, 1.8vw, 44px)) / 2);
+    left: calc(clamp(64px, 4.2vw, 140px) + clamp(195px, 11vw, 280px) + clamp(48px, 2.8vw, 68px) * 1.9 + clamp(22px, 1.5vw, 34px) * 2);
+    gap: clamp(10px, 0.6vw, 14px);
+  }
+
+  .hero-availability__dot {
+    width: clamp(8px, 0.48vw, 11px);
+    height: clamp(8px, 0.48vw, 11px);
+  }
+
+  .hero-availability__text {
+    font-size: clamp(12px, 0.68vw, 16px);
+    letter-spacing: 0.14em;
+  }
+}
+
+/* Narrower desktop / laptop: sit cleanly beneath AG/ brand mark, well clear of hair & nav links */
 @media (max-width: 1279px) {
   .hero-availability {
-    top: 84px;
-    left: clamp(30px, 3.8vw, 76px);
+    top: calc(var(--safe-top, 0px) + 82px);
+    left: var(--hero-left);
     transform: none;
   }
 
@@ -67,19 +86,19 @@
 
 @media (max-width: 1024px) {
   .hero-availability {
-    top: 75px;
-    left: clamp(22px, 3.5vw, 44px);
+    top: calc(var(--safe-top, 0px) + 74px);
+    left: var(--hero-left);
     transform: none;
   }
 }
 
-/* Mobile: clean placement under compact AG/ logo above ANKAN */
+/* Mobile: clean horizontal row paired opposite AudioPlayer pill, well clear of header & ANKAN */
 @media (max-width: 640px) {
   .hero-availability {
-    top: 66px;
-    left: 5vw;
-    transform: none;
-    gap: 8px;
+    top: calc(var(--safe-top, 0px) + 90px);
+    left: var(--hero-left);
+    transform: translateY(-50%);
+    gap: 7px;
   }
 
   .hero-availability__dot {
@@ -88,8 +107,36 @@
   }
 
   .hero-availability__text {
-    font-size: 10px;
-    letter-spacing: 1.3px;
+    font-size: 9.5px;
+    letter-spacing: 1.15px;
+  }
+}
+
+/* Ultra-narrow phones (320px–360px): keep status tidy and clear of AudioPlayer */
+@media (max-width: 360px) {
+  .hero-availability__text {
+    font-size: 9px;
+    letter-spacing: 0.9px;
+  }
+}
+
+/* Rotated Mobile Landscape */
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero-availability {
+    top: calc(var(--safe-top, 0px) + 50px);
+    left: var(--hero-left);
+    transform: none;
+    gap: 6px;
+  }
+
+  .hero-availability__dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .hero-availability__text {
+    font-size: 9px;
+    letter-spacing: 1px;
   }
 }
 

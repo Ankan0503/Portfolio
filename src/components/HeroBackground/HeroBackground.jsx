@@ -61,7 +61,6 @@ export function HeroBackground({ children, className = '' }) {
         style={{
           scale: haloScale,
           opacity: haloOpacity,
-          transformOrigin: '49.5% 40%',
         }}
         aria-hidden="true"
       >

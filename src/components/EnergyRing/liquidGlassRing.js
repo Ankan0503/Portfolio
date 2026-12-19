@@ -571,6 +571,10 @@ export function mountLiquidGlassRing(
 
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
+
+    if (paused || prefersReducedMotion) {
+      renderFrame(prefersReducedMotion ? 0 : getElapsedSec());
+    }
   };
 
   const resizeObserver = new ResizeObserver(updateSize);

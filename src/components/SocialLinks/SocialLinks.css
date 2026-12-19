@@ -46,6 +46,18 @@
   display: block;
 }
 
+@media (min-width: 1921px) {
+  .hero-socials {
+    margin-top: clamp(28px, 2svh, 40px);
+    gap: clamp(26px, 1.6vw, 38px);
+  }
+
+  .hero-socials__icon {
+    width: clamp(24px, 1.3vw, 32px);
+    height: clamp(24px, 1.3vw, 32px);
+  }
+}
+
 @media (max-width: 1024px) {
   .hero-socials {
     margin-top: 22px;
@@ -60,13 +72,49 @@
 
 @media (max-width: 640px) {
   .hero-socials {
-    margin-top: 18px;
-    gap: 22px;
+    margin-top: 12px;
+    gap: 20px;
+  }
+
+  .hero-socials__link {
+    padding: 8px;
+    margin: -8px;
   }
 
   .hero-socials__icon {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .hero-socials {
+    margin-top: 10px;
+    gap: 18px;
+  }
+
+  .hero-socials__icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 640px) and (min-height: 760px) {
+  .hero-socials {
+    margin-top: 14px;
+    gap: 22px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero-socials {
+    margin-top: 10px;
+    gap: 14px;
+  }
+
+  .hero-socials__icon {
+    width: 17px;
+    height: 17px;
   }
 }
 

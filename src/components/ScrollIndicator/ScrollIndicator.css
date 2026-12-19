@@ -6,7 +6,7 @@
 
 .hero-scroll {
   position: absolute;
-  right: clamp(35px, 2.8vw, 45px);
+  right: max(clamp(28px, 2.8vw, 56px), calc(var(--safe-right, 0px) + 14px));
   top: 52%;
   transform: translateY(-50%);
   z-index: 14;
@@ -119,9 +119,25 @@
    Responsive Positioning — Tablet & Mobile (Zero Overlap, Zero Overflow)
    ========================================================================== */
 
+@media (min-width: 1921px) {
+  .hero-scroll {
+    right: clamp(48px, 3vw, 96px);
+    gap: 16px;
+  }
+
+  .hero-scroll__text {
+    font-size: clamp(11px, 0.58vw, 14px);
+    letter-spacing: 0.22em;
+  }
+
+  .hero-scroll__track {
+    height: clamp(64px, 4svh, 92px);
+  }
+}
+
 @media (max-width: 1024px) {
   .hero-scroll {
-    right: 22px;
+    right: max(22px, calc(var(--safe-right, 0px) + 12px));
     top: 44%;
     gap: 10px;
   }
@@ -148,11 +164,11 @@
   }
 }
 
-/* Mobile: tucked cleanly in the open upper-right negative space clear of ANKAN, intro, character & GIRI */
+/* Mobile: tucked cleanly in the open upper-right negative space below AudioPlayer */
 @media (max-width: 640px) {
   .hero-scroll {
-    right: 14px;
-    top: clamp(92px, 18svh, 150px);
+    right: max(8px, calc(var(--safe-right, 0px) + 6px));
+    top: calc(var(--hero-first-top) + var(--hero-name-size) + 12px);
     transform: none;
     gap: 8px;
     padding: 4px;
@@ -180,6 +196,43 @@
     }
     100% {
       transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}
+
+/* Rotated Mobile Landscape */
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero-scroll {
+    right: max(14px, calc(var(--safe-right, 0px) + 10px));
+    top: 56%;
+    transform: translateY(-50%);
+    gap: 6px;
+    padding: 2px;
+  }
+
+  .hero-scroll__text {
+    font-size: 8.5px;
+    letter-spacing: 1.4px;
+  }
+
+  .hero-scroll__track {
+    height: 28px;
+  }
+
+  @keyframes heroScrollRunner {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(16px);
       opacity: 0;
     }
   }

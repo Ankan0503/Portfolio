@@ -1,5 +1,91 @@
 @import "tailwindcss";
 
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --hero-left: clamp(30px, 3.8vw, 96px);
+  --hero-right: max(clamp(30px, 3.8vw, 96px), calc(var(--safe-right) + 18px));
+  --hero-first-top: clamp(106px, 14.5svh, 196px);
+  --hero-name-size: clamp(6rem, 7.8vw, 9.5rem);
+
+  /* Locked Character + 3D EnergyRing coordinate system (exact laptop ratio 105 : 100 : 177.78) */
+  --char-h: 105svh;
+  --char-base-bottom: 0px;
+  --hero-halo-size: min(42vw, 76svh);
+}
+
+@media (min-width: 1921px) {
+  :root {
+    --hero-left: clamp(64px, 4.2vw, 140px);
+    --hero-right: clamp(64px, 4.2vw, 140px);
+    --hero-first-top: clamp(148px, 14.5svh, 280px);
+    --hero-name-size: clamp(8.5rem, 7.8vw, 13.5rem);
+  }
+}
+
+@media (max-width: 1320px) {
+  :root {
+    --hero-first-top: clamp(102px, 14svh, 160px);
+    --hero-name-size: clamp(4.75rem, 7.5vw, 6.75rem);
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --hero-left: clamp(24px, 3.5vw, 44px);
+    --hero-right: max(clamp(24px, 3.5vw, 44px), calc(var(--safe-right) + 16px));
+    --hero-first-top: clamp(92px, 12.5svh, 130px);
+    --hero-name-size: clamp(3.5rem, 7.8vw, 5.25rem);
+    --char-h: min(92svh, 88vw);
+    --char-base-bottom: 0px;
+    --hero-halo-size: min(56vw, 62svh);
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  :root {
+    --char-h: min(62svh, 82vw);
+    --char-base-bottom: 0px;
+    --hero-halo-size: min(56vw, 44svh);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --hero-left: max(24px, calc(var(--safe-left) + 20px));
+    --hero-right: max(24px, calc(var(--safe-right) + 20px));
+    --hero-first-top: calc(var(--safe-top) + 114px);
+    --hero-name-size: clamp(2.15rem, 10.6vw, 3.4rem);
+    --char-h: min(52svh, 86vw);
+    --char-base-bottom: 0px;
+    --hero-halo-size: calc(var(--char-h) * 0.72);
+  }
+}
+
+/* Slightly larger balanced character on taller modern phones (e.g., iPhone 14/15/16, Pixel) */
+@media (max-width: 640px) and (min-height: 760px) {
+  :root {
+    --hero-first-top: calc(var(--safe-top) + 122px);
+    --char-h: min(52svh, 94vw);
+    --hero-halo-size: calc(var(--char-h) * 0.72);
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  :root {
+    --hero-left: max(24px, calc(var(--safe-left) + 18px));
+    --hero-right: max(24px, calc(var(--safe-right) + 18px));
+    --hero-first-top: calc(var(--safe-top) + clamp(64px, 16svh, 80px));
+    --hero-name-size: clamp(2.15rem, 10.5svh, 3.35rem);
+    --char-h: 105svh;
+    --char-base-bottom: 0px;
+    --hero-halo-size: min(38vw, 74svh);
+  }
+}
+
 @layer base {
   html,
   body,
@@ -20,6 +106,7 @@
 .portfolio-cinema-stage {
   position: relative;
   width: 100%;
+  height: 260vh;
   height: 260svh;
 }
 
@@ -37,6 +124,7 @@
 
 .portfolio-cinema-anchor--work {
   bottom: 0;
+  height: 100vh;
   height: 100svh;
 }
 
@@ -44,6 +132,7 @@
   position: sticky;
   top: 0;
   width: 100%;
+  height: 100vh;
   height: 100svh;
   background-color: #0b0b0d;
   overflow: hidden;
@@ -180,6 +269,7 @@
   inset: 0;
   z-index: 5;
   pointer-events: none;
+  transform-origin: 49.5% 40%;
   will-change: transform, opacity;
 }
 
@@ -188,9 +278,8 @@
   left: 49.5%;
   top: 40%;
   transform: translate(-50%, -50%);
-  width: 42vw;
-  max-width: 76svh;
-  aspect-ratio: 1 / 1;
+  width: var(--hero-halo-size);
+  height: var(--hero-halo-size);
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
@@ -215,11 +304,10 @@
   position: absolute;
   left: 49.5%;
   top: 40%;
-  width: 44vw;
-  max-width: 78svh;
-  aspect-ratio: 1 / 1;
-  margin-left: calc(-0.5 * min(44vw, 78svh));
-  margin-top: calc(-0.5 * min(44vw, 78svh));
+  width: calc(var(--hero-halo-size) * 1.04);
+  height: calc(var(--hero-halo-size) * 1.04);
+  margin-left: calc(var(--hero-halo-size) * -0.52);
+  margin-top: calc(var(--hero-halo-size) * -0.52);
   border-radius: 50%;
   z-index: 16;
   pointer-events: none;
@@ -274,8 +362,8 @@
 /* Decorative Corner Markers */
 .hero-bg__corner {
   position: absolute;
-  width: 24px;
-  height: 24px;
+  width: clamp(18px, 1.45vw, 32px);
+  height: clamp(18px, 1.45vw, 32px);
   z-index: 6;
   pointer-events: none;
   opacity: 0.85;
@@ -286,69 +374,91 @@
 }
 
 .hero-bg__corner--tl {
-  top: 22px;
-  left: 22px;
+  top: calc(var(--safe-top) + clamp(14px, 1.35vw, 32px));
+  left: calc(var(--safe-left) + clamp(14px, 1.35vw, 32px));
   border-top-width: 2px;
   border-left-width: 2px;
 }
 
 .hero-bg__corner--tr {
-  top: 22px;
-  right: 22px;
+  top: calc(var(--safe-top) + clamp(14px, 1.35vw, 32px));
+  right: calc(var(--safe-right) + clamp(14px, 1.35vw, 32px));
   border-top-width: 2px;
   border-right-width: 2px;
 }
 
 .hero-bg__corner--bl {
-  bottom: 22px;
-  left: 22px;
+  bottom: calc(var(--safe-bottom) + clamp(14px, 1.35vw, 32px));
+  left: calc(var(--safe-left) + clamp(14px, 1.35vw, 32px));
   border-bottom-width: 2px;
   border-left-width: 2px;
 }
 
 .hero-bg__corner--br {
-  bottom: 22px;
-  right: 22px;
+  bottom: calc(var(--safe-bottom) + clamp(14px, 1.35vw, 32px));
+  right: calc(var(--safe-right) + clamp(14px, 1.35vw, 32px));
   border-bottom-width: 2px;
   border-right-width: 2px;
 }
 
-/* Responsive halo scaling for tablets and mobile */
-@media (max-width: 1024px) {
-  .hero-bg__halo {
-    width: 56vw;
-    max-width: 68svh;
+/* Portrait tablet & mobile: center orange halo directly behind the character's head/visor */
+@media (max-width: 900px) and (orientation: portrait) {
+  .hero-bg__halo-wrap {
+    transform-origin: 50% calc(100% - var(--char-h) * 0.62);
+  }
+
+  .hero-bg__halo,
+  .portal-shockwave-ring {
+    left: 50%;
+    top: calc(100% - var(--char-h) * 0.62);
   }
 }
 
 @media (max-width: 640px) {
-  .hero-bg__halo {
-    width: 74vw;
-    max-width: 60svh;
-  }
-
   .hero-bg__corner {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
   }
 
   .hero-bg__corner--tl {
-    top: 16px;
-    left: 16px;
+    top: calc(var(--safe-top) + 10px);
+    left: calc(var(--safe-left) + 10px);
   }
 
   .hero-bg__corner--tr {
-    top: 16px;
-    right: 16px;
+    top: calc(var(--safe-top) + 10px);
+    right: calc(var(--safe-right) + 10px);
   }
 
   .hero-bg__corner--bl {
-    bottom: 16px;
-    left: 16px;
+    bottom: calc(var(--safe-bottom) + 10px);
+    left: calc(var(--safe-left) + 10px);
   }
 
   .hero-bg__corner--br {
-    bottom: 16px;
-    right: 16px;
+    bottom: calc(var(--safe-bottom) + 10px);
+    right: calc(var(--safe-right) + 10px);
+  }
+
+  .hero-bg__halo-wrap {
+    transform-origin: 50% calc(100% - var(--char-h) * 0.62);
+  }
+
+  .hero-bg__halo,
+  .portal-shockwave-ring {
+    left: 50%;
+    top: calc(100% - var(--char-h) * 0.62);
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero-bg__halo-wrap {
+    transform-origin: 49.5% 44%;
+  }
+
+  .hero-bg__halo,
+  .portal-shockwave-ring {
+    left: 49.5%;
+    top: 44%;
   }
 }

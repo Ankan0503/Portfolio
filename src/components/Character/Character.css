@@ -1,6 +1,6 @@
 /* ==========================================================================
    Character — Phase 2 Foreground Character Positioning & Responsive Sizing
-   Kept separate from Phase 1 background styles in src/index.css.
+   Locked mathematically to EnergyRing via --char-h / --char-base-bottom.
    ========================================================================== */
 
 .hero-character-stage {
@@ -14,9 +14,9 @@
 .hero-character {
   position: absolute;
   left: 50%;
-  bottom: -6svh;
+  bottom: calc(var(--char-base-bottom, 0px) - var(--char-h, 105svh) * 0.05714);
   transform: translateX(-50%);
-  height: 105svh;
+  height: var(--char-h, 105svh);
   width: auto;
   max-width: none;
   object-fit: contain;
@@ -33,20 +33,4 @@
     drop-shadow(3px 4px 16px rgba(118, 43, 255, 0.12))
     drop-shadow(0 0 32px rgba(255, 114, 0, 0.22))
     drop-shadow(0 0 64px rgba(255, 114, 0, 0.12));
-}
-
-/* Tablet scaling */
-@media (max-width: 1024px) {
-  .hero-character {
-    height: min(92svh, 110vw);
-    bottom: -3svh;
-  }
-}
-
-/* Mobile scaling */
-@media (max-width: 640px) {
-  .hero-character {
-    height: 74svh;
-    bottom: -2svh;
-  }
 }

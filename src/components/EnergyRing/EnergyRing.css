@@ -1,6 +1,7 @@
 /* ==========================================================================
    EnergyRing — Phase 3 3D WebGL Liquid-Glass Elliptical Orbit
-   Independent Back (behind character) and Front (in front of character) canvases.
+   Locked mathematically to Character (--char-h * 0.95238 x --char-h * 1.69312)
+   so the ring keeps the exact laptop 2.06x shoulder clearance on every device.
    ========================================================================== */
 
 .hero-energy-ring-stage {
@@ -22,34 +23,12 @@
 .hero-energy-ring {
   position: absolute;
   left: 50%;
-  top: 0;
+  bottom: var(--char-base-bottom, 0px);
   transform: translateX(-50%);
-  height: 100svh;
-  width: 177.78svh;
+  height: calc(var(--char-h, 105svh) * 0.95238);
+  width: calc(var(--char-h, 105svh) * 1.69312);
   max-width: none;
   pointer-events: none;
   user-select: none;
   overflow: visible;
-}
-
-/* Tablet scaling */
-@media (max-width: 1024px) {
-  .hero-energy-ring {
-    top: auto;
-    bottom: 4svh;
-    width: min(118vw, 155svh);
-    height: auto;
-    aspect-ratio: 1600 / 900;
-  }
-}
-
-/* Mobile scaling */
-@media (max-width: 640px) {
-  .hero-energy-ring {
-    top: auto;
-    bottom: 9svh;
-    width: 126vw;
-    height: auto;
-    aspect-ratio: 1600 / 900;
-  }
 }

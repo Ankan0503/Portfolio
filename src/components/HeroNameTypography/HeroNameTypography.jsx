@@ -64,6 +64,9 @@ export function HeroNameTypography({
 
       {showLast && (
         <div className="hero-name__slot hero-name__slot--last">
+          <span className="hero-name__mobile-spacer" aria-hidden="true">
+            {firstName}
+          </span>
           <EditorialWord text={lastName} variant="last" />
         </div>
       )}

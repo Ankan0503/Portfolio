@@ -19,19 +19,50 @@
   will-change: transform, filter;
 }
 
+/* Preserve the warm editorial corner glows on portrait phones & tablets where 16:9 sides crop */
+@media (max-aspect-ratio: 1 / 1) {
+  .work-section::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        circle at 102% -4%,
+        rgba(255, 120, 31, 0.58) 0%,
+        rgba(232, 117, 36, 0.28) 26%,
+        rgba(53, 35, 30, 0.08) 44%,
+        rgba(247, 241, 235, 0) 68%
+      ),
+      radial-gradient(
+        circle at -6% 102%,
+        rgba(243, 197, 168, 0.42) 0%,
+        rgba(232, 117, 36, 0.14) 24%,
+        rgba(247, 241, 235, 0) 56%
+      ),
+      radial-gradient(
+        circle at 104% 102%,
+        rgba(112, 65, 140, 0.16) 0%,
+        rgba(217, 185, 176, 0.12) 22%,
+        rgba(247, 241, 235, 0) 48%
+      );
+  }
+}
+
 /* Subtle editorial back-to-top control tucked neatly in the bottom-right corner */
 .work-section__back-btn {
   position: absolute;
-  right: clamp(24px, 3vw, 44px);
-  bottom: clamp(24px, 3.2vw, 44px);
+  right: max(clamp(20px, 3vw, 56px), calc(var(--safe-right, 0px) + 18px));
+  bottom: max(clamp(20px, 3.2vw, 56px), calc(var(--safe-bottom, 0px) + 18px));
   z-index: 35;
-  width: 42px;
-  height: 42px;
+  width: clamp(42px, 3vw, 56px);
+  height: clamp(42px, 3vw, 56px);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(247, 241, 235, 0.78);
+  background-color: rgba(247, 241, 235, 0.82);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(53, 35, 30, 0.16);
   color: #35231e;
@@ -53,4 +84,11 @@
 .work-section__back-btn:focus-visible {
   outline: 2px solid #e87524;
   outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .work-section__back-btn {
+    width: 44px;
+    height: 44px;
+  }
 }

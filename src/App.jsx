@@ -29,19 +29,19 @@ import {
 } from './components';
 
 const PORTAL_MOTES = [
-  { id: 1, left: '46%', top: '42%', size: 12, dx: -180, dy: -140, peak: 0.34 },
-  { id: 2, left: '53%', top: '38%', size: 16, dx: 210, dy: -170, peak: 0.42 },
-  { id: 3, left: '48%', top: '47%', size: 10, dx: -240, dy: 90, peak: 0.48 },
-  { id: 4, left: '55%', top: '44%', size: 20, dx: 260, dy: 120, peak: 0.38 },
-  { id: 5, left: '42%', top: '36%', size: 9, dx: -140, dy: -210, peak: 0.52 },
-  { id: 6, left: '58%', top: '34%', size: 14, dx: 190, dy: -220, peak: 0.46 },
-  { id: 7, left: '50%', top: '52%', size: 18, dx: 40, dy: 190, peak: 0.44 },
-  { id: 8, left: '44%', top: '50%', size: 11, dx: -210, dy: 160, peak: 0.56 },
+  { id: 1, left: '46%', top: '42%', size: 'clamp(8px, 0.9vw, 18px)', dx: '-14vw', dy: '-16svh', peak: 0.34 },
+  { id: 2, left: '53%', top: '38%', size: 'clamp(10px, 1.1vw, 24px)', dx: '16vw', dy: '-19svh', peak: 0.42 },
+  { id: 3, left: '48%', top: '47%', size: 'clamp(7px, 0.75vw, 16px)', dx: '-18vw', dy: '10svh', peak: 0.48 },
+  { id: 4, left: '55%', top: '44%', size: 'clamp(12px, 1.3vw, 28px)', dx: '19vw', dy: '14svh', peak: 0.38 },
+  { id: 5, left: '42%', top: '36%', size: 'clamp(6px, 0.7vw, 14px)', dx: '-11vw', dy: '-22svh', peak: 0.52 },
+  { id: 6, left: '58%', top: '34%', size: 'clamp(9px, 1vw, 20px)', dx: '14vw', dy: '-23svh', peak: 0.46 },
+  { id: 7, left: '50%', top: '52%', size: 'clamp(11px, 1.2vw, 26px)', dx: '3vw', dy: '21svh', peak: 0.44 },
+  { id: 8, left: '44%', top: '50%', size: 'clamp(8px, 0.8vw, 17px)', dx: '-16vw', dy: '18svh', peak: 0.56 },
 ];
 
 function PortalMote({ mote, progress }) {
-  const x = useTransform(progress, [0.12, 0.85], [0, mote.dx]);
-  const y = useTransform(progress, [0.12, 0.85], [0, mote.dy]);
+  const x = useTransform(progress, [0.12, 0.85], ['0vw', mote.dx]);
+  const y = useTransform(progress, [0.12, 0.85], ['0svh', mote.dy]);
   const scale = useTransform(progress, [0.12, mote.peak, 0.85], [0.2, 1.5, 0.4]);
   const opacity = useTransform(progress, [0.12, mote.peak, 0.82], [0, 0.9, 0]);
 
