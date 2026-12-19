@@ -106,8 +106,18 @@
 .portfolio-cinema-stage {
   position: relative;
   width: 100%;
+  min-height: 260vh;
+  min-height: 260svh;
+}
+
+.portfolio-morph-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
   height: 260vh;
   height: 260svh;
+  pointer-events: none;
 }
 
 .portfolio-cinema-anchor {
@@ -123,14 +133,15 @@
 }
 
 .portfolio-cinema-anchor--work {
-  bottom: 0;
-  height: 100vh;
-  height: 100svh;
+  top: 160vh;
+  top: 160svh;
+  height: 1px;
 }
 
 .portfolio-cinema-viewport {
   position: sticky;
   top: 0;
+  z-index: 1;
   width: 100%;
   height: 100vh;
   height: 100svh;

@@ -1,31 +1,34 @@
-import { ArrowUp } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
+import { PROJECTS } from '../../data/projects';
+import { WorkIntro } from './WorkIntro';
+import { FilmRollStage } from './FilmRollStage';
+import { ExpandedFrameOverlay } from './ExpandedFrameOverlay';
+import { WorkClosing } from './WorkClosing';
 import './WorkSection.css';
 
-export function WorkSection({ className = '', onBackToTop, isActive = false }) {
+/**
+ * Preserved warm ivory editorial background canvas mounted inside the sticky
+ * viewport so the Hero -> Work portal morph settles seamlessly into the exact
+ * background that stays pinned behind the entire analog film reel experience.
+ */
+export function WorkBackground({ className = '', isActive = false }) {
   const heroScroll = useHeroScroll();
   const fallback = useMotionValue(1);
   const progress = heroScroll ?? fallback;
 
-  // Editorial ivory canvas rises smoothly upward into focus out of the warm solar bloom
   const sectionOpacity = useTransform(progress, [0.38, 0.68, 0.94], [0, 0.88, 1]);
   const imgY = useTransform(progress, [0.38, 1], ['5svh', '0svh']);
   const imgScale = useTransform(progress, [0.38, 1], [1.06, 1]);
 
-  // Subtle back-to-top button settles in cleanly once inside Work
-  const backBtnOpacity = useTransform(progress, [0.84, 0.98], [0, 1]);
-  const backBtnY = useTransform(progress, [0.84, 0.98], [16, 0]);
-  const backBtnScale = useTransform(progress, [0.84, 0.98], [0.85, 1]);
-
   return (
-    <motion.section
-      className={`work-section ${className}`.trim()}
+    <motion.div
+      className={`work-section-bg-layer ${className}`.trim()}
       style={{
         opacity: sectionOpacity,
-        pointerEvents: isActive ? 'auto' : 'none',
+        pointerEvents: 'none',
       }}
-      aria-label="Work section"
       aria-hidden={!isActive}
     >
       <motion.img
@@ -38,26 +41,61 @@ export function WorkSection({ className = '', onBackToTop, isActive = false }) {
         }}
         referrerPolicy="no-referrer"
       />
+    </motion.div>
+  );
+}
 
-      {onBackToTop && (
-        <motion.button
-          type="button"
-          className="work-section__back-btn"
-          style={{
-            opacity: backBtnOpacity,
-            y: backBtnY,
-            scale: backBtnScale,
-            pointerEvents: isActive ? 'auto' : 'none',
-          }}
-          tabIndex={isActive ? 0 : -1}
-          onClick={onBackToTop}
-          aria-label="Return to top"
-          title="Back to top"
-        >
-          <ArrowUp size={16} strokeWidth={2} />
-        </motion.button>
-      )}
-    </motion.section>
+/**
+ * Interactive 35mm Analog Film Reel Work Section.
+ */
+export function WorkSection({ className = '', onBackToTop, isActive = false }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [expandedIndex, setExpandedIndex] = useState(null);
+  const reelRefApi = useRef(null);
+
+  const handleExpandFrame = useCallback((_project, index) => {
+    setExpandedIndex(index);
+  }, []);
+
+  const handleSwitchExpanded = useCallback((nextIdx) => {
+    const clamped = Math.max(0, Math.min(PROJECTS.length - 1, nextIdx));
+    setExpandedIndex(clamped);
+    setActiveIndex(clamped);
+    reelRefApi.current?.goToIndex(clamped, true);
+  }, []);
+
+  const handleCloseExpanded = useCallback(() => {
+    setExpandedIndex(null);
+  }, []);
+
+  const activeNumber = PROJECTS[activeIndex]?.number ?? '01';
+
+  return (
+    <section
+      id="work-showcase"
+      className={`work-editorial ${className}`.trim()}
+      aria-labelledby="work-section-heading"
+    >
+      <WorkIntro activeNumber={activeNumber} />
+
+      <FilmRollStage
+        projects={PROJECTS}
+        activeIndex={activeIndex}
+        onActiveIndexChange={setActiveIndex}
+        onExpandFrame={handleExpandFrame}
+        isExpanded={expandedIndex !== null}
+        reelRefApi={reelRefApi}
+      />
+
+      <WorkClosing onBackToTop={onBackToTop} />
+
+      <ExpandedFrameOverlay
+        projects={PROJECTS}
+        expandedIndex={expandedIndex}
+        onClose={handleCloseExpanded}
+        onSwitchIndex={handleSwitchExpanded}
+      />
+    </section>
   );
 }
 

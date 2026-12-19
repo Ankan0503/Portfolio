@@ -1,8 +1,10 @@
 import {
+  EMAIL_URL,
   GITHUB_URL,
   INSTAGRAM_URL,
   LINKEDIN_URL,
   isConfiguredExternalUrl,
+  isConfiguredMailtoUrl,
 } from '../../config/socialLinks';
 import './SocialLinks.css';
 
@@ -62,25 +64,73 @@ function InstagramIcon() {
   );
 }
 
+function EmailIcon() {
+  return (
+    <svg
+      className="hero-socials__icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.95"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
 /**
  * Reusable Phase 6 SocialLinks component.
- * Displays minimal GitHub, LinkedIn, and Instagram icons in the bottom-left
- * hero negative space using configured URLs.
+ * Displays minimal GitHub, LinkedIn, Instagram, and Email icons beneath the
+ * hero intro actions using configured URLs.
  */
 export function SocialLinks({
   githubUrl = GITHUB_URL,
   linkedinUrl = LINKEDIN_URL,
   instagramUrl = INSTAGRAM_URL,
+  emailUrl = EMAIL_URL,
   className = '',
 }) {
   const items = [
-    { name: 'GitHub', href: githubUrl, icon: <GitHubIcon /> },
-    { name: 'LinkedIn', href: linkedinUrl, icon: <LinkedInIcon /> },
-    { name: 'Instagram', href: instagramUrl, icon: <InstagramIcon /> },
+    {
+      name: 'GitHub',
+      href: githubUrl,
+      icon: <GitHubIcon />,
+      label: 'Visit GitHub profile',
+      isMailto: false,
+    },
+    {
+      name: 'LinkedIn',
+      href: linkedinUrl,
+      icon: <LinkedInIcon />,
+      label: 'Visit LinkedIn profile',
+      isMailto: false,
+    },
+    {
+      name: 'Instagram',
+      href: instagramUrl,
+      icon: <InstagramIcon />,
+      label: 'Visit Instagram profile',
+      isMailto: false,
+    },
+    {
+      name: 'Email',
+      href: emailUrl,
+      icon: <EmailIcon />,
+      label: 'Send an email',
+      isMailto: true,
+    },
   ];
 
-  const handleLinkClick = (event, href) => {
-    if (!isConfiguredExternalUrl(href)) {
+  const handleLinkClick = (event, href, isMailto) => {
+    const isValid = isMailto
+      ? isConfiguredMailtoUrl(href)
+      : isConfiguredExternalUrl(href);
+
+    if (!isValid) {
       event.preventDefault();
     }
   };
@@ -88,17 +138,17 @@ export function SocialLinks({
   return (
     <nav
       className={`hero-socials ${className}`.trim()}
-      aria-label="Social media profiles"
+      aria-label="Social media and contact links"
     >
-      {items.map(({ name, href, icon }) => (
+      {items.map(({ name, href, icon, label, isMailto }) => (
         <a
           key={name}
           href={href}
-          target="_blank"
-          rel="noopener noreferrer"
+          target={isMailto ? undefined : '_blank'}
+          rel={isMailto ? undefined : 'noopener noreferrer'}
           className="hero-socials__link"
-          aria-label={`Visit ${name} profile`}
-          onClick={(e) => handleLinkClick(e, href)}
+          aria-label={label}
+          onClick={(e) => handleLinkClick(e, href, isMailto)}
         >
           {icon}
         </a>

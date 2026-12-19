@@ -25,6 +25,7 @@ import {
   Navbar,
   ScrollIndicator,
   SocialLinks,
+  WorkBackground,
   WorkSection,
 } from './components';
 
@@ -68,10 +69,11 @@ export default function App() {
   const [isWorkActive, setIsWorkActive] = useState(false);
 
   const stageRef = useRef(null);
+  const heroMorphRef = useRef(null);
   const scrollAnimationRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
-    target: stageRef,
+    target: heroMorphRef,
     offset: ['start start', 'end end'],
   });
 
@@ -128,10 +130,10 @@ export default function App() {
 
   const smoothScrollToSection = useCallback(
     (hashId) => {
-      if (typeof window === 'undefined' || !stageRef.current) return;
+      if (typeof window === 'undefined' || !heroMorphRef.current) return;
 
-      const maxScroll = Math.max(0, stageRef.current.offsetHeight - window.innerHeight);
-      const targetY = hashId === 'home' ? 0 : maxScroll;
+      const maxMorphScroll = Math.max(0, heroMorphRef.current.offsetHeight - window.innerHeight);
+      const targetY = hashId === 'home' ? 0 : maxMorphScroll;
 
       stopScrollAnimation();
 
@@ -169,6 +171,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div ref={stageRef} className="portfolio-cinema-stage">
+        <div ref={heroMorphRef} className="portfolio-morph-sentinel" aria-hidden="true" />
         <div id="home" className="portfolio-cinema-anchor portfolio-cinema-anchor--home" />
         <div id="work" className="portfolio-cinema-anchor portfolio-cinema-anchor--work" />
 
@@ -222,13 +225,16 @@ export default function App() {
               <PortalMote key={mote.id} mote={mote} progress={smoothProgress} />
             ))}
 
-            {/* Seamless Editorial Work Canvas Reveal */}
-            <WorkSection
-              isActive={isWorkActive}
-              onBackToTop={() => navigateToSection('HOME', true)}
-            />
+            {/* Seamless Editorial Work Background Canvas */}
+            <WorkBackground isActive={isWorkActive} />
           </HeroScrollProvider>
         </div>
+
+        {/* Scrolling Editorial Work / Projects Showcase */}
+        <WorkSection
+          isActive={isWorkActive}
+          onBackToTop={() => navigateToSection('HOME', true)}
+        />
       </div>
     </MotionConfig>
   );
