@@ -162,13 +162,12 @@ export function FilmRollStage({
     const topPad = Math.max(8, Math.round(toPxY(BODY_H / 2 + CAP_H + KNOB_H + 0.045)));
 
     // Pin canister horizontal center axis firmly on the left side — NEVER moves!
-    // Extra mobile/short breathing room accounts for the crimped end-caps (~7-9% wider than cylinder body).
     const leftEdgeMargin = tiny
-      ? 22
+      ? 8
       : short
-        ? clamp(Math.round(W * 0.034), 24, 36)
+        ? 12
         : compact
-          ? clamp(Math.round(W * 0.045), 22, 32)
+          ? 10
           : wide
             ? clamp(W * 0.036, 48, 86)
             : clamp(W * 0.034, 24, 62);
