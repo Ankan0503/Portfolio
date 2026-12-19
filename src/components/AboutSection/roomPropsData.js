@@ -24,6 +24,15 @@ export const ROOM_PROPS = [
     v: 0.515,
     sound: 'rustle',
   },
+  {
+    id: 'unexposed-reel',
+    index: '03',
+    propName: 'Unexposed Reel',
+    chapterTitle: 'Reel Still Rolling',
+    u: 0.598,
+    v: 0.635,
+    sound: 'rustle',
+  },
 ];
 
 export const DIRECTOR_SLATE_DATA = {
@@ -32,35 +41,40 @@ export const DIRECTOR_SLATE_DATA = {
   scene: '01',
   take: '04',
   roll: 'CS UNDERGRAD',
+  name: 'Ankan Giri',
+  education: 'Heritage Inst. of Technology, Kolkata (2024 – 2028)',
+  focus: 'Full-Stack · AI · Embedded Systems',
+  status: 'Open to Opportunities',
 };
 
 export const JOURNEY_FRAMES = [
   {
     code: '01A',
-    era: 'Spark',
-    title: 'Raw Curiosity',
+    era: 'School',
+    title: 'Turtle & First Tags',
     caption:
-      'Started by tearing ideas apart to see how every layer works — from low-level code and microcontrollers to interfaces that feel physical.',
+      'Started in school with MS Logo — watching simple commands turn into geometry — and writing my first HTML pages just to see code come alive in a browser.',
   },
   {
     code: '02A',
-    era: 'Hardware',
-    title: 'Aether Mesh',
+    era: 'Logic',
+    title: 'Under the Hood',
     caption:
-      'Engineered an ESP32 & ESP-NOW home energy metering and gas/fire safety mesh that cuts mains relays peer-to-peer even without internet.',
+      'Moved from static markup to real programming logic — picking up core languages, breaking problems down step by step, and getting hooked on how systems actually work.',
   },
   {
     code: '03A',
-    era: '3D & AI',
-    title: 'LabZero & RagInGoa',
+    era: 'College',
+    title: 'Building for Real',
     caption:
-      'Built browser-native 3D virtual lab simulations in Three.js alongside multilingual Hindi/English vector retrieval systems powered by Qdrant and FastAPI.',
-  },
-  {
-    code: '04A',
-    era: 'SIH 2026',
-    title: 'Project ORCA',
-    caption:
-      'Architected a 10-agent maritime intelligence platform with Team Samudra Dristhi — synthesizing ocean, cyclone, and geofencing data with an ESP32 satellite stand-in.',
+      "Entered Heritage Inst. of Technology (CSE '28) — turning curiosity into full-stack apps, AI systems, and embedded hardware through hackathons and team sprints.",
   },
 ];
+
+export const UNEXPOSED_REEL_DATA = {
+  code: '04A',
+  tag: 'UNEXPOSED',
+  title: 'Reel Still Rolling',
+  caption:
+    'Still shooting—internships, deeper systems work, and the next chapters waiting to be exposed onto the roll.',
+};

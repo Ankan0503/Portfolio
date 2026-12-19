@@ -5,6 +5,7 @@ import {
   DIRECTOR_SLATE_DATA,
   JOURNEY_FRAMES,
   ROOM_PROPS,
+  UNEXPOSED_REEL_DATA,
 } from './roomPropsData';
 
 /**
@@ -106,13 +107,29 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
 
             {/* 1. CINEMA CLAPPERBOARD — Director's Slate */}
             {activeProp.id === 'clapperboard' && (
-              <div className="slate-board">
-                {/* Hinged upper clapstick that physically snaps shut on open */}
+              <motion.div
+                className="slate-board"
+                initial={{ y: 0, scale: 1 }}
+                animate={{
+                  y: [0, 0, 6, -2, 0],
+                  scale: [1, 1, 0.992, 1.005, 1],
+                }}
+                transition={{
+                  duration: 0.48,
+                  times: [0, 0.42, 0.56, 0.78, 1],
+                  ease: 'easeOut',
+                }}
+              >
+                {/* Hinged upper clapstick that swings open and physically snaps shut */}
                 <motion.div
                   className="slate-stick slate-stick--top"
-                  initial={{ rotate: -19 }}
-                  animate={{ rotate: 0 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 20, delay: 0.06 }}
+                  initial={{ rotate: -34 }}
+                  animate={{ rotate: [-34, -34, 0, -3, 0] }}
+                  transition={{
+                    duration: 0.48,
+                    times: [0, 0.22, 0.46, 0.72, 1],
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   aria-hidden="true"
                 />
                 <div className="slate-stick slate-stick--bottom" aria-hidden="true" />
@@ -136,15 +153,38 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
                       <strong className="slate-val">{DIRECTOR_SLATE_DATA.director}</strong>
                     </div>
                   </div>
+
+                  <dl className="slate-notes">
+                    <div className="slate-notes__row">
+                      <dt>NAME</dt>
+                      <dd>{DIRECTOR_SLATE_DATA.name}</dd>
+                    </div>
+                    <div className="slate-notes__row">
+                      <dt>EDUCATION</dt>
+                      <dd>{DIRECTOR_SLATE_DATA.education}</dd>
+                    </div>
+                    <div className="slate-notes__row">
+                      <dt>ROLL</dt>
+                      <dd>{DIRECTOR_SLATE_DATA.roll}</dd>
+                    </div>
+                    <div className="slate-notes__row">
+                      <dt>FOCUS</dt>
+                      <dd>{DIRECTOR_SLATE_DATA.focus}</dd>
+                    </div>
+                    <div className="slate-notes__row">
+                      <dt>STATUS</dt>
+                      <dd>{DIRECTOR_SLATE_DATA.status}</dd>
+                    </div>
+                  </dl>
                 </div>
-              </div>
+              </motion.div>
             )}
 
             {/* 2. HANGING 35MM FILM STRIPS — Backlit Journey Negatives */}
             {activeProp.id === 'filmstrips' && (
               <div className="negstrip-lightbox">
                 <div className="negstrip-header">
-                  <h3 className="negstrip-title">The Journey — 4 Exposures</h3>
+                  <h3 className="negstrip-title">The Journey — 3 Exposures</h3>
                   <span className="negstrip-stock">KODAK 5219 · 35MM</span>
                 </div>
 
@@ -163,6 +203,20 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
                     ))}
                   </div>
                   <div className="negstrip-sprockets" aria-hidden="true" />
+                </div>
+              </div>
+            )}
+
+            {/* 3. UNEXPOSED REEL — Still Shooting / Work in Progress */}
+            {activeProp.id === 'unexposed-reel' && (
+              <div className="unexposed-card">
+                <div className="unexposed-card__frame">
+                  <div className="unexposed-card__meta">
+                    <span>{UNEXPOSED_REEL_DATA.code}</span>
+                    <span>{UNEXPOSED_REEL_DATA.tag}</span>
+                  </div>
+                  <h3 className="unexposed-card__title">{UNEXPOSED_REEL_DATA.title}</h3>
+                  <p className="unexposed-card__caption">{UNEXPOSED_REEL_DATA.caption}</p>
                 </div>
               </div>
             )}

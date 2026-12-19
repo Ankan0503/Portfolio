@@ -292,35 +292,35 @@ export function playClapperboardSnap() {
 
   const bp = ctx.createBiquadFilter();
   bp.type = 'bandpass';
-  bp.frequency.setValueAtTime(1680, now);
-  bp.Q.setValueAtTime(1.6, now);
+  bp.frequency.setValueAtTime(2100, now);
+  bp.Q.setValueAtTime(1.4, now);
 
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, now);
-  g.gain.exponentialRampToValueAtTime(0.28, now + 0.0018);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+  g.gain.exponentialRampToValueAtTime(0.58, now + 0.0015);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
 
   slap.connect(bp);
   bp.connect(g);
   g.connect(ctx.destination);
   slap.start(now);
-  slap.stop(now + 0.06);
+  slap.stop(now + 0.075);
 
-  // 2. Short hollow wooden clapstick body knock
+  // 2. Punchy hollow wooden clapstick body knock
   const body = ctx.createOscillator();
   body.type = 'triangle';
-  body.frequency.setValueAtTime(520, now);
-  body.frequency.exponentialRampToValueAtTime(165, now + 0.042);
+  body.frequency.setValueAtTime(620, now);
+  body.frequency.exponentialRampToValueAtTime(175, now + 0.052);
 
   const bg = ctx.createGain();
   bg.gain.setValueAtTime(0.0001, now);
-  bg.gain.exponentialRampToValueAtTime(0.16, now + 0.002);
-  bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+  bg.gain.exponentialRampToValueAtTime(0.34, now + 0.0018);
+  bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
 
   body.connect(bg);
   bg.connect(ctx.destination);
   body.start(now);
-  body.stop(now + 0.06);
+  body.stop(now + 0.075);
 }
 
 /**
