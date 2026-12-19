@@ -65,7 +65,6 @@ function PortalMote({ mote, progress }) {
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('HOME');
-  const [navSyncKey, setNavSyncKey] = useState(0);
   const [isWorkActive, setIsWorkActive] = useState(false);
 
   const stageRef = useRef(null);
@@ -76,25 +75,23 @@ export default function App() {
     offset: ['start start', 'end end'],
   });
 
+  // Low-latency spring smooths discrete wheel steps without sluggish lag
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 24,
-    restDelta: 0.0008,
+    stiffness: 340,
+    damping: 36,
+    mass: 0.45,
+    restDelta: 0.001,
   });
 
-  // Master backdrop color continuously morphing from dark obsidian -> ember -> molten orange -> peach -> cream -> ivory
-  const backdropColor = useTransform(
-    smoothProgress,
-    [0, 0.22, 0.42, 0.62, 0.8, 1],
-    ['#0b0b0d', '#241108', '#8f3f13', '#df8548', '#f2e8de', '#f7f1eb'],
-  );
+  // GPU-composited warm-to-ivory backdrop overlay (avoids main-thread backgroundColor repaints)
+  const warmBackdropOpacity = useTransform(smoothProgress, [0.08, 0.45, 0.78], [0, 0.78, 1]);
 
   // Expanding solar shockwave rings + sunlit peach-ivory bloom rising smoothly upward
-  const ring1Scale = useTransform(smoothProgress, [0.1, 0.68], [0.42, 3.1]);
+  const ring1Scale = useTransform(smoothProgress, [0.1, 0.68], [0.42, 2.8]);
   const ring1Y = useTransform(smoothProgress, [0.1, 0.68], ['0svh', '-14svh']);
   const ring1Opacity = useTransform(smoothProgress, [0.1, 0.34, 0.66], [0, 0.85, 0]);
 
-  const ring2Scale = useTransform(smoothProgress, [0.2, 0.82], [0.28, 3.4]);
+  const ring2Scale = useTransform(smoothProgress, [0.2, 0.82], [0.28, 3.0]);
   const ring2Y = useTransform(smoothProgress, [0.2, 0.82], ['0svh', '-18svh']);
   const ring2Opacity = useTransform(smoothProgress, [0.2, 0.48, 0.82], [0, 0.72, 0]);
 
@@ -126,13 +123,7 @@ export default function App() {
     setIsWorkActive((prev) => (prev !== workView ? workView : prev));
 
     const next = workView ? 'WORK' : 'HOME';
-    setActiveSection((prev) => {
-      if (prev !== next) {
-        setNavSyncKey((k) => k + 1);
-        return next;
-      }
-      return prev;
-    });
+    setActiveSection((prev) => (prev !== next ? next : prev));
   });
 
   const smoothScrollToSection = useCallback(
@@ -163,11 +154,8 @@ export default function App() {
   );
 
   const navigateToSection = useCallback(
-    (section, syncNavbar) => {
+    (section) => {
       setActiveSection(section);
-      if (syncNavbar) {
-        setNavSyncKey((prev) => prev + 1);
-      }
 
       const hashId = section.toLowerCase();
       if (typeof window !== 'undefined') {
@@ -184,14 +172,17 @@ export default function App() {
         <div id="home" className="portfolio-cinema-anchor portfolio-cinema-anchor--home" />
         <div id="work" className="portfolio-cinema-anchor portfolio-cinema-anchor--work" />
 
-        <motion.div
+        <div
           className={`portfolio-cinema-viewport ${isWorkActive ? 'portfolio-cinema-viewport--work' : ''}`.trim()}
-          style={{ backgroundColor: backdropColor }}
         >
+          <motion.div
+            className="portfolio-cinema-warm-backdrop"
+            style={{ opacity: warmBackdropOpacity }}
+            aria-hidden="true"
+          />
           <HeroScrollProvider value={smoothProgress}>
             <HeroBackground>
               <Navbar
-                key={navSyncKey}
                 initialActive={activeSection}
                 onNavigate={(item) => navigateToSection(item, false)}
               />
@@ -237,7 +228,7 @@ export default function App() {
               onBackToTop={() => navigateToSection('HOME', true)}
             />
           </HeroScrollProvider>
-        </motion.div>
+        </div>
       </div>
     </MotionConfig>
   );

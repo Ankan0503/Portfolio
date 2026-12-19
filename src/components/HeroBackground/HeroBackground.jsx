@@ -17,10 +17,9 @@ export function HeroBackground({ children, className = '' }) {
   const floorGlowOpacity = useTransform(progress, [0, 0.28, 0.58], [1, 0.9, 0]);
   const floorGlowScale = useTransform(progress, [0, 0.58], [1, 1.35]);
 
-  // Central solar halo expands into a colossal warp portal
-  const haloScale = useTransform(progress, [0, 0.28, 0.62, 0.9], [1, 1.9, 4.8, 6.4]);
-  const haloY = useTransform(progress, [0, 0.5, 1], ['0%', '-8%', '-16%']);
-  const haloOpacity = useTransform(progress, [0, 0.4, 0.68, 0.88], [1, 0.95, 0.42, 0]);
+  // Central solar halo expands outward in place without moving upward
+  const haloScale = useTransform(progress, [0, 0.28, 0.62, 0.9], [1, 1.65, 2.75, 3.2]);
+  const haloOpacity = useTransform(progress, [0, 0.35, 0.62, 0.82], [1, 0.95, 0.38, 0]);
 
   // Sharp corner markers fade out immediately on scroll start
   const cornerOpacity = useTransform(progress, [0, 0.18], [0.85, 0]);
@@ -61,7 +60,6 @@ export function HeroBackground({ children, className = '' }) {
         className="hero-bg__halo-wrap"
         style={{
           scale: haloScale,
-          y: haloY,
           opacity: haloOpacity,
           transformOrigin: '49.5% 40%',
         }}

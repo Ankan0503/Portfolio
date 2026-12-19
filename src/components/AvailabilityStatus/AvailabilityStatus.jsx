@@ -15,12 +15,13 @@ export function AvailabilityStatus({
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
+  const x = useTransform(progress, [0, 0.24], [0, -28]);
   const opacity = useTransform(progress, [0.02, 0.24], [1, 0]);
 
   return (
     <motion.div
       className={`hero-availability ${className}`.trim()}
-      style={{ opacity }}
+      style={{ x, opacity }}
       role="status"
       aria-label={label}
     >

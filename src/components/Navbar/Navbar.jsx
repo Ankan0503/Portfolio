@@ -16,11 +16,15 @@ export function Navbar({ initialActive = 'HOME', onNavigate }) {
   const [activeItem, setActiveItem] = useState(initialActive);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    setActiveItem(initialActive);
+  }, [initialActive]);
+
   const heroScroll = useHeroScroll();
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
-  const y = useTransform(progress, [0, 0.28], [0, -28]);
+  const y = useTransform(progress, [0, 0.28], [0, -48]);
   const opacity = useTransform(progress, [0.02, 0.26], [1, 0]);
 
   const handleSelect = (item) => {

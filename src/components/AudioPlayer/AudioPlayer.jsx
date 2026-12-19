@@ -23,7 +23,7 @@ export function AudioPlayer({
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
-  const y = useTransform(progress, [0, 0.28], [0, -24]);
+  const x = useTransform(progress, [0, 0.28], [0, 28]);
   const opacity = useTransform(progress, [0.02, 0.26], [1, 0]);
 
   useEffect(() => {
@@ -62,7 +62,7 @@ export function AudioPlayer({
   };
 
   return (
-    <motion.div className={`hero-audio ${className}`.trim()} style={{ y, opacity }}>
+    <motion.div className={`hero-audio ${className}`.trim()} style={{ x, opacity }}>
       <audio
         ref={audioRef}
         src={src}

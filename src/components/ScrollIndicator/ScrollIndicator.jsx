@@ -13,6 +13,7 @@ export function ScrollIndicator({ targetId, onScrollExplore, className = '' }) {
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
+  const x = useTransform(progress, [0, 0.22], [0, 24]);
   const opacity = useTransform(progress, [0, 0.22], [1, 0]);
 
   const handleScrollClick = () => {
@@ -36,7 +37,7 @@ export function ScrollIndicator({ targetId, onScrollExplore, className = '' }) {
   return (
     <motion.button
       type="button"
-      style={{ opacity }}
+      style={{ x, opacity }}
       className={`hero-scroll ${className}`.trim()}
       onClick={handleScrollClick}
       aria-label="Scroll to explore"

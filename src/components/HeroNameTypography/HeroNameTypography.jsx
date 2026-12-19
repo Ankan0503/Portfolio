@@ -39,14 +39,14 @@ export function HeroNameTypography({
   const progress = heroScroll ?? fallback;
 
   const isForeground = part === 'last';
-  const y = useTransform(progress, [0, 0.52], ['0svh', isForeground ? '-24svh' : '-18svh']);
-  const scale = useTransform(progress, [0, 0.52], [1, isForeground ? 1.06 : 0.98]);
+  const x = useTransform(progress, [0, 0.52], ['0vw', isForeground ? '24vw' : '-24vw']);
+  const scale = useTransform(progress, [0, 0.52], [1, isForeground ? 1.04 : 0.96]);
   const opacity = useTransform(progress, [0.06, isForeground ? 0.48 : 0.42], [1, 0]);
 
   return (
     <motion.section
       className={`hero-name ${layerClass} ${className}`.trim()}
-      style={{ y, scale, opacity }}
+      style={{ x, scale, opacity }}
       aria-label={showFirst ? `${firstName} ${lastName}` : undefined}
       aria-hidden={!showFirst ? true : undefined}
     >

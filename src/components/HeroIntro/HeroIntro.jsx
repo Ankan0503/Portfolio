@@ -13,7 +13,7 @@ export function HeroIntro({ onNavigate, children, className = '' }) {
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
-  const y = useTransform(progress, [0, 0.46], ['0svh', '-20svh']);
+  const x = useTransform(progress, [0, 0.46], ['0vw', '-18vw']);
   const opacity = useTransform(progress, [0.04, 0.38], [1, 0]);
 
   const handleSectionClick = (event, section) => {
@@ -23,7 +23,7 @@ export function HeroIntro({ onNavigate, children, className = '' }) {
 
   return (
     <div className={`hero-intro ${className}`.trim()}>
-      <motion.div style={{ y, opacity }}>
+      <motion.div style={{ x, opacity }}>
         <p className="hero-intro__eyebrow">
           <span className="hero-intro__dot" aria-hidden="true" />
           <span className="hero-intro__label">HELLO, I&apos;M ANKAN.</span>

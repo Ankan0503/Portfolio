@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
 import { mountLiquidGlassRing } from './liquidGlassRing';
 import './EnergyRing.css';
@@ -11,6 +11,7 @@ import './EnergyRing.css';
  */
 export function EnergyRing({ layer = 'front', className = '' }) {
   const containerRef = useRef(null);
+  const handleRef = useRef(null);
   const heroScroll = useHeroScroll();
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
@@ -20,6 +21,10 @@ export function EnergyRing({ layer = 'front', className = '' }) {
   const scale = useTransform(progress, [0, 0.62], [1, 1.18]);
   const opacity = useTransform(progress, [0.16, 0.6], [1, 0]);
 
+  useMotionValueEvent(progress, 'change', (latest) => {
+    handleRef.current?.setPaused(latest >= 0.62);
+  });
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
@@ -27,18 +32,23 @@ export function EnergyRing({ layer = 'front', className = '' }) {
     let handle = null;
     try {
       handle = mountLiquidGlassRing(el, layer);
+      handleRef.current = handle;
+      if (progress.get() >= 0.62) {
+        handle.setPaused(true);
+      }
     } catch {
       handle = null;
     }
 
     return () => {
+      handleRef.current = null;
       try {
         handle?.dispose();
       } catch {
         // Ignore cleanup errors during context loss
       }
     };
-  }, [layer]);
+  }, [layer, progress]);
 
   return (
     <motion.div

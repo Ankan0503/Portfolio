@@ -1,4 +1,4 @@
-import { motion, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
 import './Character.css';
 
@@ -12,16 +12,14 @@ export function Character({ className = '', alt = 'Developer portrait in frosted
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
-  const y = useTransform(progress, [0, 0.58], ['0svh', '-14svh']);
-  const scale = useTransform(progress, [0, 0.58], [1, 1.05]);
+  const y = useTransform(progress, [0, 0.58], ['0svh', '8svh']);
+  const scale = useTransform(progress, [0, 0.58], [1, 1.06]);
   const opacity = useTransform(progress, [0.1, 0.54], [1, 0]);
-  const blurPx = useTransform(progress, [0.1, 0.54], [0, 12]);
-  const filter = useMotionTemplate`blur(${blurPx}px)`;
 
   return (
     <motion.div
       className="hero-character-stage"
-      style={{ y, scale, opacity, filter }}
+      style={{ y, scale, opacity }}
     >
       <img
         src="/images/character.png"

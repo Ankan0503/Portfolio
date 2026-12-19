@@ -1,14 +1,10 @@
-﻿import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as THREE from 'three';
 
 const ORBIT_RX = 4.65;
 const ORBIT_RY = 2.16;
 const BASE_RADIUS = 0.305;
-const TUBULAR_SEGMENTS = 384;
-const RADIAL_SEGMENTS = 96;
+const TUBULAR_SEGMENTS = 256;
+const RADIAL_SEGMENTS = 56;
 const ORBIT_DURATION_SEC = 20;
 
 // High-contrast smoked-amber liquid-jelly optical glass palette
@@ -491,7 +487,7 @@ export function mountLiquidGlassRing(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(0x000000, 0);
   renderer.localClippingEnabled = true;
 
@@ -549,58 +545,6 @@ export function mountLiquidGlassRing(
   ringGroup.add(ringMesh);
   scene.add(ringGroup);
 
-  // Restrained optical specular polish bloom (never blows out or brightens hero)
-  let composer = null;
-  let bloomPass = null;
-  let renderTarget = null;
-
-  if (!isSoftwareGl && renderer.capabilities.isWebGL2) {
-    try {
-      const pr = renderer.getPixelRatio();
-      renderTarget = new THREE.WebGLRenderTarget(
-        Math.max(Math.floor(width * pr), 1),
-        Math.max(Math.floor(height * pr), 1),
-        {
-          type: THREE.HalfFloatType,
-          format: THREE.RGBAFormat,
-          samples: Math.min(4, renderer.capabilities.maxSamples || 0),
-        },
-      );
-      composer = new EffectComposer(renderer, renderTarget);
-      composer.setPixelRatio(pr);
-      composer.setSize(width, height);
-
-      const renderPass = new RenderPass(scene, camera);
-      renderPass.clearColor = new THREE.Color(0x000000);
-      renderPass.clearAlpha = 0;
-      composer.addPass(renderPass);
-
-      bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.036, 0.16, 0.78);
-      const tintPalette = [
-        [1.0, 0.80, 0.46],
-        [1.0, 0.60, 0.18],
-        [0.95, 0.45, 0.06],
-        [0.82, 0.34, 0.04],
-        [0.65, 0.22, 0.02],
-      ];
-      bloomPass.bloomTintColors.forEach((vec, idx) => {
-        const [r, g, b] = tintPalette[idx] || [1.0, 0.55, 0.12];
-        vec.set(r, g, b);
-      });
-      composer.addPass(bloomPass);
-
-      const outputPass = new OutputPass();
-      composer.addPass(outputPass);
-    } catch {
-      bloomPass?.dispose();
-      composer?.dispose();
-      renderTarget?.dispose();
-      bloomPass = null;
-      composer = null;
-      renderTarget = null;
-    }
-  }
-
   renderer.setSize(width, height, false);
   if (!isSoftwareGl) {
     try {
@@ -611,6 +555,7 @@ export function mountLiquidGlassRing(
   }
 
   let disposed = false;
+  let paused = false;
   let frameId = 0;
   let contextLost = false;
   const startTimeSec = typeof performance !== 'undefined' ? performance.now() * 0.001 : 0;
@@ -619,19 +564,13 @@ export function mountLiquidGlassRing(
     if (disposed) return;
     const w = Math.max(container.clientWidth, 1);
     const h = Math.max(container.clientHeight, 1);
-    const pr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const pr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
 
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
-
-    if (composer && bloomPass) {
-      composer.setPixelRatio(pr);
-      composer.setSize(w, h);
-      bloomPass.resolution.set(w, h);
-    }
   };
 
   const resizeObserver = new ResizeObserver(updateSize);
@@ -654,11 +593,7 @@ export function mountLiquidGlassRing(
     goldGlideLight.position.y = 1.6 + 1.15 * Math.sin(phase);
     purpleAccentLight.position.y = 1.4 + 0.9 * Math.sin(phase + Math.PI * 0.35);
 
-    if (composer && !isSoftwareGl) {
-      composer.render();
-    } else {
-      renderer.render(scene, camera);
-    }
+    renderer.render(scene, camera);
   };
 
   const afterDraw = (cb) => {
@@ -690,7 +625,7 @@ export function mountLiquidGlassRing(
     (typeof performance !== 'undefined' ? performance.now() * 0.001 : startTimeSec);
 
   const tick = () => {
-    if (disposed || contextLost) return;
+    if (disposed || contextLost || paused) return;
     renderFrame(getElapsedSec());
     if (isSoftwareGl) {
       afterDraw(tick);
@@ -724,6 +659,17 @@ export function mountLiquidGlassRing(
   }
 
   return {
+    setPaused: (nextPaused) => {
+      const shouldPause = Boolean(nextPaused);
+      if (paused === shouldPause) return;
+      paused = shouldPause;
+      if (paused) {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+      } else if (!disposed && !contextLost && !prefersReducedMotion) {
+        tick();
+      }
+    },
     dispose: () => {
       disposed = true;
       cancelAnimationFrame(frameId);
@@ -735,9 +681,6 @@ export function mountLiquidGlassRing(
       geometry.dispose();
       material.dispose();
       envTexture.dispose();
-      bloomPass?.dispose();
-      composer?.dispose();
-      renderTarget?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
 

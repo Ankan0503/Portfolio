@@ -1,5 +1,5 @@
 import { ArrowUp } from 'lucide-react';
-import { motion, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
 import './WorkSection.css';
 
@@ -8,12 +8,10 @@ export function WorkSection({ className = '', onBackToTop, isActive = false }) {
   const fallback = useMotionValue(1);
   const progress = heroScroll ?? fallback;
 
-  // Editorial ivory canvas rises smoothly upward into sharp focus out of the warm solar bloom
-  const sectionOpacity = useTransform(progress, [0.42, 0.72, 0.92], [0, 0.84, 1]);
-  const imgY = useTransform(progress, [0.42, 1], ['6svh', '0svh']);
-  const imgScale = useTransform(progress, [0.42, 1], [1.09, 1]);
-  const blurPx = useTransform(progress, [0.42, 0.86], [14, 0]);
-  const imgFilter = useMotionTemplate`blur(${blurPx}px)`;
+  // Editorial ivory canvas rises smoothly upward into focus out of the warm solar bloom
+  const sectionOpacity = useTransform(progress, [0.38, 0.68, 0.94], [0, 0.88, 1]);
+  const imgY = useTransform(progress, [0.38, 1], ['5svh', '0svh']);
+  const imgScale = useTransform(progress, [0.38, 1], [1.06, 1]);
 
   // Subtle back-to-top button settles in cleanly once inside Work
   const backBtnOpacity = useTransform(progress, [0.84, 0.98], [0, 1]);
@@ -37,7 +35,6 @@ export function WorkSection({ className = '', onBackToTop, isActive = false }) {
         style={{
           y: imgY,
           scale: imgScale,
-          filter: imgFilter,
         }}
         referrerPolicy="no-referrer"
       />
