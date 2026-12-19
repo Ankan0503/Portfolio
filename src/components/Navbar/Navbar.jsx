@@ -69,7 +69,12 @@ export function Navbar({ initialActive = 'HOME', onNavigate }) {
             handleSelect('HOME');
           }}
         >
-          AG<span className="portfolio-brand__slash" aria-hidden="true">/</span>
+          <img
+            src="/images/ag-logo.png"
+            alt="AG"
+            className="portfolio-brand__logo-img"
+            draggable={false}
+          />
         </a>
         <span className="portfolio-brand__line" aria-hidden="true" />
       </div>
