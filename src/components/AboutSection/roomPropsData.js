@@ -118,31 +118,65 @@ export const UNEXPOSED_REEL_DATA = {
  * leather Photo Album (album_open_spread_1797706239869.jpg). Swap any `src`
  * below with your own real photos whenever you want to update the album.
  */
+export const ALBUM_TITLE_PAGE = {
+  stamp: 'ARCHIVE VOL. I · 2024 – 2028',
+  title: 'Campus & Code:\nVol. I',
+  subtitle: 'Late-night sprints, soldered prototypes, and the quiet roads between semesters.',
+};
+
 export const PHOTO_ALBUM_SPREADS = [
   {
     id: 'spread-01',
     label: 'Frames 01–02',
     left: {
       pageNum: '01',
-      src: '/src/assets/images/album_hackathon_bench_1797705403282.jpg',
-      alt: 'Late-night hackathon desk with glowing laptop, brass trophy cup, breadboard wires, and coffee mug',
-      stamp: 'SPRINT NIGHT · 2025',
-      caption: '3 AM, tangled wires, and the moment the build finally held.',
-      tilt: -1.8,
-      objectPosition: '46% 78%',
-      zoom: 1.28,
-      tapeVariant: 'diagonal-a',
+      stamp: "AUG 2025 · SIH '25 INTERNALS",
+      heading: 'HackHeritage',
+      description: 'First hackathon in August 2025 — internal college rounds at Heritage for Smart India Hackathon.',
+      photos: [
+        {
+          src: '/src/assets/images/album_hackathon_bench_1797705403282.jpg',
+          alt: 'Late-night hackathon desk with glowing laptop, brass trophy cup, breadboard wires, and coffee mug',
+          tilt: -2.2,
+          objectPosition: '46% 78%',
+          zoom: 1.25,
+          tapeVariant: 'diagonal-a',
+        },
+        {
+          src: '/src/assets/images/album_midnight_desk_1797705404067.jpg',
+          alt: 'Late-night wooden desk with analog camera, steaming chai, headphones, and open sketchbook',
+          tilt: 2.0,
+          objectPosition: '50% 56%',
+          zoom: 1.04,
+          tapeVariant: 'top-center',
+        },
+        {
+          isEmptySlot: true,
+          tilt: -1.4,
+          slotLabel: "HACKHERITAGE '25",
+        },
+      ],
     },
     right: {
       pageNum: '02',
-      src: '/src/assets/images/album_kolkata_dusk_1797705401943.jpg',
-      alt: 'Vintage yellow taxi crossing wet tram tracks in Kolkata at golden dusk',
       stamp: 'KOLKATA · 2026',
-      caption: 'Wet tram rails and amber lamps rolling past after evening rain.',
-      tilt: 1.5,
-      objectPosition: '50% 50%',
-      zoom: 1,
-      tapeVariant: 'top-center',
+      heading: 'City After Dusk',
+      description: 'Wet tram rails and amber lamps rolling past after evening rain.',
+      photos: [
+        {
+          src: '/src/assets/images/album_kolkata_dusk_1797705401943.jpg',
+          alt: 'Vintage yellow taxi crossing wet tram tracks in Kolkata at golden dusk',
+          tilt: 1.6,
+          objectPosition: '50% 50%',
+          zoom: 1.02,
+          tapeVariant: 'top-center',
+        },
+        {
+          isEmptySlot: true,
+          tilt: -1.9,
+          slotLabel: 'TRAM LINE 35MM',
+        },
+      ],
     },
   },
   {
@@ -150,25 +184,50 @@ export const PHOTO_ALBUM_SPREADS = [
     label: 'Frames 03–04',
     left: {
       pageNum: '03',
-      src: '/src/assets/images/album_coastal_horizon_1797705403851.jpg',
-      alt: 'Moody blue-hour coastline in Goa with dark volcanic rocks and a distant lit lighthouse',
       stamp: 'GOA COAST · 2025',
-      caption: 'Blue hour by the cove — a quiet reset between semesters.',
-      tilt: 1.4,
-      objectPosition: '50% 54%',
-      zoom: 1,
-      tapeVariant: 'diagonal-b',
+      heading: 'Blue Hour Cove',
+      description: 'Volcanic rocks, a distant lighthouse, and a quiet reset between semesters.',
+      photos: [
+        {
+          src: '/src/assets/images/album_coastal_horizon_1797705403851.jpg',
+          alt: 'Moody blue-hour coastline in Goa with dark volcanic rocks and a distant lit lighthouse',
+          tilt: -1.8,
+          objectPosition: '50% 54%',
+          zoom: 1.04,
+          tapeVariant: 'diagonal-b',
+        },
+        {
+          isEmptySlot: true,
+          tilt: 2.1,
+          slotLabel: 'COASTLINE 02',
+        },
+        {
+          isEmptySlot: true,
+          tilt: -1.3,
+          slotLabel: 'LIGHTHOUSE',
+        },
+      ],
     },
     right: {
       pageNum: '04',
-      src: '/src/assets/images/album_himalayan_dawn_1797705404070.jpg',
-      alt: 'Misty winding mountain road in the Darjeeling foothills at sunrise',
       stamp: 'DARJEELING · 2025',
-      caption: 'First light breaking over the ridge before the mist cleared.',
-      tilt: -1.6,
-      objectPosition: '50% 50%',
-      zoom: 1,
-      tapeVariant: 'diagonal-a',
+      heading: 'Above the Ridge',
+      description: 'First light breaking over the misty foothills before the mountain road woke up.',
+      photos: [
+        {
+          src: '/src/assets/images/album_himalayan_dawn_1797705404070.jpg',
+          alt: 'Misty winding mountain road in the Darjeeling foothills at sunrise',
+          tilt: 1.7,
+          objectPosition: '50% 50%',
+          zoom: 1.02,
+          tapeVariant: 'diagonal-a',
+        },
+        {
+          isEmptySlot: true,
+          tilt: -2.0,
+          slotLabel: 'FOOTHILLS 02',
+        },
+      ],
     },
   },
   {
@@ -176,22 +235,50 @@ export const PHOTO_ALBUM_SPREADS = [
     label: 'Frames 05–06',
     left: {
       pageNum: '05',
-      src: '/src/assets/images/album_midnight_desk_1797705404067.jpg',
-      alt: 'Late-night wooden desk with analog camera, steaming chai, headphones, and open sketchbook',
       stamp: 'OFF-SCREEN · 2026',
-      caption: 'No deadlines — just warm chai, film grain, and loose sketches.',
-      tilt: -1.3,
-      objectPosition: '50% 56%',
-      zoom: 1,
-      tapeVariant: 'top-center',
+      heading: 'Quiet Hours',
+      description: 'No deadlines — just warm chai, film grain, and loose hardware sketches.',
+      photos: [
+        {
+          src: '/src/assets/images/album_midnight_desk_1797705404067.jpg',
+          alt: 'Late-night wooden desk with analog camera, steaming chai, headphones, and open sketchbook',
+          tilt: -1.6,
+          objectPosition: '50% 56%',
+          zoom: 1.04,
+          tapeVariant: 'top-center',
+        },
+        {
+          src: '/src/assets/images/album_hackathon_bench_1797705403282.jpg',
+          alt: 'Hardware bench with microcontroller wiring and glowing monitor',
+          tilt: 2.2,
+          objectPosition: '50% 60%',
+          zoom: 1.12,
+          tapeVariant: 'diagonal-b',
+        },
+        {
+          isEmptySlot: true,
+          tilt: -1.2,
+          slotLabel: 'WORKBENCH 03',
+        },
+      ],
     },
     right: {
       pageNum: '06',
-      isEmptySlot: true,
       stamp: 'NEXT PRINT · OPEN',
-      caption: 'Space reserved for your next real-life exposure.',
-      slotNote: 'Swap in your photo inside roomPropsData.js',
-      tilt: 1.2,
+      heading: 'Next Exposures',
+      description: 'Archival corner mounts reserved for upcoming wins, travels, and shipped builds.',
+      photos: [
+        {
+          isEmptySlot: true,
+          tilt: -1.8,
+          slotLabel: 'FRAME 06A',
+        },
+        {
+          isEmptySlot: true,
+          tilt: 1.9,
+          slotLabel: 'FRAME 06B',
+        },
+      ],
     },
   },
 ];

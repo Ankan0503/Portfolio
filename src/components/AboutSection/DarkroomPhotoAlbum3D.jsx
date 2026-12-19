@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { playAlbumPageFlip } from '../AboutTransition/filmRollAudio';
 import {
   createAlbumPageTexture,
+  createAlbumTitlePageTexture,
   createBookShadowTexture,
   createCoverTextures,
   createEndpaperTexture,
@@ -12,7 +13,7 @@ import {
   createPageEdgeTexture,
   createSilkRibbonTexture,
 } from './albumBookTextures';
-import { PHOTO_ALBUM_SPREADS } from './roomPropsData';
+import { ALBUM_TITLE_PAGE, PHOTO_ALBUM_SPREADS } from './roomPropsData';
 
 // Physical book proportions (world units, roughly 4:5 linen photo album)
 const PAGE_W = 2.62;
@@ -25,8 +26,8 @@ const LEAF_HALF_T = 0.0042;
 const SEG_X = 28;
 const SEG_Y = 10;
 
-// 5 reading stops: 0 = Closed Front Cover, 1..3 = Spreads 01..03, 4 = Closed Back Cover
-const MAX_TURN = 4;
+// 6 reading stops: 0 = Closed Front Cover, 1 = Endpaper + Title Page (right), 2..4 = Spreads 01..03, 5 = Closed Back Cover
+const MAX_TURN = 5;
 
 // Pre-allocated scratch vectors (zero GC allocations inside render loop)
 const _ndc = new THREE.Vector2();
@@ -44,11 +45,17 @@ function detectSoftwareGl(gl) {
   }
 }
 
+const TURN_LABELS = [
+  'Front Cover',
+  'Title Page  ·  Prologue',
+  'Frames 01–02  ·  1 / 3',
+  'Frames 03–04  ·  2 / 3',
+  'Frames 05–06  ·  3 / 3',
+  'Back Cover',
+];
+
 function getTurnLabel(turnIndex) {
-  if (turnIndex === 0) return 'Front Cover';
-  if (turnIndex === MAX_TURN) return 'Back Cover';
-  const spread = PHOTO_ALBUM_SPREADS[turnIndex - 1];
-  return spread ? `${spread.label}  ·  ${turnIndex} / ${PHOTO_ALBUM_SPREADS.length}` : '';
+  return TURN_LABELS[turnIndex] || '';
 }
 
 /**
@@ -57,26 +64,27 @@ function getTurnLabel(turnIndex) {
  */
 function addBrassCorners(boardGroup, { w, h, t, isOuterRight, material, geometries }) {
   const arm = 0.34;
-  const band = 0.048;
-  const capT = t + 0.014;
+  const band = 0.052;
+  const capT = t + 0.016;
   const outerX = isOuterRight ? w : 0;
   const dirX = isOuterRight ? -1 : 1;
 
+  // Non-overlapping horizontal bar + vertical leg so coplanar faces never z-fight
   const hGeo = new THREE.BoxGeometry(arm, band, capT);
-  const vGeo = new THREE.BoxGeometry(band, arm, capT);
+  const vGeo = new THREE.BoxGeometry(band, arm - band, capT);
   geometries.push(hGeo, vGeo);
 
   // Outer top corner
   const tlH = new THREE.Mesh(hGeo, material);
   tlH.position.set(outerX + dirX * (arm / 2 - 0.01), h / 2 - band / 2 + 0.01, 0);
   const tlV = new THREE.Mesh(vGeo, material);
-  tlV.position.set(outerX + dirX * (band / 2 - 0.01), h / 2 - arm / 2 + 0.01, 0);
+  tlV.position.set(outerX + dirX * (band / 2 - 0.01), h / 2 - band - (arm - band) / 2 + 0.01, 0);
 
   // Outer bottom corner
   const blH = new THREE.Mesh(hGeo, material);
   blH.position.set(outerX + dirX * (arm / 2 - 0.01), -h / 2 + band / 2 - 0.01, 0);
   const blV = new THREE.Mesh(vGeo, material);
-  blV.position.set(outerX + dirX * (band / 2 - 0.01), -h / 2 + arm / 2 - 0.01, 0);
+  blV.position.set(outerX + dirX * (band / 2 - 0.01), -h / 2 + band + (arm - band) / 2 - 0.01, 0);
 
   boardGroup.add(tlH, tlV, blH, blV);
 }
@@ -203,7 +211,7 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.98;
+    renderer.toneMappingExposure = 0.84;
     renderer.shadowMap.enabled = !isSoftware;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.className = 'album3d-canvas';
@@ -239,12 +247,12 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     scene.environment = envTarget.texture;
     roomEnv.dispose();
 
-    // 3. Studio darkroom lighting: balanced warm key + cool hemisphere fill + soft rim
-    const hemiLight = new THREE.HemisphereLight('#d9e4f5', '#2a1d14', 0.72);
+    // 3. Studio darkroom lighting: balanced warm key + soft fill + subtle rim (avoid blowing out matte paper)
+    const hemiLight = new THREE.HemisphereLight('#f2dec2', '#8a6b4e', 0.55);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight('#ffddb0', 1.78);
-    keyLight.position.set(2.2, 3.4, 6.6);
+    const keyLight = new THREE.DirectionalLight('#ffddb0', 1.18);
+    keyLight.position.set(2.4, 1.8, 6.8);
     if (!isSoftware) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
@@ -258,8 +266,8 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     }
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#9db7de', 0.48);
-    fillLight.position.set(-4.2, -1.2, 3.6);
+    const fillLight = new THREE.DirectionalLight('#ffe4c4', 0.35);
+    fillLight.position.set(-3.2, -1.4, 5.2);
     scene.add(fillLight);
 
     const rimLight = new THREE.DirectionalLight('#ffba73', 0.65);
@@ -304,13 +312,16 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
       shadowTex,
     );
 
+    const titlePageTex = createAlbumTitlePageTexture(ALBUM_TITLE_PAGE, anisotropy);
+    textures.push(titlePageTex);
+
     const pageDataList = [
-      PHOTO_ALBUM_SPREADS[0].left, // 0: Page 01 (inside front cover)
-      PHOTO_ALBUM_SPREADS[0].right, // 1: Page 02 (leaf 0 front)
-      PHOTO_ALBUM_SPREADS[1].left, // 2: Page 03 (leaf 0 back)
-      PHOTO_ALBUM_SPREADS[1].right, // 3: Page 04 (leaf 1 front)
-      PHOTO_ALBUM_SPREADS[2].left, // 4: Page 05 (leaf 1 back)
-      PHOTO_ALBUM_SPREADS[2].right, // 5: Page 06 (leaf 2 front)
+      PHOTO_ALBUM_SPREADS[0].left, // 0: Page 01 (leaf 0 back - left)
+      PHOTO_ALBUM_SPREADS[0].right, // 1: Page 02 (leaf 1 front - right)
+      PHOTO_ALBUM_SPREADS[1].left, // 2: Page 03 (leaf 1 back - left)
+      PHOTO_ALBUM_SPREADS[1].right, // 3: Page 04 (leaf 2 front - right)
+      PHOTO_ALBUM_SPREADS[2].left, // 4: Page 05 (leaf 2 back - left)
+      PHOTO_ALBUM_SPREADS[2].right, // 5: Page 06 (leaf 3 front - right)
     ];
     const pageSides = ['left', 'right', 'left', 'right', 'left', 'right'];
     const pageTextures = pageDataList.map((data, idx) => {
@@ -329,9 +340,12 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
       metalness: 0.04,
     });
     const brassMat = new THREE.MeshStandardMaterial({
-      color: '#cfa35e',
-      roughness: 0.24,
-      metalness: 0.92,
+      color: '#9c7322',
+      roughness: 0.52,
+      metalness: 0.28,
+      envMapIntensity: 0.25,
+      emissive: '#261a04',
+      emissiveIntensity: 0.14,
     });
     const edgeMat = new THREE.MeshStandardMaterial({
       map: pageEdgeTex,
@@ -341,15 +355,15 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     const frontBoardMat = new THREE.MeshStandardMaterial({
       map: frontCoverTex.map,
       bumpMap: frontCoverTex.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.84,
+      bumpScale: 0.032,
+      roughness: 0.86,
       metalness: 0.02,
     });
     const backBoardMat = new THREE.MeshStandardMaterial({
       map: backCoverTex.map,
       bumpMap: backCoverTex.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.84,
+      bumpScale: 0.032,
+      roughness: 0.86,
       metalness: 0.02,
     });
     const endpaperMat = new THREE.MeshStandardMaterial({
@@ -474,9 +488,10 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     const innerPageGeo = new THREE.PlaneGeometry(PAGE_W, PAGE_H);
     geometries.push(innerPageGeo);
     const page01Mat = new THREE.MeshStandardMaterial({
-      map: pageTextures[0],
-      roughness: 0.9,
+      map: endpaperTex,
+      roughness: 0.98,
       metalness: 0,
+      envMapIntensity: 0.22,
     });
     materials.push(page01Mat);
     const frontInnerPage01 = new THREE.Mesh(innerPageGeo, page01Mat);
@@ -535,11 +550,12 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     leftEdgeBlock.scale.z = 0.05;
     bookGroup.add(leftEdgeBlock);
 
-    // 6f. Three Flexible Double-Sided Cotton Paper Leaves (Pages 02–03, 04–05, 06–Endpaper)
+    // 6f. Four Flexible Double-Sided Cotton Paper Leaves (Title|01, 02|03, 04|05, 06|Endpaper)
     const leafPairs = [
-      { frontTex: pageTextures[1], backTex: pageTextures[2], baseZ: 0.022 }, // Leaf 0: P02 | P03
-      { frontTex: pageTextures[3], backTex: pageTextures[4], baseZ: 0.0 }, // Leaf 1: P04 | P05
-      { frontTex: pageTextures[5], backTex: endpaperTex, baseZ: -0.022 }, // Leaf 2: P06 | Endpaper
+      { frontTex: titlePageTex, backTex: pageTextures[0], baseZ: 0.024 }, // Leaf 0: Title | P01
+      { frontTex: pageTextures[1], backTex: pageTextures[2], baseZ: 0.008 }, // Leaf 1: P02 | P03
+      { frontTex: pageTextures[3], backTex: pageTextures[4], baseZ: -0.008 }, // Leaf 2: P04 | P05
+      { frontTex: pageTextures[5], backTex: endpaperTex, baseZ: -0.024 }, // Leaf 3: P06 | Endpaper
     ];
 
     const leaves = leafPairs.map((cfg) => {
@@ -553,23 +569,25 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
 
       const fMat = new THREE.MeshStandardMaterial({
         map: cfg.frontTex,
-        roughness: 0.9,
+        roughness: 0.98,
         metalness: 0,
+        envMapIntensity: 0.22,
       });
       const bMat = new THREE.MeshStandardMaterial({
         map: cfg.backTex,
-        roughness: 0.9,
+        roughness: 0.98,
         metalness: 0,
+        envMapIntensity: 0.22,
       });
       materials.push(fMat, bMat);
 
       const frontMesh = new THREE.Mesh(fGeo, fMat);
-      frontMesh.position.set(PAGE_W / 2, 0, 0);
+      frontMesh.position.set(PAGE_W / 2, 0, 0.0008);
       frontMesh.castShadow = !isSoftware;
       frontMesh.receiveShadow = !isSoftware;
 
       const backMesh = new THREE.Mesh(bGeo, bMat);
-      backMesh.position.set(PAGE_W / 2, 0, 0);
+      backMesh.position.set(PAGE_W / 2, 0, -0.0008);
       backMesh.rotation.y = Math.PI;
       backMesh.castShadow = !isSoftware;
       backMesh.receiveShadow = !isSoftware;
@@ -613,7 +631,8 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
       leaves[0].target = idx >= 2 ? 1 : 0;
       leaves[1].target = idx >= 3 ? 1 : 0;
       leaves[2].target = idx >= 4 ? 1 : 0;
-      state.backTarget = idx >= 4 ? 1 : 0;
+      leaves[3].target = idx >= 5 ? 1 : 0;
+      state.backTarget = idx >= 5 ? 1 : 0;
       requestRender();
     };
 
@@ -640,6 +659,7 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
         state.frontP = state.frontTarget;
       }
       frontCoverPivot.rotation.y = -state.frontP * Math.PI;
+      frontCoverPivot.position.z = 0.068 * (1 - 2 * state.frontP) + Math.sin(state.frontP * Math.PI) * 0.06;
 
       // Smooth flexible paper leaf turns with vertex bending
       let leavesTurnedSum = 0;
@@ -655,9 +675,10 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
         leaf.prevProgress = prev;
         leaf.pivot.rotation.y = -leaf.progress * Math.PI;
 
-        // Subtle mid-turn lift so crossing leaves clear smoothly without z-fighting
-        const arcLift = Math.sin(leaf.progress * Math.PI) * 0.05;
-        leaf.pivot.position.z = leaf.baseZ + arcLift;
+        // Reverse stack Z from +baseZ (right stack) to -baseZ (left stack) + mid-turn lift
+        // so newly turned leaves stay cleanly on top without popping at the end of the turn
+        const arcLift = Math.sin(leaf.progress * Math.PI) * 0.055;
+        leaf.pivot.position.z = leaf.baseZ * (1 - 2 * leaf.progress) + arcLift;
 
         if (Math.abs(leaf.progress - prev) > 0.0001 || Math.abs(leaf.target - leaf.progress) > 0.0005) {
           deformLeafGeometry(leaf, leaf.progress, prev);
@@ -667,7 +688,7 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
 
       // Smooth back cover swing (closes slightly after last leaf so paper never clips the board)
       const effectiveBackTarget =
-        state.backTarget === 1 && leaves[2].progress < 0.22 ? 0 : state.backTarget;
+        state.backTarget === 1 && leaves[leaves.length - 1].progress < 0.22 ? 0 : state.backTarget;
       if (Math.abs(effectiveBackTarget - state.backP) > 0.0005) {
         state.backP += (effectiveBackTarget - state.backP) * coverDamp;
         moving = true;
@@ -675,6 +696,7 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
         state.backP = effectiveBackTarget;
       }
       backCoverPivot.rotation.y = -state.backP * Math.PI;
+      backCoverPivot.position.z = -0.068 * (1 - 2 * state.backP) + Math.sin(state.backP * Math.PI) * 0.06;
 
       // Dynamic left / right stacked paper edge thickness (strictly tucked beneath visible top pages)
       const unturnedCount = Math.max(0, leaves.length - leavesTurnedSum);

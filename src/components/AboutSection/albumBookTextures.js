@@ -39,11 +39,11 @@ export function createLeatherTextures(anisotropy = 4) {
   const { canvas: bumpC, ctx: bCtx } = makeCanvas(size, size);
 
   const grad = aCtx.createLinearGradient(0, 0, size, 0);
-  grad.addColorStop(0, '#26170f');
-  grad.addColorStop(0.28, '#3b2417');
-  grad.addColorStop(0.5, '#482c1c');
-  grad.addColorStop(0.72, '#3a2215');
-  grad.addColorStop(1, '#23150e');
+  grad.addColorStop(0, '#0d0d0f');
+  grad.addColorStop(0.28, '#17171a');
+  grad.addColorStop(0.5, '#1e1e22');
+  grad.addColorStop(0.72, '#161619');
+  grad.addColorStop(1, '#0c0c0e');
   aCtx.fillStyle = grad;
   aCtx.fillRect(0, 0, size, size);
 
@@ -58,8 +58,8 @@ export function createLeatherTextures(anisotropy = 4) {
     const shade = hash2D(i, 9.1);
     aCtx.fillStyle =
       shade > 0.5
-        ? `rgba(110, 74, 48, ${(shade - 0.5) * 0.22})`
-        : `rgba(18, 10, 6, ${(0.5 - shade) * 0.28})`;
+        ? `rgba(88, 88, 96, ${(shade - 0.5) * 0.24})`
+        : `rgba(0, 0, 0, ${(0.5 - shade) * 0.42})`;
     aCtx.beginPath();
     aCtx.arc(x, y, r, 0, Math.PI * 2);
     aCtx.fill();
@@ -111,153 +111,128 @@ export function createCoverTextures({ isFront = true, anisotropy = 4 }) {
   const { canvas: albedoC, ctx } = makeCanvas(W, H);
   const { canvas: bumpC, ctx: bCtx } = makeCanvas(W, H);
 
-  // Warm woven oatmeal bookcloth linen base (rich mid-tone so studio light never washes it out)
-  ctx.fillStyle = '#b2a183';
+  // Natural warm oatmeal bookcloth linen base (matching the workbench album cover)
+  ctx.fillStyle = '#cabba0';
   ctx.fillRect(0, 0, W, H);
-  bCtx.fillStyle = '#7c7c7c';
+  bCtx.fillStyle = '#7e7e7e';
   bCtx.fillRect(0, 0, W, H);
 
-  // Warp & weft linen weave lines
-  for (let y = 0; y < H; y += 3) {
-    const jitter = hash2D(y, 2.1);
-    ctx.fillStyle = jitter > 0.5 ? 'rgba(244, 232, 208, 0.11)' : 'rgba(68, 52, 34, 0.14)';
-    ctx.fillRect(0, y, W, 1.5);
-    const bv = jitter > 0.5 ? 148 : 112;
+  // Multi-scale slubby warp & weft linen weave fibers (albedo + bump)
+  for (let y = 0; y < H; y += 2) {
+    const j1 = hash2D(y, 2.1);
+    const j2 = hash2D(y * 0.37, 9.4);
+    const alpha = j1 > 0.5 ? 0.08 + j2 * 0.08 : 0.07 + j2 * 0.09;
+    ctx.fillStyle = j1 > 0.48 ? `rgba(248, 240, 222, ${alpha.toFixed(3)})` : `rgba(82, 62, 40, ${alpha.toFixed(3)})`;
+    ctx.fillRect(0, y, W, j2 > 0.72 ? 2 : 1.2);
+    const bv = j1 > 0.48 ? Math.round(145 + j2 * 40) : Math.round(92 + j2 * 25);
     bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
     bCtx.fillRect(0, y, W, 1.5);
   }
-  for (let x = 0; x < W; x += 3) {
-    const jitter = hash2D(x, 8.7);
-    ctx.fillStyle = jitter > 0.5 ? 'rgba(242, 228, 202, 0.09)' : 'rgba(64, 48, 30, 0.13)';
-    ctx.fillRect(x, 0, 1.5, H);
-    const bv = jitter > 0.5 ? 144 : 110;
+  for (let x = 0; x < W; x += 2) {
+    const j1 = hash2D(x, 8.7);
+    const j2 = hash2D(x * 0.41, 3.3);
+    const alpha = j1 > 0.5 ? 0.07 + j2 * 0.07 : 0.07 + j2 * 0.09;
+    ctx.fillStyle = j1 > 0.48 ? `rgba(246, 236, 214, ${alpha.toFixed(3)})` : `rgba(76, 56, 36, ${alpha.toFixed(3)})`;
+    ctx.fillRect(x, 0, j2 > 0.72 ? 2 : 1.2, H);
+    const bv = j1 > 0.48 ? Math.round(142 + j2 * 38) : Math.round(90 + j2 * 26);
     bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
     bCtx.fillRect(x, 0, 1.5, H);
   }
 
-  // Organic aging warmth & subtle edge darkening
-  const vignette = ctx.createRadialGradient(W * 0.52, H * 0.48, W * 0.12, W * 0.5, H * 0.5, W * 0.85);
-  vignette.addColorStop(0, 'rgba(255, 248, 232, 0.14)');
-  vignette.addColorStop(0.68, 'rgba(130, 102, 68, 0.06)');
-  vignette.addColorStop(1, 'rgba(56, 36, 20, 0.34)');
+  // Natural flax slub flecks & subtle organic woven variations
+  for (let i = 0; i < 2400; i += 1) {
+    const fx = hash2D(i, 1.3) * W;
+    const fy = hash2D(i, 7.9) * H;
+    const fw = 1.2 + hash2D(i, 3.1) * 3.8;
+    const fh = 1.0 + hash2D(i, 5.2) * 2.2;
+    const dark = hash2D(i, 9.1) > 0.35;
+    ctx.fillStyle = dark ? 'rgba(92, 62, 34, 0.14)' : 'rgba(252, 246, 232, 0.16)';
+    ctx.fillRect(fx, fy, fw, fh);
+  }
+
+  // Symmetric studio edge falloff so top-right & bottom-right match evenly
+  const vignette = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.16, W * 0.5, H * 0.5, W * 0.88);
+  vignette.addColorStop(0, 'rgba(255, 250, 238, 0.12)');
+  vignette.addColorStop(0.7, 'rgba(130, 102, 68, 0.04)');
+  vignette.addColorStop(1, 'rgba(48, 30, 16, 0.28)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, W, H);
 
-  // Quarter-binding espresso leather strip along the spine side
-  const stripW = 148;
+  // Quarter-binding pebbled black leather strip along the spine (~23% width)
+  const stripW = 234;
   const stripX = isFront ? 0 : W - stripW;
   const stripGrad = ctx.createLinearGradient(stripX, 0, stripX + stripW, 0);
   if (isFront) {
-    stripGrad.addColorStop(0, '#2a180e');
-    stripGrad.addColorStop(0.76, '#432819');
-    stripGrad.addColorStop(1, '#2f1c11');
+    stripGrad.addColorStop(0, '#0c0c0e');
+    stripGrad.addColorStop(0.18, '#161619');
+    stripGrad.addColorStop(0.72, '#1d1d21');
+    stripGrad.addColorStop(0.95, '#131316');
+    stripGrad.addColorStop(1, '#0b0b0d');
   } else {
-    stripGrad.addColorStop(0, '#2f1c11');
-    stripGrad.addColorStop(0.24, '#432819');
-    stripGrad.addColorStop(1, '#2a180e');
+    stripGrad.addColorStop(0, '#0b0b0d');
+    stripGrad.addColorStop(0.05, '#131316');
+    stripGrad.addColorStop(0.28, '#1d1d21');
+    stripGrad.addColorStop(0.82, '#161619');
+    stripGrad.addColorStop(1, '#0c0c0e');
   }
   ctx.fillStyle = stripGrad;
   ctx.fillRect(stripX, 0, stripW, H);
 
-  // Pebble grain inside the leather strip
-  for (let i = 0; i < 1800; i += 1) {
+  // Rich pebbled black leather grain (albedo + bump relief)
+  for (let i = 0; i < 3600; i += 1) {
     const x = stripX + hash2D(i, 4.1) * stripW;
     const y = hash2D(i, 5.9) * H;
-    const r = 1 + hash2D(i, 1.8) * 2.2;
+    const r = 1.2 + hash2D(i, 1.8) * 2.8;
     const sh = hash2D(i, 6.3);
-    ctx.fillStyle = sh > 0.5 ? 'rgba(128, 86, 54, 0.14)' : 'rgba(14, 7, 3, 0.22)';
+    ctx.fillStyle = sh > 0.48 ? 'rgba(92, 92, 100, 0.16)' : 'rgba(0, 0, 0, 0.36)';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+
+    const bv = sh > 0.48 ? 168 : 88;
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.beginPath();
+    bCtx.arc(x, y, r, 0, Math.PI * 2);
+    bCtx.fill();
   }
 
   // Hinge crease groove shadow beside the leather strip
   const creaseX = isFront ? stripW : W - stripW;
   const crease = ctx.createLinearGradient(creaseX - 10, 0, creaseX + 18, 0);
-  crease.addColorStop(0, 'rgba(16, 8, 4, 0)');
-  crease.addColorStop(0.35, 'rgba(16, 8, 4, 0.42)');
-  crease.addColorStop(0.55, 'rgba(255, 240, 210, 0.18)');
-  crease.addColorStop(1, 'rgba(16, 8, 4, 0)');
+  crease.addColorStop(0, 'rgba(12, 6, 3, 0)');
+  crease.addColorStop(0.36, 'rgba(12, 6, 3, 0.48)');
+  crease.addColorStop(0.58, 'rgba(255, 240, 210, 0.16)');
+  crease.addColorStop(1, 'rgba(12, 6, 3, 0)');
   ctx.fillStyle = crease;
   ctx.fillRect(creaseX - 10, 0, 28, H);
 
-  // Hand-stitched seam down the leather edge
-  const stitchX = isFront ? stripW - 22 : W - stripW + 22;
-  ctx.strokeStyle = 'rgba(224, 194, 148, 0.46)';
-  ctx.lineWidth = 2.5;
-  ctx.setLineDash([9, 8]);
+  // Tight cream-gold saddle-stitched seam down the leather edge
+  const stitchX = isFront ? stripW - 18 : W - stripW + 18;
+  ctx.strokeStyle = 'rgba(218, 194, 152, 0.72)';
+  ctx.lineWidth = 2.8;
+  ctx.setLineDash([7, 6]);
   ctx.beginPath();
-  ctx.moveTo(stitchX, 34);
-  ctx.lineTo(stitchX, H - 34);
+  ctx.moveTo(stitchX, 24);
+  ctx.lineTo(stitchX, H - 24);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Fine blind-debossed border frame on the linen panel
-  const frameLeft = isFront ? stripW + 66 : 66;
-  const frameRight = isFront ? W - 66 : W - stripW - 66;
-  const frameCenterX = (frameLeft + frameRight) * 0.5;
-  ctx.strokeStyle = 'rgba(66, 44, 24, 0.34)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(frameLeft, 86, frameRight - frameLeft, H - 172);
-  ctx.strokeStyle = 'rgba(255, 248, 232, 0.22)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(frameLeft + 10, 96, frameRight - frameLeft - 20, H - 192);
-
-  if (isFront) {
-    // Classic recessed linen title plate
-    const plateW = frameRight - frameLeft - 110;
-    const plateH = 330;
-    const plateX = frameCenterX - plateW / 2;
-    const plateY = 390;
-
-    ctx.fillStyle = 'rgba(54, 34, 18, 0.14)';
-    ctx.fillRect(plateX - 4, plateY - 4, plateW + 8, plateH + 8);
-    ctx.fillStyle = '#332014';
-    ctx.fillRect(plateX, plateY, plateW, plateH);
-    ctx.strokeStyle = '#b9935a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(plateX + 14, plateY + 14, plateW - 28, plateH - 28);
-
-    // Engraved serif title
+  // Keep the front cover clean & pure tactile linen + leather like the workbench photo;
+  // back cover keeps a quiet minimal AG archive stamp.
+  if (!isFront) {
+    const frameCenterX = (W - stripW) * 0.5;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#d8b77e';
-    ctx.font = '500 22px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText('VOL. I  ·  35MM', frameCenterX, plateY + 72);
-
-    ctx.fillStyle = '#efe0c1';
-    ctx.font = '600 66px Georgia, "Cormorant Garamond", serif';
-    ctx.fillText("Director's", frameCenterX, plateY + 148);
-    ctx.fillText('Album', frameCenterX, plateY + 216);
-
-    ctx.strokeStyle = 'rgba(216, 183, 126, 0.58)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(frameCenterX - 68, plateY + 266);
-    ctx.lineTo(frameCenterX + 68, plateY + 266);
-    ctx.stroke();
-
-    // Debossed owner mark below the plate
-    ctx.fillStyle = 'rgba(58, 38, 22, 0.72)';
-    ctx.font = '500 24px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText('ANKAN GIRI', frameCenterX, plateY + plateH + 120);
-    ctx.font = '400 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(72, 48, 28, 0.56)';
-    ctx.fillText('KOLKATA · 2024 — 2026', frameCenterX, plateY + plateH + 158);
-  } else {
-    // Quiet understated back-cover studio colophon
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(62, 40, 22, 0.36)';
+    ctx.strokeStyle = 'rgba(62, 40, 22, 0.34)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(frameCenterX, H * 0.5, 42, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(62, 40, 22, 0.62)';
+    ctx.fillStyle = 'rgba(62, 40, 22, 0.6)';
     ctx.font = '600 28px Georgia, "Cormorant Garamond", serif';
     ctx.fillText('AG', frameCenterX, H * 0.5 + 1);
     ctx.font = '400 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(62, 40, 22, 0.48)';
+    ctx.fillStyle = 'rgba(62, 40, 22, 0.46)';
     ctx.fillText('OFF-SCREEN ARCHIVE', frameCenterX, H * 0.5 + 78);
   }
 
@@ -530,7 +505,163 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
-function paintAlbumPageContent(ctx, W, H, pageData, side, loadedImg) {
+/**
+ * Draws a single archival matte photo print (or open mounting-corner slot)
+ * centered at (centerX, centerY) with proportional tape, shadow, and corner mounts.
+ */
+function drawArchivalPhotoSlot(ctx, centerX, centerY, photoW, photoH, photoCfg, loadedImg) {
+  const tiltRad = ((photoCfg.tilt || 0) * Math.PI) / 180;
+  const padSide = Math.max(14, Math.round(photoW * 0.042));
+  const padTop = padSide;
+  const padBottom = Math.max(26, Math.round(photoW * 0.085));
+  const matteW = photoW + padSide * 2;
+  const matteH = photoH + padTop + padBottom;
+
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(tiltRad);
+
+  if (photoCfg.isEmptySlot) {
+    // Open mounting slot with 4 black archival photo-mounting corners
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.48)';
+    ctx.fillRect(-photoW / 2, -photoH / 2, photoW, photoH);
+    ctx.strokeStyle = 'rgba(72, 50, 30, 0.42)';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([10, 8]);
+    ctx.strokeRect(-photoW / 2, -photoH / 2, photoW, photoH);
+    ctx.setLineDash([]);
+
+    const cSize = Math.max(24, Math.round(photoW * 0.08));
+    ctx.fillStyle = '#241a12';
+    // TL
+    ctx.beginPath();
+    ctx.moveTo(-photoW / 2 - 3, -photoH / 2 - 3);
+    ctx.lineTo(-photoW / 2 - 3 + cSize, -photoH / 2 - 3);
+    ctx.lineTo(-photoW / 2 - 3, -photoH / 2 - 3 + cSize);
+    ctx.closePath();
+    ctx.fill();
+    // TR
+    ctx.beginPath();
+    ctx.moveTo(photoW / 2 + 3, -photoH / 2 - 3);
+    ctx.lineTo(photoW / 2 + 3 - cSize, -photoH / 2 - 3);
+    ctx.lineTo(photoW / 2 + 3, -photoH / 2 - 3 + cSize);
+    ctx.closePath();
+    ctx.fill();
+    // BL
+    ctx.beginPath();
+    ctx.moveTo(-photoW / 2 - 3, photoH / 2 + 3);
+    ctx.lineTo(-photoW / 2 - 3 + cSize, photoH / 2 + 3);
+    ctx.lineTo(-photoW / 2 - 3, photoH / 2 + 3 - cSize);
+    ctx.closePath();
+    ctx.fill();
+    // BR
+    ctx.beginPath();
+    ctx.moveTo(photoW / 2 + 3, photoH / 2 + 3);
+    ctx.lineTo(photoW / 2 + 3 - cSize, photoH / 2 + 3);
+    ctx.lineTo(photoW / 2 + 3, photoH / 2 + 3 - cSize);
+    ctx.closePath();
+    ctx.fill();
+
+    // Minimal geometric aperture glyph
+    const glyphR = Math.max(16, Math.round(photoH * 0.08));
+    ctx.strokeStyle = 'rgba(84, 56, 32, 0.56)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, -glyphR * 0.85, glyphR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-glyphR * 0.45, -glyphR * 0.85);
+    ctx.lineTo(glyphR * 0.45, -glyphR * 0.85);
+    ctx.moveTo(0, -glyphR * 1.3);
+    ctx.lineTo(0, -glyphR * 0.4);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#2d2117';
+    const titlePx = Math.max(22, Math.round(photoW * 0.068));
+    ctx.font = `600 ${titlePx}px Georgia, "Cormorant Garamond", serif`;
+    ctx.fillText('Next frame', 0, glyphR * 0.85);
+
+    ctx.fillStyle = 'rgba(66, 46, 28, 0.68)';
+    const subPx = Math.max(13, Math.round(photoW * 0.036));
+    ctx.font = `500 ${subPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillText(photoCfg.slotLabel || 'OPEN SLOT', 0, glyphR * 2.15);
+  } else {
+    // Contact shadow + cream archival matte board
+    ctx.save();
+    ctx.shadowColor = 'rgba(36, 20, 8, 0.34)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetX = 5;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#faf6ee';
+    ctx.fillRect(-matteW / 2, -matteH / 2, matteW, matteH);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(120, 96, 68, 0.18)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(-matteW / 2, -matteH / 2, matteW, matteH);
+
+    // Inner photo aperture
+    const imgX = -photoW / 2;
+    const imgY = -matteH / 2 + padTop;
+    ctx.fillStyle = '#1b1511';
+    ctx.fillRect(imgX, imgY, photoW, photoH);
+
+    if (loadedImg) {
+      drawCroppedFilmImage(
+        ctx,
+        loadedImg,
+        imgX,
+        imgY,
+        photoW,
+        photoH,
+        photoCfg.objectPosition,
+        photoCfg.zoom,
+      );
+    } else {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(232, 212, 186, 0.56)';
+      ctx.font = '500 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText('DEVELOPING…', 0, imgY + photoH / 2);
+    }
+
+    // Translucent masking tape strips holding the matte print onto the cotton page
+    const tapeW = Math.max(76, Math.round(photoW * 0.24));
+    const tapeH = Math.max(22, Math.round(tapeW * 0.28));
+    if (photoCfg.tapeVariant === 'top-center') {
+      drawTapeStrip(ctx, 0, -matteH / 2 - 2, tapeW * 1.1, tapeH, -0.04);
+    } else if (photoCfg.tapeVariant === 'diagonal-b') {
+      drawTapeStrip(ctx, matteW / 2 - 12, -matteH / 2 + 10, tapeW, tapeH, 0.64);
+      drawTapeStrip(ctx, -matteW / 2 + 14, matteH / 2 - 12, tapeW, tapeH, 0.62);
+    } else {
+      drawTapeStrip(ctx, -matteW / 2 + 12, -matteH / 2 + 10, tapeW, tapeH, -0.64);
+      drawTapeStrip(ctx, matteW / 2 - 14, matteH / 2 - 12, tapeW, tapeH, -0.62);
+    }
+  }
+
+  ctx.restore();
+}
+
+function getPhotoCollageSlots(count) {
+  if (count >= 3) {
+    return [
+      { x: 512, y: 540, w: 540, h: 315 },
+      { x: 324, y: 942, w: 340, h: 252 },
+      { x: 700, y: 952, w: 340, h: 252 },
+    ];
+  }
+  if (count === 2) {
+    return [
+      { x: 374, y: 558, w: 430, h: 312 },
+      { x: 646, y: 920, w: 430, h: 312 },
+    ];
+  }
+  return [{ x: 512, y: 736, w: 660, h: 495 }];
+}
+
+function paintAlbumPageContent(ctx, W, H, pageData, side, loadedImages = []) {
   paintCottonPageBase(ctx, W, H, side);
 
   const marginX = 96;
@@ -560,152 +691,41 @@ function paintAlbumPageContent(ctx, W, H, pageData, side, loadedImg) {
   ctx.lineTo(W - marginX, 140);
   ctx.stroke();
 
-  // Tilted Polaroid / archival matte photo block centered nicely
-  const centerX = W / 2;
-  const cardCenterY = 556;
-  const tiltRad = ((pageData.tilt || 0) * Math.PI) / 180;
-  const photoW = contentW - 56;
-  const photoH = Math.round(photoW * 0.75); // exact 4:3 frame
-  const padSide = 26;
-  const padTop = 26;
-  const padBottom = 56;
-  const matteW = photoW + padSide * 2;
-  const matteH = photoH + padTop + padBottom;
-
-  ctx.save();
-  ctx.translate(centerX, cardCenterY);
-  ctx.rotate(tiltRad);
-
-  if (pageData.isEmptySlot) {
-    // Open mounting slot with 4 black archival photo-mounting corners
-    ctx.fillStyle = 'rgba(255, 250, 240, 0.45)';
-    ctx.fillRect(-photoW / 2, -photoH / 2, photoW, photoH);
-    ctx.strokeStyle = 'rgba(72, 50, 30, 0.42)';
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([12, 10]);
-    ctx.strokeRect(-photoW / 2, -photoH / 2, photoW, photoH);
-    ctx.setLineDash([]);
-
-    const cSize = 42;
-    ctx.fillStyle = '#241a12';
-    // TL
-    ctx.beginPath();
-    ctx.moveTo(-photoW / 2 - 4, -photoH / 2 - 4);
-    ctx.lineTo(-photoW / 2 - 4 + cSize, -photoH / 2 - 4);
-    ctx.lineTo(-photoW / 2 - 4, -photoH / 2 - 4 + cSize);
-    ctx.closePath();
-    ctx.fill();
-    // TR
-    ctx.beginPath();
-    ctx.moveTo(photoW / 2 + 4, -photoH / 2 - 4);
-    ctx.lineTo(photoW / 2 + 4 - cSize, -photoH / 2 - 4);
-    ctx.lineTo(photoW / 2 + 4, -photoH / 2 - 4 + cSize);
-    ctx.closePath();
-    ctx.fill();
-    // BL
-    ctx.beginPath();
-    ctx.moveTo(-photoW / 2 - 4, photoH / 2 + 4);
-    ctx.lineTo(-photoW / 2 - 4 + cSize, photoH / 2 + 4);
-    ctx.lineTo(-photoW / 2 - 4, photoH / 2 + 4 - cSize);
-    ctx.closePath();
-    ctx.fill();
-    // BR
-    ctx.beginPath();
-    ctx.moveTo(photoW / 2 + 4, photoH / 2 + 4);
-    ctx.lineTo(photoW / 2 + 4 - cSize, photoH / 2 + 4);
-    ctx.lineTo(photoW / 2 + 4, photoH / 2 + 4 - cSize);
-    ctx.closePath();
-    ctx.fill();
-
-    // Minimal geometric aperture glyph
-    ctx.strokeStyle = 'rgba(84, 56, 32, 0.56)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, -44, 28, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-12, -44);
-    ctx.lineTo(12, -44);
-    ctx.moveTo(0, -56);
-    ctx.lineTo(0, -32);
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#2d2117';
-    ctx.font = '600 42px Georgia, "Cormorant Garamond", serif';
-    ctx.fillText('Your next frame here', 0, 26);
-
-    ctx.fillStyle = 'rgba(66, 46, 28, 0.68)';
-    ctx.font = '400 22px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText('OPEN ARCHIVE SLOT', 0, 82);
-  } else {
-    // Contact shadow + cream archival matte board
-    ctx.save();
-    ctx.shadowColor = 'rgba(36, 20, 8, 0.36)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetX = 6;
-    ctx.shadowOffsetY = 18;
-    ctx.fillStyle = '#faf6ee';
-    ctx.fillRect(-matteW / 2, -matteH / 2, matteW, matteH);
-    ctx.restore();
-
-    ctx.strokeStyle = 'rgba(120, 96, 68, 0.16)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(-matteW / 2, -matteH / 2, matteW, matteH);
-
-    // Inner photo aperture
-    const imgX = -photoW / 2;
-    const imgY = -matteH / 2 + padTop;
-    ctx.fillStyle = '#1b1511';
-    ctx.fillRect(imgX, imgY, photoW, photoH);
-
-    if (loadedImg) {
-      drawCroppedFilmImage(
-        ctx,
-        loadedImg,
-        imgX,
-        imgY,
-        photoW,
-        photoH,
-        pageData.objectPosition,
-        pageData.zoom,
-      );
-    } else {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(232, 212, 186, 0.56)';
-      ctx.font = '500 22px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText('DEVELOPING…', 0, imgY + photoH / 2);
-    }
-
-    // Translucent masking tape strips holding the matte print onto the cotton page
-    if (pageData.tapeVariant === 'top-center') {
-      drawTapeStrip(ctx, 0, -matteH / 2 - 2, 134, 38, -0.04);
-    } else if (pageData.tapeVariant === 'diagonal-b') {
-      drawTapeStrip(ctx, matteW / 2 - 14, -matteH / 2 + 12, 124, 34, 0.64);
-      drawTapeStrip(ctx, -matteW / 2 + 16, matteH / 2 - 14, 124, 34, 0.62);
-    } else {
-      drawTapeStrip(ctx, -matteW / 2 + 14, -matteH / 2 + 12, 124, 34, -0.64);
-      drawTapeStrip(ctx, matteW / 2 - 16, matteH / 2 - 14, 124, 34, -0.62);
-    }
-  }
-
-  ctx.restore();
-
-  // Rust-sepia rubber ink stamp + italic serif caption below the photo
-  const stampY = 958;
+  // Rust-sepia rubber ink stamp + serif heading + small description
   ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#8b431c';
-  ctx.font = '700 24px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(pageData.stamp || '', marginX + 12, stampY);
+  ctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(pageData.stamp || '', marginX, 178);
 
-  ctx.fillStyle = '#251a12';
-  ctx.font = 'italic 600 40px Georgia, "Cormorant Garamond", serif';
-  const lines = wrapText(ctx, pageData.caption || '', contentW - 24);
-  lines.forEach((line, idx) => {
-    ctx.fillText(line, marginX + 12, stampY + 56 + idx * 50);
+  ctx.fillStyle = '#221810';
+  ctx.font = '700 46px Georgia, "Cormorant Garamond", serif';
+  ctx.fillText(pageData.heading || '', marginX, 232);
+
+  ctx.fillStyle = '#3a2b1e';
+  ctx.font = 'italic 500 29px Georgia, "Cormorant Garamond", serif';
+  const descLines = wrapText(ctx, pageData.description || pageData.caption || '', contentW);
+  descLines.slice(0, 2).forEach((line, idx) => {
+    ctx.fillText(line, marginX, 276 + idx * 36);
+  });
+
+  // 2–3 archival photo frames arranged in a balanced scrapbook collage
+  const photos = Array.isArray(pageData.photos) && pageData.photos.length
+    ? pageData.photos.slice(0, 3)
+    : [pageData];
+  const slots = getPhotoCollageSlots(photos.length);
+
+  photos.forEach((photoCfg, idx) => {
+    const slot = slots[idx];
+    if (!slot) return;
+    drawArchivalPhotoSlot(
+      ctx,
+      slot.x,
+      slot.y,
+      slot.w,
+      slot.h,
+      photoCfg,
+      loadedImages[idx] || null,
+    );
   });
 
   // Tiny subtle bottom folio mark
@@ -717,24 +737,31 @@ function paintAlbumPageContent(ctx, W, H, pageData, side, loadedImg) {
 
 /**
  * Creates a high-resolution 1024×1280 CanvasTexture for one scrapbook page
- * and smoothly repaints it in place as the local 35mm photograph loads.
+ * and smoothly repaints it in place as each local 35mm photograph loads.
  */
 export function createAlbumPageTexture(pageData, side, anisotropy, onReady) {
   const W = 1024;
   const H = 1280;
   const { canvas, ctx } = makeCanvas(W, H);
-  paintAlbumPageContent(ctx, W, H, pageData, side, null);
+  const photos = Array.isArray(pageData.photos) && pageData.photos.length
+    ? pageData.photos.slice(0, 3)
+    : [pageData];
+  const loadedImages = new Array(photos.length).fill(null);
+
+  paintAlbumPageContent(ctx, W, H, pageData, side, loadedImages);
 
   const texture = configureColorTexture(canvas, anisotropy);
   let disposed = false;
 
-  if (!pageData.isEmptySlot && pageData.src) {
+  photos.forEach((photoCfg, idx) => {
+    if (!photoCfg || photoCfg.isEmptySlot || !photoCfg.src) return;
     const img = new Image();
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     img.onload = () => {
       if (disposed) return;
-      paintAlbumPageContent(ctx, W, H, pageData, side, img);
+      loadedImages[idx] = img;
+      paintAlbumPageContent(ctx, W, H, pageData, side, loadedImages);
       texture.needsUpdate = true;
       onReady?.();
     };
@@ -742,8 +769,8 @@ export function createAlbumPageTexture(pageData, side, anisotropy, onReady) {
       if (disposed) return;
       onReady?.();
     };
-    img.src = pageData.src;
-  }
+    img.src = photoCfg.src;
+  });
 
   return {
     texture,
@@ -751,4 +778,84 @@ export function createAlbumPageTexture(pageData, side, anisotropy, onReady) {
       disposed = true;
     },
   };
+}
+
+/**
+ * Creates a dedicated inside-front-cover title / prologue left page
+ * for college memories & hackathon diaries.
+ */
+export function createAlbumTitlePageTexture(titleData, anisotropy) {
+  const W = 1024;
+  const H = 1280;
+  const { canvas, ctx } = makeCanvas(W, H);
+
+  paintCottonPageBase(ctx, W, H, 'right');
+
+  const marginX = 96;
+  const contentW = W - marginX * 2;
+  const centerX = W / 2;
+
+  // Subtle double archival frame border
+  ctx.strokeStyle = 'rgba(72, 48, 28, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(72, 82, W - 144, H - 164);
+  ctx.strokeStyle = 'rgba(72, 48, 28, 0.1)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(86, 96, W - 172, H - 192);
+
+  // Top archive kicker stamp
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#8b431c';
+  ctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(titleData.stamp || '', centerX, 260);
+
+  // Thin ornamental rule
+  ctx.strokeStyle = 'rgba(139, 67, 28, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(centerX - 110, 292);
+  ctx.lineTo(centerX + 110, 292);
+  ctx.stroke();
+
+  // Main book title (supports explicit line breaks)
+  const titleLines = String(titleData.title || '').split('\n');
+  ctx.fillStyle = '#1e150e';
+  ctx.font = '700 66px Georgia, "Cormorant Garamond", serif';
+  let curY = 408;
+  titleLines.forEach((line) => {
+    ctx.fillText(line.trim(), centerX, curY);
+    curY += 82;
+  });
+
+  // Italic subtitle
+  ctx.fillStyle = '#3b2c1f';
+  ctx.font = 'italic 500 32px Georgia, "Cormorant Garamond", serif';
+  const subLines = wrapText(ctx, titleData.subtitle || '', contentW - 80);
+  let subY = curY + 28;
+  subLines.forEach((line) => {
+    ctx.fillText(line, centerX, subY);
+    subY += 44;
+  });
+
+  // Minimalist film-sprocket / aperture emblem divider
+  const emblemY = 760;
+  ctx.strokeStyle = 'rgba(72, 48, 28, 0.42)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(centerX - 160, emblemY);
+  ctx.lineTo(centerX - 38, emblemY);
+  ctx.moveTo(centerX + 38, emblemY);
+  ctx.lineTo(centerX + 160, emblemY);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(centerX, emblemY, 18, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(centerX, emblemY, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#8b431c';
+  ctx.fill();
+
+  return configureColorTexture(canvas, anisotropy);
 }

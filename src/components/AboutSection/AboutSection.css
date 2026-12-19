@@ -918,17 +918,27 @@
     );
 }
 
-.desk-view__lamp-warmth {
+.desk-view__flicker-dim {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  background-color: #070504;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.desk-view__lamp-warmth {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
   background: radial-gradient(
-    ellipse 46% 38% at 50% 18%,
-    rgba(255, 198, 122, 0.16) 0%,
-    rgba(218, 124, 48, 0.05) 55%,
+    ellipse 48% 40% at 50% 22%,
+    rgba(255, 198, 122, 0.34) 0%,
+    rgba(218, 124, 48, 0.12) 52%,
     rgba(0, 0, 0, 0) 82%
   );
   mix-blend-mode: screen;
+  will-change: transform, opacity;
 }
 
 .desk-view__hotspots {

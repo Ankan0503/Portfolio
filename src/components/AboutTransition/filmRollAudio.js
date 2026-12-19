@@ -398,50 +398,78 @@ export function playFilmStripRustle() {
 }
 
 /**
- * Tactile heavy archival paper page-turn brush for the Director's Photo Album.
+ * Crisp, dry archival paper page-turn sound (corner flick + fiber slide + soft settle).
  */
 export function playAlbumPageFlip() {
   const ctx = ensureRunningContext();
   if (!ctx) return;
 
   const now = ctx.currentTime;
+  const buf = getNoiseBuffer(ctx);
 
-  // 1. Soft cotton-paper sweep rising and falling as the sheet arcs across
-  const sweep = ctx.createBufferSource();
-  sweep.buffer = getNoiseBuffer(ctx);
+  // 1. Crisp paper corner lift / initial flick
+  const flick = ctx.createBufferSource();
+  flick.buffer = buf;
 
-  const bp = ctx.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.setValueAtTime(920, now);
-  bp.frequency.exponentialRampToValueAtTime(2400, now + 0.085);
-  bp.frequency.exponentialRampToValueAtTime(1150, now + 0.21);
-  bp.Q.setValueAtTime(1.5, now);
+  const flickHp = ctx.createBiquadFilter();
+  flickHp.type = 'highpass';
+  flickHp.frequency.setValueAtTime(3200, now);
 
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.linearRampToValueAtTime(0.095, now + 0.045);
-  g.gain.exponentialRampToValueAtTime(0.032, now + 0.14);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+  const flickG = ctx.createGain();
+  flickG.gain.setValueAtTime(0.0001, now);
+  flickG.gain.linearRampToValueAtTime(0.032, now + 0.006);
+  flickG.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
 
-  sweep.connect(bp);
-  bp.connect(g);
-  g.connect(ctx.destination);
-  sweep.start(now);
-  sweep.stop(now + 0.24);
+  flick.connect(flickHp);
+  flickHp.connect(flickG);
+  flickG.connect(ctx.destination);
+  flick.start(now);
+  flick.stop(now + 0.038);
 
-  // 2. Subtle dull thump as the page settles flat onto the opposing sheet
-  const settle = ctx.createOscillator();
-  settle.type = 'triangle';
-  settle.frequency.setValueAtTime(185, now + 0.155);
-  settle.frequency.exponentialRampToValueAtTime(88, now + 0.215);
+  // 2. Dry cotton-paper fiber slide across the sheet
+  const slide = ctx.createBufferSource();
+  slide.buffer = buf;
 
-  const sg = ctx.createGain();
-  sg.gain.setValueAtTime(0.0001, now + 0.155);
-  sg.gain.exponentialRampToValueAtTime(0.045, now + 0.165);
-  sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+  const slideHp = ctx.createBiquadFilter();
+  slideHp.type = 'highpass';
+  slideHp.frequency.setValueAtTime(2100, now + 0.015);
 
-  settle.connect(sg);
-  sg.connect(ctx.destination);
-  settle.start(now + 0.155);
-  settle.stop(now + 0.23);
+  const slideBp = ctx.createBiquadFilter();
+  slideBp.type = 'bandpass';
+  slideBp.frequency.setValueAtTime(3600, now + 0.015);
+  slideBp.frequency.linearRampToValueAtTime(2600, now + 0.17);
+  slideBp.Q.setValueAtTime(0.85, now + 0.015);
+
+  const slideG = ctx.createGain();
+  slideG.gain.setValueAtTime(0.0001, now + 0.015);
+  slideG.gain.linearRampToValueAtTime(0.038, now + 0.048);
+  slideG.gain.linearRampToValueAtTime(0.022, now + 0.105);
+  slideG.gain.exponentialRampToValueAtTime(0.0001, now + 0.175);
+
+  slide.connect(slideHp);
+  slideHp.connect(slideBp);
+  slideBp.connect(slideG);
+  slideG.connect(ctx.destination);
+  slide.start(now + 0.015, 0.08);
+  slide.stop(now + 0.185);
+
+  // 3. Soft dry paper-on-paper settle puff (no synth oscillator)
+  const settle = ctx.createBufferSource();
+  settle.buffer = buf;
+
+  const settleBp = ctx.createBiquadFilter();
+  settleBp.type = 'bandpass';
+  settleBp.frequency.setValueAtTime(950, now + 0.135);
+  settleBp.Q.setValueAtTime(0.75, now + 0.135);
+
+  const settleG = ctx.createGain();
+  settleG.gain.setValueAtTime(0.0001, now + 0.135);
+  settleG.gain.linearRampToValueAtTime(0.018, now + 0.148);
+  settleG.gain.exponentialRampToValueAtTime(0.0001, now + 0.195);
+
+  settle.connect(settleBp);
+  settleBp.connect(settleG);
+  settleG.connect(ctx.destination);
+  settle.start(now + 0.135, 0.22);
+  settle.stop(now + 0.205);
 }

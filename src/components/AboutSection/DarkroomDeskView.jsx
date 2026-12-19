@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
+import { playLampFlickerTick } from '../AboutTransition/filmRollAudio';
 import {
   DESK_IMAGE_SRC,
   DESK_ITEMS,
@@ -44,6 +45,8 @@ export function DarkroomDeskView({
 }) {
   const prefersReduced = useReducedMotion();
   const stageRef = useRef(null);
+  const lampPoolRef = useRef(null);
+  const lampDimRef = useRef(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [positions, setPositions] = useState(() =>
     DESK_ITEMS.map((item) => ({
@@ -92,6 +95,53 @@ export function DarkroomDeskView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, suspended, onBackToRoom]);
 
+  // Stochastic tungsten filament flicker + clearly visible pendulum light-pool sway
+  useEffect(() => {
+    if (!isOpen || suspended || prefersReduced) return undefined;
+
+    let raf = 0;
+    let level = 0.94;
+    let nextFlickerAt = performance.now() + 650 + Math.random() * 1400;
+    let flickerEndAt = 0;
+    let flickerTarget = 0.94;
+
+    const tick = (now) => {
+      if (now >= nextFlickerAt) {
+        // Noticeable 90-180ms filament dip (with occasional quick double-stutter)
+        flickerTarget = 0.34 + Math.random() * 0.24;
+        flickerEndAt = now + 90 + Math.random() * 95;
+        const doubleHit = Math.random() < 0.38;
+        nextFlickerAt = doubleHit
+          ? flickerEndAt + 65 + Math.random() * 55
+          : now + 950 + Math.random() * 2100;
+        if (flickerTarget < 0.48) {
+          playLampFlickerTick(0.45);
+        }
+      }
+
+      const target = now < flickerEndAt ? flickerTarget : 0.95 + Math.sin(now * 0.0028) * 0.04;
+      level += (target - level) * 0.32;
+
+      const swayX = Math.sin(now * 0.0014) * 34;
+      const swayY = Math.cos(now * 0.0020) * 12;
+
+      if (lampPoolRef.current) {
+        lampPoolRef.current.style.transform = `translate3d(${swayX.toFixed(1)}px, ${swayY.toFixed(1)}px, 0)`;
+        lampPoolRef.current.style.opacity = Math.max(0.28, Math.min(1, level)).toFixed(3);
+      }
+      if (lampDimRef.current) {
+        // Clearly perceptible shadow dip across the workbench when the bulb flickers
+        const dimOpacity = Math.max(0, (0.96 - level) * 0.72);
+        lampDimRef.current.style.opacity = Math.min(0.46, dimOpacity).toFixed(3);
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isOpen, suspended, prefersReduced]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -124,9 +174,10 @@ export function DarkroomDeskView({
               onLoad={() => setImgLoaded(true)}
             />
 
-            {/* Subtle warm overhead tungsten breathing glow + edge vignette */}
+            {/* Subtle warm overhead tungsten breathing glow + flicker + edge vignette */}
+            <div ref={lampDimRef} className="desk-view__flicker-dim" aria-hidden="true" />
             <div className="desk-view__vignette" aria-hidden="true" />
-            <div className="desk-view__lamp-warmth" aria-hidden="true" />
+            <div ref={lampPoolRef} className="desk-view__lamp-warmth" aria-hidden="true" />
 
             {/* Two crisp white Hitman/GTA-style focus dots directly on Album & Unexposed Reel */}
             <div className="desk-view__hotspots" aria-hidden={suspended}>
