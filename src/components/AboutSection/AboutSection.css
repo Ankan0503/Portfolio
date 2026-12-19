@@ -864,47 +864,728 @@
   color: rgba(244, 232, 218, 0.8);
 }
 
-/* --- Artifact 3: Unexposed Reel (Still Rolling / In Progress) --- */
-.unexposed-card {
-  padding: clamp(22px, 3.2vw, 32px);
-  border-radius: 8px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(255, 198, 126, 0.08), transparent 65%), #141210;
-  border: 1px solid rgba(255, 224, 182, 0.16);
-  box-shadow: 0 36px 80px -16px rgba(0, 0, 0, 0.92);
+/* ==========================================================================
+   Top-Down Director's Desk Inspection View (Full-Bleed Overhead Photograph)
+   ========================================================================== */
+.desk-view {
+  position: fixed;
+  inset: 0;
+  z-index: 52;
+  background: #090706;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
 }
 
-.unexposed-card__frame {
-  padding: clamp(20px, 3vw, 28px);
-  border-radius: 6px;
-  border: 1px dashed rgba(240, 149, 70, 0.42);
-  background: rgba(12, 10, 9, 0.65);
+.desk-view__stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
 
-.unexposed-card__meta {
-  display: flex;
-  justify-content: space-between;
+.desk-view__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  user-select: none;
+}
+
+.desk-view__photo.is-loaded {
+  opacity: 1;
+}
+
+.desk-view__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 50% 48%,
+      rgba(0, 0, 0, 0) 36%,
+      rgba(6, 5, 4, 0.56) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(6, 5, 4, 0.48) 0%,
+      rgba(6, 5, 4, 0) 20%,
+      rgba(6, 5, 4, 0) 84%,
+      rgba(6, 5, 4, 0.52) 100%
+    );
+}
+
+.desk-view__lamp-warmth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 46% 38% at 50% 18%,
+    rgba(255, 198, 122, 0.16) 0%,
+    rgba(218, 124, 48, 0.05) 55%,
+    rgba(0, 0, 0, 0) 82%
+  );
+  mix-blend-mode: screen;
+}
+
+.desk-view__hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.desk-view.is-suspended .desk-view__hotspots {
+  opacity: 0;
+}
+
+.desk-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
   align-items: center;
-  margin-bottom: 12px;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.desk-view.is-suspended .desk-hotspot {
+  pointer-events: none;
+}
+
+.desk-hotspot:hover .room-focus-dot__wave,
+.desk-hotspot:focus-visible .room-focus-dot__wave {
+  animation: none;
+  opacity: 0;
+}
+
+.desk-hotspot:hover .room-focus-dot__ring,
+.desk-hotspot:focus-visible .room-focus-dot__ring {
+  transform: scale(1.4);
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.desk-hotspot:hover .room-focus-dot__core,
+.desk-hotspot:focus-visible .room-focus-dot__core {
+  transform: scale(1.24);
+}
+
+.desk-hotspot:focus-visible {
+  outline: 1.5px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.desk-hotspot__label {
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 12px;
+  background: rgba(8, 7, 6, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  white-space: nowrap;
+  opacity: 0.92;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.68);
+  text-align: left;
+  pointer-events: none;
+}
+
+.desk-hotspot:hover .desk-hotspot__label,
+.desk-hotspot:focus-visible .desk-hotspot__label {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.44);
+  transform: translateY(-50%) translateX(0);
+}
+
+.desk-hotspot.is-label-left .desk-hotspot__label {
+  left: auto;
+  right: calc(100% + 4px);
+  align-items: flex-end;
+  text-align: right;
+  transform: translateY(-50%) translateX(6px);
+}
+
+.desk-hotspot.is-label-left:hover .desk-hotspot__label,
+.desk-hotspot.is-label-left:focus-visible .desk-hotspot__label {
+  transform: translateY(-50%) translateX(0);
+}
+
+.desk-hotspot__title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.desk-hotspot__sub {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 245, 232, 0.64);
+}
+
+.desk-view__topbar {
+  position: absolute;
+  top: clamp(16px, 3svh, 28px);
+  left: clamp(16px, 3vw, 34px);
+  right: clamp(16px, 3vw, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.desk-back-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 240, 220, 0.22);
+  background: rgba(12, 10, 9, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f6ede2;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.desk-back-btn:hover {
+  background: rgba(240, 149, 70, 0.2);
+  border-color: rgba(240, 149, 70, 0.7);
+}
+
+.desk-back-btn:focus-visible {
+  outline: 1.5px solid #f09546;
+  outline-offset: 2px;
+}
+
+.desk-view__caption {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(246, 232, 212, 0.72);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Overlay Utility Tweaks (Back-to-Desk link above open Album / Reel)
+   ========================================================================== */
+.prop-overlay.is-above-desk {
+  z-index: 64;
+  background: rgba(7, 5, 4, 0.8);
+}
+
+.prop-artifact__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.prop-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(246, 224, 198, 0.2);
+  background: rgba(18, 15, 13, 0.82);
+  color: #f4e8d8;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.prop-back-link:hover {
+  background: rgba(240, 149, 70, 0.18);
+  border-color: rgba(240, 149, 70, 0.65);
+}
+
+/* ==========================================================================
+   Artifact 3: Macro Unexposed 35mm Film Canister & Spool Plate
+   ========================================================================== */
+.prop-artifact--unexposed-reel {
+  max-width: 820px;
+}
+
+.reel-plate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid rgba(246, 210, 168, 0.18);
+  background: linear-gradient(160deg, #161210 0%, #0e0b0a 100%);
+  box-shadow: 0 38px 86px -18px rgba(0, 0, 0, 0.94);
+  align-items: stretch;
+}
+
+.reel-plate__media {
+  position: relative;
+  min-height: 280px;
+  background: #0b0908;
+}
+
+.reel-plate__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  user-select: none;
+}
+
+.reel-plate__body {
+  padding: clamp(24px, 3.6vw, 38px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.reel-plate__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
   letter-spacing: 0.12em;
   color: #f09546;
+  font-variant-numeric: tabular-nums;
 }
 
-.unexposed-card__title {
-  margin: 0 0 10px;
+.reel-plate__title {
+  margin: 0;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.06;
   color: #fbf3e8;
 }
 
-.unexposed-card__caption {
+.reel-plate__caption {
   margin: 0;
   font-size: 0.96rem;
   line-height: 1.68;
-  color: rgba(244, 232, 218, 0.84);
+  color: rgba(244, 232, 218, 0.86);
+}
+
+.reel-plate__note {
+  margin: 4px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 238, 214, 0.12);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(244, 228, 208, 0.56);
+}
+
+/* ==========================================================================
+   Artifact 4: Real Top-Down Open Heirloom Leather & Cotton Photo Album Spread
+   ========================================================================== */
+.prop-artifact--album {
+  max-width: 1040px;
+}
+
+.heirloom-album {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.heirloom-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1a120c;
+  box-shadow:
+    0 40px 94px -20px rgba(0, 0, 0, 0.96),
+    0 0 0 1px rgba(246, 214, 174, 0.14);
+}
+
+.heirloom-book-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.heirloom-turn-shadow {
+  position: absolute;
+  inset: 14% 10%;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    rgba(28, 16, 8, 0) 0%,
+    rgba(28, 16, 8, 0.34) 48%,
+    rgba(255, 240, 214, 0.18) 54%,
+    rgba(28, 16, 8, 0) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+.heirloom-spread-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Exact page coordinates measured directly onto album_open_spread_1797706239869.jpg */
+.heirloom-page {
+  position: absolute;
+  top: 18%;
+  bottom: 16.5%;
+  width: 36.4%;
+  display: flex;
+  flex-direction: column;
+  padding: 2.2% 2.6% 1.8%;
+  color: #241b13;
+  pointer-events: auto;
+}
+
+.heirloom-page--left {
+  left: 11.2%;
+}
+
+.heirloom-page--right {
+  left: 52.2%;
+}
+
+.heirloom-page__folio {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(58, 39, 22, 0.18);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(8.5px, 0.8vw, 10px);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(58, 38, 22, 0.62);
+  font-variant-numeric: tabular-nums;
+  mix-blend-mode: multiply;
+}
+
+.heirloom-page__slot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.heirloom-print {
+  position: relative;
+  margin: 0;
+  width: 82%;
+  max-width: 300px;
+  transform: rotate(var(--print-tilt, 0deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heirloom-print:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+.heirloom-photo-matte {
+  padding: 3.2% 3.2% 5%;
+  background: #f9f5ec;
+  border-radius: 1px;
+  box-shadow:
+    0 10px 22px -8px rgba(34, 20, 8, 0.44),
+    0 1px 4px rgba(34, 20, 8, 0.24);
+}
+
+.heirloom-photo-aperture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  overflow: hidden;
+  background: #1a1512;
+}
+
+.album-photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) saturate(0.86) sepia(0.15) brightness(0.96);
+  user-select: none;
+}
+
+.album-film-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 56%, rgba(28, 18, 10, 0.32) 100%),
+    linear-gradient(158deg, rgba(255, 200, 130, 0.08) 0%, rgba(0, 0, 0, 0) 45%, rgba(42, 24, 14, 0.16) 100%);
+  mix-blend-mode: multiply;
+}
+
+.album-photo-fallback {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #2d251f 0%, #191512 100%);
+  color: rgba(246, 224, 198, 0.72);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.heirloom-tape {
+  position: absolute;
+  z-index: 4;
+  width: 48px;
+  height: 15px;
+  background: linear-gradient(
+    90deg,
+    rgba(229, 215, 184, 0.76) 0%,
+    rgba(244, 232, 206, 0.88) 50%,
+    rgba(224, 208, 174, 0.76) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.48);
+  border-bottom: 1px solid rgba(110, 88, 56, 0.22);
+  box-shadow: 0 2px 4px rgba(32, 20, 10, 0.22);
+  pointer-events: none;
+}
+
+.heirloom-tape--top {
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.heirloom-tape--tl {
+  top: -3px;
+  left: -13px;
+  transform: rotate(-36deg);
+}
+
+.heirloom-tape--tr {
+  top: -3px;
+  right: -13px;
+  transform: rotate(36deg);
+}
+
+.heirloom-tape--bl {
+  bottom: 42px;
+  left: -13px;
+  transform: rotate(34deg);
+}
+
+.heirloom-tape--br {
+  bottom: 42px;
+  right: -13px;
+  transform: rotate(-34deg);
+}
+
+.heirloom-caption-block {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+  mix-blend-mode: multiply;
+}
+
+.heirloom-stamp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(8.5px, 0.85vw, 10px);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #82401b;
+}
+
+.heirloom-caption {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 1.3vw, 16px);
+  font-weight: 600;
+  line-height: 1.22;
+  color: #241a12;
+}
+
+/* Open mounting slot on Page 06 with black photo corners */
+.heirloom-empty-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
+  border: 1px dashed rgba(68, 48, 30, 0.36);
+  background: rgba(255, 250, 240, 0.36);
+  mix-blend-mode: multiply;
+}
+
+.album-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #231a13;
+}
+
+.album-corner--tl {
+  top: -1px;
+  left: -1px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.album-corner--tr {
+  top: -1px;
+  right: -1px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.album-corner--bl {
+  bottom: -1px;
+  left: -1px;
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+.album-corner--br {
+  bottom: -1px;
+  right: -1px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.album-empty-icon {
+  color: rgba(88, 58, 34, 0.65);
+}
+
+.heirloom-empty-title {
+  margin: 2px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 600;
+  color: #2b2017;
+}
+
+.heirloom-empty-hint {
+  margin: 0;
+  font-size: clamp(10px, 0.9vw, 11.5px);
+  color: rgba(62, 44, 28, 0.72);
+}
+
+/* Edge page-flip click zones directly over the outer cream margins */
+.heirloom-edge-hit {
+  position: absolute;
+  top: 16%;
+  bottom: 15%;
+  width: 11%;
+  z-index: 4;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.heirloom-edge-hit--left {
+  left: 8%;
+}
+
+.heirloom-edge-hit--right {
+  right: 8%;
+}
+
+/* Clean page-turn bar beneath the real leather scrapbook */
+.album-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 0;
+}
+
+.album-turn-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(246, 224, 198, 0.22);
+  background: rgba(18, 15, 13, 0.85);
+  color: #f4e9dc;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+.album-turn-btn:hover:not(:disabled) {
+  background: rgba(240, 149, 70, 0.18);
+  border-color: rgba(240, 149, 70, 0.65);
+}
+
+.album-turn-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.album-turn-btn:focus-visible {
+  outline: 1.5px solid #f09546;
+  outline-offset: 2px;
+}
+
+.album-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(246, 228, 204, 0.78);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.album-progress__sep {
+  color: #f09546;
 }
 
 /* ==========================================================================
@@ -918,6 +1599,63 @@
   .slate-grid-meta {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .reel-plate {
+    grid-template-columns: 1fr;
+  }
+
+  .reel-plate__media {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .heirloom-stage {
+    aspect-ratio: auto;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .heirloom-book-photo,
+  .heirloom-turn-shadow,
+  .heirloom-edge-hit {
+    display: none;
+  }
+
+  .heirloom-spread-layer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .heirloom-page {
+    position: relative;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    padding: 18px 16px 20px;
+    border-radius: 5px;
+    background: radial-gradient(ellipse at 50% 45%, #f6efe2 0%, #e7dac2 100%);
+    box-shadow:
+      0 0 0 5px #382417,
+      0 18px 34px rgba(0, 0, 0, 0.6);
+  }
+
+  .heirloom-print {
+    width: 100%;
+    max-width: 340px;
+    transform: none;
+  }
+
+  .heirloom-caption-block,
+  .heirloom-page__folio,
+  .heirloom-empty-frame {
+    mix-blend-mode: normal;
+  }
 }
 
 @media (max-width: 640px) {
@@ -930,8 +1668,14 @@
     height: 44px;
   }
 
-  .room-hotspot__label {
+  .room-hotspot__label,
+  .desk-view__caption {
     display: none;
+  }
+
+  .desk-hotspot__label {
+    font-size: 11px;
+    padding: 5px 9px;
   }
 
   .negstrip-frames {
@@ -941,5 +1685,20 @@
   .slate-notes__row {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+
+  .album-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .album-turn-btn {
+    min-height: 44px;
+  }
+
+  .album-progress {
+    order: -1;
+    width: 100%;
+    justify-content: center;
   }
 }

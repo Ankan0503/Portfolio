@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
 import {
+  playAlbumPageFlip,
   playClapperboardSnap,
   playFilmStripRustle,
+  playMetalCanisterPop,
   playPullChainClick,
   primeFilmAudio,
 } from '../AboutTransition/filmRollAudio';
+import { DarkroomDeskView } from './DarkroomDeskView';
 import { DarkroomLightingCanvas } from './DarkroomLightingCanvas';
 import { DarkroomPropOverlay } from './DarkroomPropOverlay';
 import { DarkroomRoomSurface } from './DarkroomRoomSurface';
 import { OverheadPendantLamp } from './OverheadPendantLamp';
-import { ROOM_NATURAL_HEIGHT, ROOM_NATURAL_WIDTH, ROOM_PROPS } from './roomPropsData';
+import {
+  DESK_ITEMS,
+  ROOM_NATURAL_HEIGHT,
+  ROOM_NATURAL_WIDTH,
+  ROOM_PROPS,
+} from './roomPropsData';
 import './AboutSection.css';
 
 const ROOM_IMAGE_SRC = '/src/assets/images/darkroom_director_props_1797695799327.jpg';
@@ -24,22 +32,16 @@ function projectPropToCoverPercent(u, v, boxW, boxH, isMobile) {
   let sx = u;
   let sy = v;
   if (boxAspect > TEX_ASPECT) {
-    // Cropped vertically (ultrawide)
     const scaleY = boxAspect / TEX_ASPECT;
     sy = (v - objY) * scaleY + objY;
   } else {
-    // Cropped horizontally (standard / narrow / mobile)
     const scaleX = TEX_ASPECT / boxAspect;
     sx = (u - objX) * scaleX + objX;
   }
 
-  // Keep focus dots reachable inside narrow portrait screens without altering exact desktop lock
-  const clampedX = Math.max(0.11, Math.min(0.89, sx));
-  const clampedY = Math.max(0.14, Math.min(0.86, sy));
-
   return {
-    leftPct: clampedX * 100,
-    topPct: clampedY * 100,
+    leftPct: Math.max(11, Math.min(89, sx * 100)),
+    topPct: Math.max(14, Math.min(86, sy * 100)),
   };
 }
 
@@ -48,7 +50,9 @@ function projectPropToCoverPercent(u, v, boxW, boxH, isMobile) {
  * Starts dark and softly out of focus with the overhead lamp OFF by default.
  * Pulling the brass lamp chain ignites the flickering tungsten filament and
  * triggers a slow cinema rack-focus reveal, unlocking crisp white focus dots
- * on the Clapperboard (The Director) and Hanging 35mm Film Strips (The Journey).
+ * on the Clapperboard (The Director), 35mm Film Strips (The Journey), and
+ * the Wooden Workbench (top-down inspection of the leather Photo Album and
+ * Unexposed 35mm Film Reel).
  */
 export function AboutSection({ sectionRef }) {
   const prefersReduced = useReducedMotion();
@@ -73,6 +77,7 @@ export function AboutSection({ sectionRef }) {
   const [propsReady, setPropsReady] = useState(false);
   const [chainPulled, setChainPulled] = useState(false);
   const [igniteSignal, setIgniteSignal] = useState(0);
+  const [deskOpen, setDeskOpen] = useState(false);
   const [activePropId, setActivePropId] = useState(null);
   const [visitedIds, setVisitedIds] = useState(() => new Set());
   const [propPositions, setPropPositions] = useState(() =>
@@ -117,6 +122,15 @@ export function AboutSection({ sectionRef }) {
     };
   }, []);
 
+  const markVisited = useCallback((id) => {
+    setVisitedIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }, []);
+
   const handlePullLampChain = useCallback(() => {
     playPullChainClick();
     setChainPulled(true);
@@ -133,6 +147,7 @@ export function AboutSection({ sectionRef }) {
         );
       } else {
         setPropsReady(false);
+        setDeskOpen(false);
         setActivePropId(null);
       }
       return next;
@@ -140,37 +155,57 @@ export function AboutSection({ sectionRef }) {
     setIgniteSignal((n) => n + 1);
   }, [prefersReduced]);
 
-  const handleOpenProp = useCallback((propId) => {
-    const prop = ROOM_PROPS.find((p) => p.id === propId);
-    if (!prop) return;
+  const handleOpenProp = useCallback(
+    (propId) => {
+      if (propId === 'desk') {
+        playFilmStripRustle();
+        setActivePropId(null);
+        setDeskOpen(true);
+        markVisited('desk');
+        return;
+      }
 
-    if (prop.sound === 'clap') {
-      playClapperboardSnap();
-    } else {
-      playFilmStripRustle();
-    }
+      const item =
+        ROOM_PROPS.find((p) => p.id === propId) ||
+        DESK_ITEMS.find((p) => p.id === propId);
+      if (!item) return;
 
-    setActivePropId(propId);
-    setVisitedIds((prev) => {
-      if (prev.has(propId)) return prev;
-      const next = new Set(prev);
-      next.add(propId);
-      return next;
-    });
-  }, []);
+      if (item.sound === 'clap') {
+        playClapperboardSnap();
+      } else if (item.sound === 'page') {
+        playAlbumPageFlip();
+      } else if (item.sound === 'metal') {
+        playMetalCanisterPop();
+      } else {
+        playFilmStripRustle();
+      }
+
+      setActivePropId(propId);
+      markVisited(propId);
+    },
+    [markVisited],
+  );
 
   const handleCloseProp = useCallback(() => {
     setActivePropId(null);
   }, []);
 
+  const handleBackToRoom = useCallback(() => {
+    playFilmStripRustle();
+    setActivePropId(null);
+    setDeskOpen(false);
+  }, []);
+
+  const overlayActive = Boolean(activePropId) || deskOpen;
+
   return (
     <section
       id="about"
       ref={setMergedRef}
-      className={`about-darkroom ${!lampOn ? 'is-lamp-off' : 'is-lamp-on'} ${propsReady ? 'is-props-ready' : ''} ${activePropId ? 'has-open-prop' : ''}`.trim()}
+      className={`about-darkroom ${!lampOn ? 'is-lamp-off' : 'is-lamp-on'} ${propsReady ? 'is-props-ready' : ''} ${overlayActive ? 'has-open-prop' : ''}`.trim()}
       aria-label="About — Inside the Director's Room"
     >
-      {/* 1. Photorealistic wide-angle studio surface with live GPU wind-rippling linen curtains */}
+      {/* 1. Pure photorealistic wide-angle studio surface with live GPU wind-rippling curtains */}
       <DarkroomRoomSurface
         src={ROOM_IMAGE_SRC}
         windStateRef={windStateRef}
@@ -202,11 +237,11 @@ export function AboutSection({ sectionRef }) {
         onPullChain={handlePullLampChain}
       />
 
-      {/* 6. Hitman / GTA-style white focus dots on Clapperboard & 35mm Journey strips */}
+      {/* 6. Crisp white Hitman/GTA-style focus dots on Clapperboard, Film Strips & The Desk */}
       <div
         ref={hotspotLayerRef}
         className="darkroom-hotspots-layer"
-        aria-hidden={!propsReady}
+        aria-hidden={!propsReady || overlayActive}
       >
         {ROOM_PROPS.map((prop, idx) => {
           const pos = propPositions[idx];
@@ -218,12 +253,12 @@ export function AboutSection({ sectionRef }) {
             <button
               key={prop.id}
               type="button"
-              tabIndex={propsReady && !activePropId ? 0 : -1}
+              tabIndex={propsReady && !overlayActive ? 0 : -1}
               className={`room-hotspot ${isVisited ? 'is-visited' : ''} ${isLabelLeft ? 'is-label-left' : ''}`.trim()}
               style={{
                 left: `${pos.leftPct.toFixed(2)}%`,
                 top: `${pos.topPct.toFixed(2)}%`,
-                transitionDelay: propsReady ? `${idx * 140}ms` : '0ms',
+                transitionDelay: propsReady ? `${idx * 130}ms` : '0ms',
               }}
               onClick={() => handleOpenProp(prop.id)}
               aria-label={`Inspect ${prop.propName}: ${prop.chapterTitle}`}
@@ -242,7 +277,15 @@ export function AboutSection({ sectionRef }) {
         })}
       </div>
 
-      {/* 7. Tactile physical-artifact inspection overlay */}
+      {/* 7. Photorealistic top-down overhead inspection of the Director's Desk (Album + Unexposed Reel) */}
+      <DarkroomDeskView
+        isOpen={deskOpen}
+        suspended={Boolean(activePropId)}
+        onSelectItem={handleOpenProp}
+        onBackToRoom={handleBackToRoom}
+      />
+
+      {/* 8. Physical-artifact inspection overlay (Clapperboard, Film Strips, Photo Album, Unexposed Reel) */}
       <DarkroomPropOverlay
         activePropId={activePropId}
         onSelectProp={handleOpenProp}

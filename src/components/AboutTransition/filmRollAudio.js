@@ -397,4 +397,51 @@ export function playFilmStripRustle() {
   noise.stop(now + 0.12);
 }
 
+/**
+ * Tactile heavy archival paper page-turn brush for the Director's Photo Album.
+ */
+export function playAlbumPageFlip() {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
 
+  const now = ctx.currentTime;
+
+  // 1. Soft cotton-paper sweep rising and falling as the sheet arcs across
+  const sweep = ctx.createBufferSource();
+  sweep.buffer = getNoiseBuffer(ctx);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(920, now);
+  bp.frequency.exponentialRampToValueAtTime(2400, now + 0.085);
+  bp.frequency.exponentialRampToValueAtTime(1150, now + 0.21);
+  bp.Q.setValueAtTime(1.5, now);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(0.095, now + 0.045);
+  g.gain.exponentialRampToValueAtTime(0.032, now + 0.14);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+  sweep.connect(bp);
+  bp.connect(g);
+  g.connect(ctx.destination);
+  sweep.start(now);
+  sweep.stop(now + 0.24);
+
+  // 2. Subtle dull thump as the page settles flat onto the opposing sheet
+  const settle = ctx.createOscillator();
+  settle.type = 'triangle';
+  settle.frequency.setValueAtTime(185, now + 0.155);
+  settle.frequency.exponentialRampToValueAtTime(88, now + 0.215);
+
+  const sg = ctx.createGain();
+  sg.gain.setValueAtTime(0.0001, now + 0.155);
+  sg.gain.exponentialRampToValueAtTime(0.045, now + 0.165);
+  sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+  settle.connect(sg);
+  sg.connect(ctx.destination);
+  settle.start(now + 0.155);
+  settle.stop(now + 0.23);
+}

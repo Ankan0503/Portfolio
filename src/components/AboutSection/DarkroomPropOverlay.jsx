@@ -2,29 +2,35 @@ import { useCallback, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import {
+  DESK_ITEMS,
   DIRECTOR_SLATE_DATA,
   JOURNEY_FRAMES,
   ROOM_PROPS,
   UNEXPOSED_REEL_DATA,
+  UNEXPOSED_REEL_IMAGE_SRC,
 } from './roomPropsData';
+import { DarkroomPhotoAlbum } from './DarkroomPhotoAlbum';
 
 /**
- * Tactile physical-artifact inspection overlay for the two focus props inside
- * the Director's Room:
- * - clapperboard -> Hinged cinema slate whose striped clapstick snaps shut on open
- * - filmstrips   -> Backlit 35mm celluloid negative strip with 4 journey frames
+ * Tactile physical-artifact inspection overlay for:
+ * - clapperboard   -> Hinged cinema slate whose striped clapstick snaps shut on open
+ * - filmstrips     -> Backlit 35mm celluloid negative strip with 3 journey frames
+ * - album          -> Real top-down open heirloom leather & cotton Photo Album spread
+ * - unexposed-reel -> Macro 35mm unexposed film canister & perforated spool plate
  */
 export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
-  const activeIndex = ROOM_PROPS.findIndex((p) => p.id === activePropId);
-  const activeProp = activeIndex >= 0 ? ROOM_PROPS[activeIndex] : null;
+  const isDeskItem = DESK_ITEMS.some((d) => d.id === activePropId);
+  const collection = isDeskItem ? DESK_ITEMS : ROOM_PROPS.filter((p) => p.id !== 'desk');
+  const activeIndex = collection.findIndex((p) => p.id === activePropId);
+  const activeProp = activeIndex >= 0 ? collection[activeIndex] : null;
 
   const goStep = useCallback(
     (delta) => {
       if (activeIndex < 0) return;
-      const next = ROOM_PROPS[(activeIndex + delta + ROOM_PROPS.length) % ROOM_PROPS.length];
+      const next = collection[(activeIndex + delta + collection.length) % collection.length];
       onSelectProp(next.id);
     },
-    [activeIndex, onSelectProp],
+    [activeIndex, collection, onSelectProp],
   );
 
   useEffect(() => {
@@ -47,7 +53,7 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
       {activeProp && (
         <motion.div
           key="prop-overlay-backdrop"
-          className="prop-overlay"
+          className={`prop-overlay ${isDeskItem ? 'is-above-desk' : ''}`.trim()}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -60,27 +66,40 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
           <motion.div
             key={activeProp.id}
             className={`prop-artifact prop-artifact--${activeProp.id}`}
-            initial={{ opacity: 0, y: 26, scale: 0.94 }}
+            initial={{ opacity: 0, y: 24, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.96 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 280, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Top utility bar: artifact label + prev/next + close */}
+            {/* Top utility bar: back-to-desk when inspecting desk objects + prev/next + close */}
             <div className="prop-artifact__bar">
-              <span className="prop-artifact__tag">
-                <span>{activeProp.index}</span>
-                <span className="prop-artifact__sep">/</span>
-                <span>{activeProp.propName}</span>
-              </span>
+              <div className="prop-artifact__left">
+                {isDeskItem && (
+                  <button
+                    type="button"
+                    className="prop-back-link"
+                    onClick={onClose}
+                    aria-label="Back to desk top view"
+                  >
+                    <ArrowLeft size={14} strokeWidth={1.9} />
+                    <span>Desk view</span>
+                  </button>
+                )}
+                <span className="prop-artifact__tag">
+                  <span>{activeProp.index}</span>
+                  <span className="prop-artifact__sep">/</span>
+                  <span>{activeProp.propName}</span>
+                </span>
+              </div>
 
               <div className="prop-artifact__nav">
                 <button
                   type="button"
                   className="prop-icon-btn"
                   onClick={() => goStep(-1)}
-                  aria-label="Previous room object"
-                  title="Previous object"
+                  aria-label={isDeskItem ? 'Previous desk object' : 'Previous room object'}
+                  title="Previous"
                 >
                   <ArrowLeft size={15} strokeWidth={1.9} />
                 </button>
@@ -88,8 +107,8 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
                   type="button"
                   className="prop-icon-btn"
                   onClick={() => goStep(1)}
-                  aria-label="Next room object"
-                  title="Next object"
+                  aria-label={isDeskItem ? 'Next desk object' : 'Next room object'}
+                  title="Next"
                 >
                   <ArrowRight size={15} strokeWidth={1.9} />
                 </button>
@@ -97,7 +116,7 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
                   type="button"
                   className="prop-icon-btn prop-icon-btn--close"
                   onClick={onClose}
-                  aria-label="Put object back in room"
+                  aria-label={isDeskItem ? 'Put object back on desk' : 'Put object back in room'}
                   title="Close (Esc)"
                 >
                   <X size={16} strokeWidth={2} />
@@ -120,7 +139,6 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
                   ease: 'easeOut',
                 }}
               >
-                {/* Hinged upper clapstick that swings open and physically snaps shut */}
                 <motion.div
                   className="slate-stick slate-stick--top"
                   initial={{ rotate: -34 }}
@@ -207,19 +225,33 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
               </div>
             )}
 
-            {/* 3. UNEXPOSED REEL — Still Shooting / Work in Progress */}
+            {/* 3. UNEXPOSED REEL — Photorealistic Macro Canister & 35mm Spool Plate */}
             {activeProp.id === 'unexposed-reel' && (
-              <div className="unexposed-card">
-                <div className="unexposed-card__frame">
-                  <div className="unexposed-card__meta">
+              <div className="reel-plate">
+                <div className="reel-plate__media">
+                  <img
+                    src={UNEXPOSED_REEL_IMAGE_SRC}
+                    alt="Macro view of an opened brushed-aluminum 35mm film canister and black spool wrapped in unexposed perforated celluloid film on the wooden desk"
+                    className="reel-plate__img"
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                  />
+                </div>
+                <div className="reel-plate__body">
+                  <div className="reel-plate__meta">
                     <span>{UNEXPOSED_REEL_DATA.code}</span>
+                    <span>·</span>
                     <span>{UNEXPOSED_REEL_DATA.tag}</span>
                   </div>
-                  <h3 className="unexposed-card__title">{UNEXPOSED_REEL_DATA.title}</h3>
-                  <p className="unexposed-card__caption">{UNEXPOSED_REEL_DATA.caption}</p>
+                  <h3 className="reel-plate__title">{UNEXPOSED_REEL_DATA.title}</h3>
+                  <p className="reel-plate__caption">{UNEXPOSED_REEL_DATA.caption}</p>
+                  <p className="reel-plate__note">{UNEXPOSED_REEL_DATA.note}</p>
                 </div>
               </div>
             )}
+
+            {/* 4. DIRECTOR'S PHOTO ALBUM — Real Top-Down Open Leather Scrapbook */}
+            {activeProp.id === 'album' && <DarkroomPhotoAlbum />}
           </motion.div>
         </motion.div>
       )}

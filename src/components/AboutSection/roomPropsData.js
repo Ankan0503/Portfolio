@@ -1,6 +1,6 @@
 /**
- * Interactive physical props anchored to exact normalized (u, v) coordinates
- * inside darkroom_director_props_1797695799327.jpg (natural aspect 1408 x 768).
+ * Interactive physical stations inside the wide-angle Director's Room
+ * (darkroom_director_props_1797695799327.jpg, natural aspect 1408 x 768).
  */
 export const ROOM_NATURAL_WIDTH = 1408;
 export const ROOM_NATURAL_HEIGHT = 768;
@@ -25,15 +25,47 @@ export const ROOM_PROPS = [
     sound: 'rustle',
   },
   {
-    id: 'unexposed-reel',
+    id: 'desk',
     index: '03',
-    propName: 'Unexposed Reel',
-    chapterTitle: 'Reel Still Rolling',
-    u: 0.598,
-    v: 0.635,
+    propName: 'Wooden Workbench',
+    chapterTitle: 'Inspect the Desk',
+    u: 0.545,
+    v: 0.652,
     sound: 'rustle',
   },
 ];
+
+/**
+ * Overhead top-down Director's Desk photograph (desk_topdown_view_1797706239963.jpg)
+ * and exact normalized (u, v) coordinates of the two physical objects placed on it.
+ */
+export const DESK_IMAGE_SRC = '/src/assets/images/desk_topdown_view_1797706239963.jpg';
+export const DESK_NATURAL_WIDTH = 1408;
+export const DESK_NATURAL_HEIGHT = 768;
+
+export const DESK_ITEMS = [
+  {
+    id: 'album',
+    index: '01',
+    propName: 'Leather Photo Album',
+    chapterTitle: "Director's Album",
+    u: 0.355,
+    v: 0.515,
+    sound: 'page',
+  },
+  {
+    id: 'unexposed-reel',
+    index: '02',
+    propName: '35mm Film Spool',
+    chapterTitle: 'Unexposed Reel',
+    u: 0.695,
+    v: 0.505,
+    sound: 'metal',
+  },
+];
+
+export const ALBUM_OPEN_IMAGE_SRC = '/src/assets/images/album_open_spread_1797706239869.jpg';
+export const UNEXPOSED_REEL_IMAGE_SRC = '/src/assets/images/unexposed_reel_macro_1797706239128.jpg';
 
 export const DIRECTOR_SLATE_DATA = {
   production: 'AG STUDIO',
@@ -74,7 +106,92 @@ export const JOURNEY_FRAMES = [
 export const UNEXPOSED_REEL_DATA = {
   code: '04A',
   tag: 'UNEXPOSED',
+  stock: '35MM · UNDEVELOPED',
   title: 'Reel Still Rolling',
   caption:
-    'Still shooting—internships, deeper systems work, and the next chapters waiting to be exposed onto the roll.',
+    'Still shooting — internships, deeper systems work, and the next chapters waiting to be exposed onto the roll.',
+  note: 'Stored sealed inside the bench canister until the next frame is ready to develop.',
 };
+
+/**
+ * Tactile scrapbook spreads mounted onto the blank cotton pages of the open
+ * leather Photo Album (album_open_spread_1797706239869.jpg). Swap any `src`
+ * below with your own real photos whenever you want to update the album.
+ */
+export const PHOTO_ALBUM_SPREADS = [
+  {
+    id: 'spread-01',
+    label: 'Frames 01–02',
+    left: {
+      pageNum: '01',
+      src: '/src/assets/images/album_hackathon_bench_1797705403282.jpg',
+      alt: 'Late-night hackathon desk with glowing laptop, brass trophy cup, breadboard wires, and coffee mug',
+      stamp: 'SPRINT NIGHT · 2025',
+      caption: '3 AM, tangled wires, and the moment the build finally held.',
+      tilt: -1.8,
+      objectPosition: '46% 78%',
+      zoom: 1.28,
+      tapeVariant: 'diagonal-a',
+    },
+    right: {
+      pageNum: '02',
+      src: '/src/assets/images/album_kolkata_dusk_1797705401943.jpg',
+      alt: 'Vintage yellow taxi crossing wet tram tracks in Kolkata at golden dusk',
+      stamp: 'KOLKATA · 2026',
+      caption: 'Wet tram rails and amber lamps rolling past after evening rain.',
+      tilt: 1.5,
+      objectPosition: '50% 50%',
+      zoom: 1,
+      tapeVariant: 'top-center',
+    },
+  },
+  {
+    id: 'spread-02',
+    label: 'Frames 03–04',
+    left: {
+      pageNum: '03',
+      src: '/src/assets/images/album_coastal_horizon_1797705403851.jpg',
+      alt: 'Moody blue-hour coastline in Goa with dark volcanic rocks and a distant lit lighthouse',
+      stamp: 'GOA COAST · 2025',
+      caption: 'Blue hour by the cove — a quiet reset between semesters.',
+      tilt: 1.4,
+      objectPosition: '50% 54%',
+      zoom: 1,
+      tapeVariant: 'diagonal-b',
+    },
+    right: {
+      pageNum: '04',
+      src: '/src/assets/images/album_himalayan_dawn_1797705404070.jpg',
+      alt: 'Misty winding mountain road in the Darjeeling foothills at sunrise',
+      stamp: 'DARJEELING · 2025',
+      caption: 'First light breaking over the ridge before the mist cleared.',
+      tilt: -1.6,
+      objectPosition: '50% 50%',
+      zoom: 1,
+      tapeVariant: 'diagonal-a',
+    },
+  },
+  {
+    id: 'spread-03',
+    label: 'Frames 05–06',
+    left: {
+      pageNum: '05',
+      src: '/src/assets/images/album_midnight_desk_1797705404067.jpg',
+      alt: 'Late-night wooden desk with analog camera, steaming chai, headphones, and open sketchbook',
+      stamp: 'OFF-SCREEN · 2026',
+      caption: 'No deadlines — just warm chai, film grain, and loose sketches.',
+      tilt: -1.3,
+      objectPosition: '50% 56%',
+      zoom: 1,
+      tapeVariant: 'top-center',
+    },
+    right: {
+      pageNum: '06',
+      isEmptySlot: true,
+      stamp: 'NEXT PRINT · OPEN',
+      caption: 'Space reserved for your next real-life exposure.',
+      slotNote: 'Swap in your photo inside roomPropsData.js',
+      tilt: 1.2,
+    },
+  },
+];
