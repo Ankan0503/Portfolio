@@ -25,6 +25,8 @@ import {
   Navbar,
   ScrollIndicator,
   SocialLinks,
+  AboutSection,
+  AboutTransition,
   WorkBackground,
   WorkSection,
 } from './components';
@@ -70,6 +72,8 @@ export default function App() {
 
   const stageRef = useRef(null);
   const heroMorphRef = useRef(null);
+  const aboutTransitionRef = useRef(null);
+  const aboutSectionRef = useRef(null);
   const scrollAnimationRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -119,21 +123,44 @@ export default function App() {
     };
   }, [stopScrollAnimation]);
 
-  // Sync Navbar active state and pointer-events gating cleanly as scroll passes midpoint
+  // Sync Navbar active state and pointer-events gating cleanly across HOME, WORK, and ABOUT
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const workView = latest >= 0.55;
     setIsWorkActive((prev) => (prev !== workView ? workView : prev));
 
-    const next = workView ? 'WORK' : 'HOME';
+    const aboutEl = aboutSectionRef.current;
+    const inAbout =
+      aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45;
+    const next = inAbout ? 'ABOUT' : workView ? 'WORK' : 'HOME';
     setActiveSection((prev) => (prev !== next ? next : prev));
   });
+
+  useEffect(() => {
+    const onScroll = () => {
+      const aboutEl = aboutSectionRef.current;
+      if (!aboutEl) return;
+      const inAbout = aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45;
+      if (inAbout) {
+        setActiveSection((prev) => (prev !== 'ABOUT' ? 'ABOUT' : prev));
+      } else if (scrollYProgress.get() >= 0.55) {
+        setActiveSection((prev) => (prev !== 'WORK' ? 'WORK' : prev));
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [scrollYProgress]);
 
   const smoothScrollToSection = useCallback(
     (hashId) => {
       if (typeof window === 'undefined' || !heroMorphRef.current) return;
 
       const maxMorphScroll = Math.max(0, heroMorphRef.current.offsetHeight - window.innerHeight);
-      const targetY = hashId === 'home' ? 0 : maxMorphScroll;
+      let targetY = maxMorphScroll;
+      if (hashId === 'home') {
+        targetY = 0;
+      } else if (hashId === 'about' && aboutSectionRef.current) {
+        targetY = aboutSectionRef.current.getBoundingClientRect().top + window.scrollY;
+      }
 
       stopScrollAnimation();
 
@@ -144,7 +171,7 @@ export default function App() {
       }
 
       scrollAnimationRef.current = animate(window.scrollY, targetY, {
-        duration: 1.65,
+        duration: hashId === 'about' ? 2.15 : 1.65,
         ease: [0.16, 1, 0.3, 1],
         onUpdate: (latest) => window.scrollTo(0, latest),
         onComplete: () => {
@@ -235,6 +262,12 @@ export default function App() {
           isActive={isWorkActive}
           onBackToTop={() => navigateToSection('HOME', true)}
         />
+
+        {/* Unique 7-blade mechanical shutter + split-door transition into blank About */}
+        <AboutTransition transitionRef={aboutTransitionRef} />
+
+        {/* Intentionally blank About canvas ready for the next design phase */}
+        <AboutSection sectionRef={aboutSectionRef} />
       </div>
     </MotionConfig>
   );

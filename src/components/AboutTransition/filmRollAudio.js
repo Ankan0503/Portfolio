@@ -1,0 +1,193 @@
+/**
+ * Procedural Web Audio synthesizer for realistic 35mm analog film roll transitions.
+ * Produces tactile sprocket-advance clicks (velocity-reactive), celluloid flutter,
+ * and a crisp projector gate-latch + warm pop when the About section opens.
+ */
+
+let audioCtx = null;
+let noiseBuffer = null;
+let unlockBound = false;
+
+function getAudioContext() {
+  if (typeof window === 'undefined') return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) {
+    audioCtx = new Ctx();
+  }
+  return audioCtx;
+}
+
+function getNoiseBuffer(ctx) {
+  if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+    return noiseBuffer;
+  }
+  const length = Math.floor(ctx.sampleRate * 0.25);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  noiseBuffer = buffer;
+  return buffer;
+}
+
+/**
+ * Unlock Web Audio cleanly on the user's first gesture anywhere on the page
+ * so scroll-driven film clicks play seamlessly when reaching the transition.
+ */
+export function primeFilmAudio() {
+  if (typeof window === 'undefined' || unlockBound) return;
+  unlockBound = true;
+
+  const unlock = () => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (ctx.state === 'running') {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('keydown', unlock);
+    }
+  };
+
+  window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('touchstart', unlock, { passive: true });
+  window.addEventListener('keydown', unlock, { passive: true });
+}
+
+function ensureRunningContext() {
+  const ctx = getAudioContext();
+  if (!ctx) return null;
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+    return null;
+  }
+  return ctx;
+}
+
+/**
+ * Crisp 35mm sprocket-tooth advance click + subtle acetate film flutter.
+ * Scales pitch and loudness organically with scroll speed.
+ */
+export function playSprocketTick(speed = 0.5) {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const intensity = Math.max(0.25, Math.min(1, speed));
+
+  // 1. Crisp mechanical claw transient (band-pass filtered short noise burst)
+  const noise = ctx.createBufferSource();
+  noise.buffer = getNoiseBuffer(ctx);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1950 + intensity * 1250 + (Math.random() - 0.5) * 260, now);
+  bp.Q.setValueAtTime(3.2, now);
+
+  const clickGain = ctx.createGain();
+  clickGain.gain.setValueAtTime(0.0001, now);
+  clickGain.gain.exponentialRampToValueAtTime(0.11 + intensity * 0.08, now + 0.0025);
+  clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+
+  noise.connect(bp);
+  bp.connect(clickGain);
+  clickGain.connect(ctx.destination);
+  noise.start(now);
+  noise.stop(now + 0.028);
+
+  // 2. Subtle celluloid body thump (tiny damped low-mid sine drop)
+  const osc = ctx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(260 + intensity * 90, now);
+  osc.frequency.exponentialRampToValueAtTime(92, now + 0.024);
+
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.0001, now);
+  bodyGain.gain.exponentialRampToValueAtTime(0.055 + intensity * 0.04, now + 0.003);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+
+  osc.connect(bodyGain);
+  bodyGain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.032);
+}
+
+/**
+ * Tactile projector gate-lock *clack* followed by a warm cinema pop-up bloom
+ * as the About page pops out of the locked 35mm frame.
+ */
+export function playGatePop(isForward = true) {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  // 1. Mechanical gate latch snap
+  const noise = ctx.createBufferSource();
+  noise.buffer = getNoiseBuffer(ctx);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(isForward ? 1550 : 1150, now);
+  filter.Q.setValueAtTime(2.0, now);
+
+  const snapGain = ctx.createGain();
+  snapGain.gain.setValueAtTime(0.0001, now);
+  snapGain.gain.exponentialRampToValueAtTime(0.16, now + 0.003);
+  snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+
+  noise.connect(filter);
+  filter.connect(snapGain);
+  snapGain.connect(ctx.destination);
+  noise.start(now);
+  noise.stop(now + 0.05);
+
+  // 2. Warm resonant pop-up swell (forward) or soft rewind settle (reverse)
+  const popOsc = ctx.createOscillator();
+  popOsc.type = 'sine';
+  if (isForward) {
+    popOsc.frequency.setValueAtTime(98, now + 0.02);
+    popOsc.frequency.exponentialRampToValueAtTime(196, now + 0.13);
+    popOsc.frequency.exponentialRampToValueAtTime(146, now + 0.28);
+  } else {
+    popOsc.frequency.setValueAtTime(160, now + 0.01);
+    popOsc.frequency.exponentialRampToValueAtTime(84, now + 0.16);
+  }
+
+  const popGain = ctx.createGain();
+  popGain.gain.setValueAtTime(0.0001, now + 0.015);
+  popGain.gain.exponentialRampToValueAtTime(isForward ? 0.14 : 0.07, now + 0.055);
+  popGain.gain.exponentialRampToValueAtTime(0.0001, now + (isForward ? 0.3 : 0.18));
+
+  popOsc.connect(popGain);
+  popGain.connect(ctx.destination);
+  popOsc.start(now + 0.015);
+  popOsc.stop(now + 0.34);
+
+  // 3. Soft airy film-gate whoosh on forward pop-up
+  if (isForward) {
+    const whoosh = ctx.createBufferSource();
+    whoosh.buffer = getNoiseBuffer(ctx);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(420, now + 0.02);
+    lp.frequency.exponentialRampToValueAtTime(1850, now + 0.14);
+    lp.frequency.exponentialRampToValueAtTime(360, now + 0.28);
+
+    const whooshGain = ctx.createGain();
+    whooshGain.gain.setValueAtTime(0.0001, now + 0.02);
+    whooshGain.gain.linearRampToValueAtTime(0.065, now + 0.09);
+    whooshGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    whoosh.connect(lp);
+    lp.connect(whooshGain);
+    whooshGain.connect(ctx.destination);
+    whoosh.start(now + 0.02);
+    whoosh.stop(now + 0.3);
+  }
+}

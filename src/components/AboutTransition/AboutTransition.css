@@ -1,0 +1,411 @@
+/* ==========================================================================
+   Work -> About Transition: 3D Deep Cinema Film Roll + Pop-Up Reveal
+   Multi-plane perspective depth, backlit 35mm sprockets, projector light cone,
+   and a tactile pop-up reveal into the blank About canvas.
+   ========================================================================== */
+
+.about-transition-chamber {
+  position: relative;
+  z-index: 30;
+  width: 100%;
+  height: 255vh;
+  height: 255svh;
+  background: transparent;
+  pointer-events: none;
+}
+
+.about-transition-viewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  perspective: 1150px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  isolation: isolate;
+}
+
+/* Darkroom backdrop dimming the warm ivory Work stage into projector space */
+.film-trans-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, #211813 0%, #141114 54%, #0c0b0e 100%);
+  will-change: opacity;
+}
+
+/* Overhead cinema projector lamp cone casting depth lighting across the roll */
+.film-trans-beam {
+  position: absolute;
+  inset: -12% -10%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 44% 58% at 50% 18%,
+      rgba(255, 168, 92, 0.24) 0%,
+      rgba(232, 111, 36, 0.12) 38%,
+      rgba(17, 16, 19, 0) 74%
+    ),
+    radial-gradient(
+      ellipse 56% 42% at 50% 52%,
+      rgba(255, 146, 66, 0.14) 0%,
+      rgba(17, 16, 19, 0) 70%
+    );
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   Plane 1 (Deep Background): Trailing Coiled Film Loop in Z-Depth
+   ========================================================================== */
+.film-roll-depth-back {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 36px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #1b1512 0%, #100d0c 50%, #191310 100%);
+  border-top: 1px solid rgba(255, 196, 142, 0.12);
+  border-bottom: 1px solid rgba(255, 196, 142, 0.08);
+  filter: blur(2.6px);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.film-roll-depth-back__cell {
+  width: clamp(180px, 22vw, 310px);
+  height: clamp(118px, 14.5vw, 200px);
+  border-radius: 6px;
+  background: linear-gradient(145deg, rgba(255, 140, 56, 0.12), rgba(20, 16, 15, 0.82));
+  border: 1px solid rgba(255, 178, 118, 0.1);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Plane 2 (Hero Plane): Extruded 3D 35mm Celluloid Film Roll
+   ========================================================================== */
+.film-roll-stage-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.film-roll-rig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Deep cast shadow floating behind the film strip for real 3D separation */
+.film-roll-shadow {
+  position: absolute;
+  inset: 14px -16px -22px -16px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
+  filter: blur(24px);
+  transform: translate3d(0, 34px, -75px);
+  pointer-events: none;
+}
+
+/* Extruded back-plate of the film strip to give real physical thickness during 3D tilt */
+.film-roll-extrude {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: #0b0908;
+  border: 1px solid rgba(255, 168, 92, 0.18);
+  transform: translate3d(0, 8px, -12px);
+  pointer-events: none;
+}
+
+/* Main glossy 35mm acetate strip body */
+.film-roll-strip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(12px, 1.5vw, 18px) clamp(26px, 3vw, 44px);
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    #2d241f 0%,
+    #1c1614 9%,
+    #14100f 50%,
+    #1b1513 91%,
+    #0e0b0a 100%
+  );
+  border-top: 1.5px solid rgba(255, 214, 174, 0.34);
+  border-bottom: 1.5px solid rgba(255, 168, 102, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 224, 0.16),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.72),
+    0 28px 65px -16px rgba(0, 0, 0, 0.78);
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+/* Diagonal glossy specular sweep gliding across the acetate surface */
+.film-roll-strip__sheen {
+  position: absolute;
+  inset: -20% -15%;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 242, 226, 0) 34%,
+    rgba(255, 232, 206, 0.08) 45%,
+    rgba(255, 248, 238, 0.2) 50%,
+    rgba(255, 224, 192, 0.06) 55%,
+    rgba(255, 242, 226, 0) 66%
+  );
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+/* Top & bottom perforated 35mm sprocket rails with warm backlit amber glow */
+.film-roll-sprockets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(14px, 1.7vw, 24px);
+  padding: 0 4px;
+  position: relative;
+  z-index: 2;
+}
+
+.film-roll-sprockets--top {
+  margin-bottom: clamp(10px, 1.25vw, 16px);
+}
+
+.film-roll-sprockets--bottom {
+  margin-top: clamp(10px, 1.25vw, 16px);
+}
+
+.film-roll-hole {
+  width: clamp(14px, 1.45vw, 22px);
+  height: clamp(18px, 1.9vw, 28px);
+  border-radius: 3.5px;
+  flex-shrink: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 214, 166, 0.88) 0%,
+    rgba(238, 146, 72, 0.52) 56%,
+    rgba(42, 24, 14, 0.78) 100%
+  );
+  box-shadow:
+    inset 0 2px 4px rgba(10, 6, 4, 0.82),
+    0 0 10px rgba(255, 138, 56, 0.22);
+}
+
+/* Row of 35mm exposure frames inside the strip */
+.film-roll-frames {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(18px, 2.2vw, 32px);
+  position: relative;
+  z-index: 3;
+}
+
+.film-roll-frame {
+  position: relative;
+  width: clamp(236px, 34vw, 440px);
+  aspect-ratio: 16 / 10;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #171315;
+  border: 1px solid rgba(255, 206, 162, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+    inset 0 12px 28px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(12px, 1.4vw, 18px);
+  color: rgba(247, 236, 222, 0.78);
+}
+
+.film-roll-frame--amber {
+  background:
+    radial-gradient(ellipse 85% 75% at 78% 24%, rgba(232, 111, 36, 0.34), transparent 68%),
+    linear-gradient(155deg, #221915 0%, #141012 100%);
+}
+
+.film-roll-frame--countdown {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 166, 94, 0.16) 0%, rgba(18, 15, 17, 0.94) 68%),
+    #141114;
+}
+
+.film-roll-frame--leak {
+  background:
+    linear-gradient(115deg, rgba(255, 118, 36, 0.42) 0%, rgba(232, 111, 36, 0.14) 28%, rgba(20, 16, 18, 0.94) 64%),
+    #141114;
+}
+
+.film-roll-frame--gate {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 146, 66, 0.12) 0%, #111013 72%);
+  border-color: rgba(255, 148, 71, 0.52);
+  box-shadow:
+    inset 0 0 28px rgba(255, 130, 48, 0.14),
+    0 0 24px rgba(232, 111, 36, 0.18);
+}
+
+.film-roll-frame__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9px, 0.85vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 158, 86, 0.72);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Analog cinema crosshair ring inside countdown frames */
+.film-roll-crosshair {
+  position: relative;
+  width: clamp(56px, 6.2vw, 88px);
+  height: clamp(56px, 6.2vw, 88px);
+  margin: auto;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 186, 126, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  font-weight: 600;
+  color: rgba(255, 232, 206, 0.88);
+}
+
+.film-roll-crosshair::before,
+.film-roll-crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 178, 116, 0.28);
+}
+
+.film-roll-crosshair::before {
+  width: 135%;
+  height: 1px;
+}
+
+.film-roll-crosshair::after {
+  width: 1px;
+  height: 135%;
+}
+
+.film-roll-frame__motif {
+  margin: auto;
+  width: 68%;
+  height: 46%;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 186, 126, 0.16);
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 146, 66, 0.08) 0px,
+    rgba(255, 146, 66, 0.08) 2px,
+    transparent 2px,
+    transparent 16px
+  );
+}
+
+/* ==========================================================================
+   Plane 3 (Foreground): Warm Light-Leak Streak & Gate Lock Flash
+   ========================================================================== */
+.film-trans-flare-front {
+  position: absolute;
+  inset: -10%;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 26% 78% at 72% 48%,
+      rgba(255, 134, 48, 0.22) 0%,
+      rgba(232, 92, 24, 0.08) 42%,
+      transparent 75%
+    );
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.film-trans-gate-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 224, 190, 0.72) 0%,
+    rgba(232, 111, 36, 0.28) 44%,
+    rgba(17, 16, 19, 0) 78%
+  );
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+/* ==========================================================================
+   Stage 3: Blank About Section Pop-Up Surface Bursting from the Locked Frame
+   ========================================================================== */
+.about-popup-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.about-popup-surface {
+  width: 100%;
+  height: 100%;
+  background-color: #111013;
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 152, 76, 0.34);
+  transform-origin: center center;
+  will-change: transform, opacity, border-radius;
+}
+
+/* Clean, intentionally blank About canvas ready for future design */
+.about-blank-page {
+  position: relative;
+  z-index: 31;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  background-color: #111013;
+}
+
+@media (max-width: 640px) {
+  .about-transition-chamber {
+    height: 225vh;
+    height: 225svh;
+  }
+
+  .film-roll-strip {
+    padding: 10px 18px;
+  }
+
+  .film-roll-frame {
+    width: clamp(210px, 68vw, 310px);
+  }
+}
