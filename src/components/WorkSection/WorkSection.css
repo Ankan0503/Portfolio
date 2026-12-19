@@ -539,17 +539,41 @@
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+  z-index: 2;
+}
+
+.froll-canister-3d {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.froll-spool-stamp-dom {
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(36, 27, 24, 0.62);
+  white-space: nowrap;
 }
 
 .froll-lip-overlay {
   position: absolute;
-  width: 48px;
+  width: 68px;
   pointer-events: none;
   z-index: 4;
   background: linear-gradient(
     90deg,
-    rgba(8, 5, 4, 0.72) 0%,
-    rgba(12, 8, 6, 0.28) 38%,
+    rgba(8, 5, 4, 0.86) 0%,
+    rgba(12, 8, 6, 0.48) 28%,
+    rgba(16, 11, 8, 0.14) 62%,
     rgba(0, 0, 0, 0) 100%
   );
 }
@@ -558,7 +582,8 @@
   position: absolute;
   pointer-events: none;
   will-change: transform;
-  transform-origin: center center;
+  transform-origin: left center;
+  backface-visibility: hidden;
 }
 
 .froll-frame-anchor.is-exposed {
@@ -627,6 +652,7 @@
 
 /* Individual Massive Rectangular Project Frame Mounted Inside the Film Strip */
 .froll-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 12px 15px 12px;
@@ -644,6 +670,23 @@
     border-color 220ms ease,
     box-shadow 240ms ease,
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.froll-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 246, 236, 0) calc(var(--sheen-pos, 50%) - 26%),
+    rgba(255, 246, 236, calc(0.08 * var(--sheen-boost, 0.2))) calc(var(--sheen-pos, 50%) - 4%),
+    rgba(255, 250, 244, calc(0.22 * var(--sheen-boost, 0.2))) var(--sheen-pos, 50%),
+    rgba(255, 246, 236, calc(0.06 * var(--sheen-boost, 0.2))) calc(var(--sheen-pos, 50%) + 6%),
+    rgba(255, 246, 236, 0) calc(var(--sheen-pos, 50%) + 26%)
+  );
+  mix-blend-mode: screen;
 }
 
 .froll-card.is-selectable {
@@ -2561,7 +2604,12 @@
 @media (max-width: 1024px) {
   .expanded-sheet__grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 18px;
+  }
+
+  .expanded-sheet__preview-wrap {
+    order: -1;
+    padding: 8px;
   }
 
   .pinboard__grid {
@@ -2741,16 +2789,21 @@
   }
 
   .froll-card {
-    padding: 9px 10px;
+    padding: 6px 7px 7px;
   }
 
   .froll-card__top {
-    margin-bottom: 6px;
-    font-size: 9px;
+    margin-bottom: 4px;
+    font-size: 8.5px;
+  }
+
+  .froll-card__stock {
+    display: none;
   }
 
   .froll-card__screen {
-    margin-bottom: 7px;
+    margin-bottom: 5px;
+    border-radius: 5px;
   }
 
   .froll-card__foot {
@@ -4013,8 +4066,15 @@
 .live-preview__stage {
   position: relative;
   width: 100%;
-  background-color: #12100f;
+  aspect-ratio: 16 / 10;
+  background-color: #f6f2ed;
   overflow: hidden;
+}
+
+.live-preview__stage.is-mobile-live {
+  aspect-ratio: auto;
+  height: 380px;
+  max-height: 58svh;
 }
 
 .live-preview__shot-img {
@@ -4263,6 +4323,12 @@
   opacity: 1;
 }
 
+.live-preview__iframe.is-native-mobile {
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
 .live-preview__loader {
   position: absolute;
   inset: 0;
@@ -4329,17 +4395,48 @@
 }
 
 @media (max-width: 640px) {
+  .expanded-sheet {
+    padding: 14px 12px;
+    border-radius: 14px;
+  }
+
+  .expanded-sheet__preview-wrap {
+    padding: 5px;
+    border-radius: 10px;
+  }
+
   .live-preview__toolbar {
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .live-preview__toolbar .mockup-dots {
+    display: none;
   }
 
   .live-preview__bar-left {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .live-preview__url {
+    font-size: 9.5px;
+    padding: 2px 7px;
+  }
+
+  .live-preview__switch-btn {
+    padding: 3px 6px;
+    font-size: 9.5px;
+  }
+
+  .live-preview__icon-btn {
+    width: 24px;
+    height: 24px;
   }
 
   .live-preview__bar-right {
-    margin-left: auto;
+    gap: 4px;
   }
 }
 

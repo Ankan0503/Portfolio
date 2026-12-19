@@ -7,10 +7,20 @@ const DESKTOP_H = 820;
 export function LiveSitePreview({ project }) {
   const viewportRef = useRef(null);
   const [scale, setScale] = useState(0.5);
+  const [isMobileView, setIsMobileView] = useState(false);
   const [mountIframe, setMountIframe] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [showShotOnly, setShowShotOnly] = useState(false);
+
+  // Track mobile viewport so phones show native responsive live sites instead of tiny shrunk desktops
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const sync = () => setIsMobileView(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   // Reset state cleanly when switching frames
   useEffect(() => {
@@ -20,7 +30,10 @@ export function LiveSitePreview({ project }) {
 
     if (!project.embeddable || !project.liveUrl) return undefined;
 
-    // Show crisp real screenshot first, then begin loading the live site seamlessly
+    // On phones, keep crisp screenshot first and let the user tap Live for native mobile view
+    // (on tablet/desktop, auto-load the live site smoothly right over the screenshot)
+    if (window.matchMedia('(max-width: 640px)').matches) return undefined;
+
     const timer = setTimeout(() => {
       setMountIframe(true);
     }, 900);
@@ -28,9 +41,9 @@ export function LiveSitePreview({ project }) {
     return () => clearTimeout(timer);
   }, [project.id, project.embeddable, project.liveUrl]);
 
-  // Measure container width so the live desktop site scales edge-to-edge
+  // Measure container width so desktop live view scales edge-to-edge
   useEffect(() => {
-    if (!project.embeddable || showShotOnly) return undefined;
+    if (!project.embeddable || showShotOnly || isMobileView) return undefined;
     const el = viewportRef.current;
     if (!el) return undefined;
 
@@ -47,7 +60,7 @@ export function LiveSitePreview({ project }) {
     }
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
-  }, [project.embeddable, showShotOnly, project.id]);
+  }, [project.embeddable, showShotOnly, isMobileView, project.id]);
 
   const handleReload = () => {
     setShowShotOnly(false);
@@ -91,16 +104,17 @@ export function LiveSitePreview({ project }) {
         </div>
         <div className="live-preview__offline-box">
           <ServerOff size={32} strokeWidth={1.6} aria-hidden="true" />
-          <strong>Homepage currently unreachable (HTTP 502)</strong>
+          <strong>Homepage currently unavailable</strong>
           <p>
-            The live server for {project.title} is returning a Cloudflare 502 Bad Gateway right now, so a live homepage screenshot could not be captured. Browse the full source and architecture on GitHub.
+            Browse the full source and architecture for {project.title} on GitHub.
           </p>
         </div>
       </div>
     );
   }
 
-  const isLiveVisible = project.embeddable && !showShotOnly && loaded;
+  const isLiveMode = project.embeddable && !showShotOnly && mountIframe;
+  const isLiveVisible = isLiveMode && loaded;
 
   return (
     <div className="live-preview">
@@ -114,7 +128,9 @@ export function LiveSitePreview({ project }) {
           <span className="live-preview__url" title={project.liveUrl}>
             <span
               className={`live-preview__dot ${
-                !project.embeddable || isLiveVisible ? 'is-ready' : ''
+                !project.embeddable || isLiveVisible || (isMobileView && !mountIframe)
+                  ? 'is-ready'
+                  : ''
               }`}
               aria-hidden="true"
             />
@@ -128,28 +144,28 @@ export function LiveSitePreview({ project }) {
               <button
                 type="button"
                 role="tab"
-                aria-selected={showShotOnly}
-                className={`live-preview__switch-btn ${showShotOnly ? 'is-active' : ''}`}
+                aria-selected={showShotOnly || !mountIframe}
+                className={`live-preview__switch-btn ${showShotOnly || !mountIframe ? 'is-active' : ''}`}
                 onClick={() => setShowShotOnly(true)}
               >
-                Screenshot
+                Shot
               </button>
               <button
                 type="button"
                 role="tab"
-                aria-selected={!showShotOnly}
-                className={`live-preview__switch-btn ${!showShotOnly ? 'is-active' : ''}`}
+                aria-selected={isLiveMode}
+                className={`live-preview__switch-btn ${isLiveMode ? 'is-active' : ''}`}
                 onClick={() => {
                   setShowShotOnly(false);
                   setMountIframe(true);
                 }}
               >
-                {loaded ? 'Live' : 'Loading…'}
+                {isLiveMode && !loaded ? 'Loading…' : 'Live'}
               </button>
             </div>
           )}
 
-          {project.embeddable && !showShotOnly && (
+          {isLiveMode && (
             <button
               type="button"
               className="live-preview__icon-btn"
@@ -176,12 +192,12 @@ export function LiveSitePreview({ project }) {
         </div>
       </div>
 
-      {/* Screenshot renders instantaneously underneath; live site fades smoothly in on load */}
+      {/* Crisp 16:10 real screenshot immediately; live site scales natively on mobile or desktop */}
       <div
         ref={viewportRef}
-        className="live-preview__stage"
+        className={`live-preview__stage ${isLiveMode && isMobileView ? 'is-mobile-live' : ''}`}
         style={
-          project.embeddable && !showShotOnly && mountIframe
+          isLiveMode && !isMobileView
             ? { height: `${Math.round(DESKTOP_H * scale)}px`, maxHeight: '460px' }
             : undefined
         }
@@ -193,25 +209,29 @@ export function LiveSitePreview({ project }) {
           draggable={false}
         />
 
-        {project.embeddable && !showShotOnly && mountIframe && (
+        {isLiveMode && (
           <iframe
-            key={`${project.id}-${reloadKey}`}
+            key={`${project.id}-${reloadKey}-${isMobileView ? 'm' : 'd'}`}
             src={project.liveUrl}
             title={`${project.title} live website`}
-            className={`live-preview__iframe ${loaded ? 'is-loaded' : ''}`}
-            style={{
-              width: `${DESKTOP_W}px`,
-              height: `${DESKTOP_H}px`,
-              transform: `scale(${scale})`,
-              transformOrigin: 'top left',
-            }}
+            className={`live-preview__iframe ${loaded ? 'is-loaded' : ''} ${isMobileView ? 'is-native-mobile' : ''}`}
+            style={
+              isMobileView
+                ? undefined
+                : {
+                    width: `${DESKTOP_W}px`,
+                    height: `${DESKTOP_H}px`,
+                    transform: `scale(${scale})`,
+                    transformOrigin: 'top left',
+                  }
+            }
             onLoad={() => setLoaded(true)}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
             referrerPolicy="no-referrer"
           />
         )}
 
-        {project.embeddable && !showShotOnly && !loaded && (
+        {isLiveMode && !loaded && (
           <span className="live-preview__badge" role="status" aria-live="polite">
             <span className="live-preview__pulse" aria-hidden="true" />
             Loading live site…

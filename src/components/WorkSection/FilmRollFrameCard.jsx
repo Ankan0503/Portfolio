@@ -113,7 +113,7 @@ export function FilmRollFrameCard({
               className="froll-shot-img"
               draggable={false}
             />
-            {project.embeddable && (
+            {project.embeddable && width >= 340 && (
               <LiveMiniThumb
                 url={project.liveUrl}
                 title={project.title}
