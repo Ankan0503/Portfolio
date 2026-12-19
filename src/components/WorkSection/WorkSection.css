@@ -2104,6 +2104,79 @@
    7. Responsive Adjustments (Tablet & Mobile Swipeable Reel)
    -------------------------------------------------------------------------- */
 
+@media (min-width: 1921px) {
+  .reel-intro {
+    padding: 18px clamp(32px, 4vw, 96px) 4px;
+  }
+
+  .reel-intro__label {
+    font-size: 16px;
+  }
+
+  .reel-intro__counter {
+    font-size: 15px;
+  }
+
+  .reel-intro__heading {
+    font-size: clamp(5.2rem, 5.5vw, 7.2rem);
+  }
+
+  .reel-intro__description {
+    font-size: 1.32rem;
+    max-width: 72ch;
+  }
+
+  .reel-intro__hint {
+    font-size: 14px;
+  }
+
+  .froll-controls {
+    padding: 0 clamp(32px, 4vw, 96px);
+  }
+
+  .froll-ctrl-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .froll-status__main {
+    font-size: 12.5px;
+  }
+
+  .froll-status__sub {
+    font-size: 14px;
+  }
+
+  .froll-stop-btn {
+    font-size: 12px;
+  }
+
+  .froll-card {
+    padding: 16px 20px;
+  }
+
+  .froll-card__top {
+    font-size: 12px;
+  }
+
+  .froll-card__title {
+    font-size: 2.1rem;
+  }
+
+  .froll-card__stack {
+    font-size: 13.5px;
+  }
+
+  .froll-card__open {
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+
+  .reel-closing__inner {
+    padding: 0 clamp(32px, 4vw, 96px);
+  }
+}
+
 @media (max-width: 1024px) {
   .expanded-sheet__grid {
     grid-template-columns: 1fr;
@@ -2376,6 +2449,86 @@
 
   .froll-mini__bauthor {
     font-size: 7.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .reel-intro {
+    padding: 8px 10px 2px;
+  }
+
+  .reel-intro__top {
+    gap: 0 6px;
+  }
+
+  .reel-intro__label {
+    font-size: 8.5px;
+    letter-spacing: 0;
+  }
+
+  .reel-intro__counter {
+    font-size: 8px;
+    letter-spacing: 0;
+    gap: 2px;
+  }
+
+  .reel-intro__hint {
+    font-size: 10.5px;
+  }
+
+  .froll-controls {
+    padding: 0 10px;
+    gap: 10px;
+  }
+
+  .froll-ctrl-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .froll-prompt--side {
+    padding: 6px 11px;
+    font-size: 9.5px;
+    gap: 4px;
+  }
+
+  .froll-card {
+    padding: 7px 8px;
+  }
+
+  .froll-card__title {
+    font-size: 1rem;
+  }
+
+  .froll-card__stack {
+    font-size: 9px;
+  }
+
+  .froll-card__open {
+    padding: 4px 7px;
+    font-size: 8.5px;
+  }
+
+  .reel-closing__inner {
+    padding: 0 12px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .work-editorial {
+    margin-top: 14svh;
+  }
+
+  .reel-intro {
+    padding: 8px clamp(16px, 3vw, 36px) 2px;
+  }
+
+  .reel-intro__heading {
+    font-size: clamp(2rem, 6.4vw, 3.1rem);
+  }
+
+  .froll-controls {
+    margin-bottom: 2px;
   }
 }
 

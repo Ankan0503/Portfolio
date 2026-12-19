@@ -59,6 +59,9 @@ export function FilmRollStage({
   const canvasRef = useRef(null);
 
   const [stageWidth, setStageWidth] = useState(1200);
+  const [viewportH, setViewportH] = useState(
+    typeof window !== 'undefined' ? window.innerHeight : 820,
+  );
   const [winding, setWinding] = useState(0); // 0 = leader tongue only, 1 = all frames pulled out
   const [isDragging, setIsDragging] = useState(false);
 
@@ -81,45 +84,70 @@ export function FilmRollStage({
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  // Measure full available width cleanly for responsive upright canister + right-exit strip
+  // Measure available stage width AND viewport height cleanly across all monitors, laptops & phones
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return undefined;
 
     const update = () => {
-      const w = Math.max(320, Math.round(el.clientWidth));
+      const w = Math.max(300, Math.round(el.clientWidth));
+      const h = Math.max(320, Math.round(window.innerHeight || 820));
       setStageWidth((prev) => (prev === w ? prev : w));
+      setViewportH((prev) => (prev === h ? prev : h));
     };
     update();
 
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
-  // Compute exact responsive geometry & milestone stops
+  // Compute exact responsive geometry & milestone stops for ultrawide, desktop, laptop, tablet & phone
   const geom = useMemo(() => {
     const W = stageWidth;
+    const vH = viewportH;
     const compact = W < 720;
+    const tiny = W < 400;
+    const tablet = W >= 720 && W < 1024;
+    const wide = W >= 1680;
+    const short = vH < 520;
 
-    // Stationary upright 35mm canister on the left side of the screen — ONLY gets thinner as film exits
-    const maxCanW = compact ? clamp(W * 0.3, 98, 126) : clamp(W * 0.17, 178, 224);
+    // Stationary upright 35mm canister on the left — scales cleanly with both width & screen height
+    const maxCanW = compact
+      ? clamp(Math.round(W * 0.27), 84, 126)
+      : tablet
+        ? clamp(Math.round(W * 0.18), 138, 184)
+        : wide
+          ? clamp(Math.round(W * 0.14), 210, 290)
+          : clamp(Math.round(W * 0.15), 165, 224);
     const minCanW = Math.round(maxCanW * 0.6); // unmistakably thinner when fully pulled out!
-    const canH = compact ? clamp(Math.round(W * 0.88), 300, 360) : clamp(Math.round(W * 0.38), 440, 530);
-    const capH = compact ? 24 : 32;
-    const knobH = compact ? 20 : 30;
-    const topPad = compact ? 16 : 20;
-    const bottomPad = compact ? 24 : 30;
+
+    const canH = compact
+      ? clamp(Math.min(Math.round(W * 0.84), Math.round(vH * 0.54)), 214, 360)
+      : tablet
+        ? clamp(Math.min(Math.round(W * 0.44), Math.round(vH * 0.54)), 214, 420)
+        : wide
+          ? clamp(Math.min(Math.round(W * 0.34), Math.round(vH * 0.56)), 440, 610)
+          : clamp(Math.min(Math.round(W * 0.34), Math.round(vH * 0.55)), 320, 490);
+
+    const capH = tiny || short ? 18 : compact ? 24 : wide ? 36 : 30;
+    const knobH = tiny || short ? 14 : compact ? 20 : wide ? 34 : 26;
+    const topPad = compact || short ? 10 : wide ? 24 : 18;
+    const bottomPad = compact || short ? 16 : wide ? 34 : 26;
     const H = topPad + knobH + capH + canH + capH + bottomPad;
 
     // Pin canister horizontal center axis firmly on the left side so it never slides
-    const leftEdgeMargin = compact ? 14 : clamp(W * 0.036, 26, 62);
+    const leftEdgeMargin = tiny ? 10 : compact ? 14 : wide ? clamp(W * 0.036, 48, 86) : clamp(W * 0.034, 24, 62);
     const canCenterX = Math.round(leftEdgeMargin + maxCanW / 2);
 
     const pClamped = clamp(winding, 0, 1);
     const pOvershoot = winding;
 
-    // Physically narrow cylinder width as film leaves (constant-ish thickness curve)
+    // Physically narrow cylinder width as film leaves
     const canW = Math.max(minCanW, maxCanW - pClamped * (maxCanW - minCanW));
     const canLeftX = canCenterX - canW / 2;
     const canRightX = canCenterX + canW / 2;
@@ -128,19 +156,24 @@ export function FilmRollStage({
     const lipX = canRightX - 3; // exit slit glued to canister's right edge
 
     // Tall straight film strip pulling out from right side of canister
-    const stripInsetY = compact ? 18 : 26;
+    const stripInsetY = tiny || short ? 10 : compact ? 18 : wide ? 30 : 24;
     const stripTopY = canBodyTop + stripInsetY;
     const stripH = canH - stripInsetY * 2;
-    const railPadY = compact ? 25 : 36;
+    const railPadY = tiny || short ? 18 : compact ? 24 : wide ? 42 : 34;
     const cardH = stripH - railPadY * 2;
+    const availRightW = W - leftEdgeMargin - maxCanW;
     const cardW = compact
-      ? clamp(Math.round(W - leftEdgeMargin - maxCanW - 22), 216, 326)
-      : clamp(Math.round(cardH * 1.56), 460, 620);
+      ? clamp(Math.round(availRightW - 18), 184, 340)
+      : tablet
+        ? clamp(Math.round(availRightW - 58), 320, 480)
+        : wide
+          ? clamp(Math.round(cardH * 1.56), 540, 760)
+          : clamp(Math.round(cardH * 1.56), 380, 590);
 
-    const tongueLen = compact ? 94 : 156;
-    const frameGap = compact ? 28 : 56;
-    const startPadAfterLip = compact ? 16 : 30;
-    const tailPadBehindLast = compact ? 64 : 120;
+    const tongueLen = tiny ? 70 : compact ? 92 : tablet ? 124 : wide ? 184 : 150;
+    const frameGap = tiny ? 20 : compact ? 28 : tablet ? 38 : wide ? 72 : 54;
+    const startPadAfterLip = tiny ? 10 : compact ? 14 : wide ? 40 : 28;
+    const tailPadBehindLast = compact ? 56 : wide ? 156 : 116;
 
     // Exact positions measured from the leading right tip backwards along the strip:
     // Tip (leader) -> Frame 01 (Secure Vault) -> Frame 02 (Org Platform) -> Frame 03 (PAPERBACK)
@@ -175,9 +208,9 @@ export function FilmRollStage({
     const tipX = lipX + exposedLen;
 
     // Sprocket holes moving seamlessly with the strip (clipped cleanly inside canister lip!)
-    const sprocketSpacing = compact ? 22 : 30;
-    const holeW = compact ? 11 : 16;
-    const holeH = compact ? 14 : 20;
+    const sprocketSpacing = compact || short ? 22 : wide ? 36 : 30;
+    const holeW = compact || short ? 11 : wide ? 18 : 16;
+    const holeH = Math.min(railPadY - 6, compact || short ? 14 : wide ? 24 : 20);
     const topHoleY = stripTopY + (railPadY - holeH) / 2;
     const bottomHoleY = stripTopY + stripH - railPadY + (railPadY - holeH) / 2;
     const curveStartDistFromTip = tongueLen;
@@ -280,7 +313,7 @@ export function FilmRollStage({
       knobShift,
       pClamped,
     };
-  }, [projects, stageWidth, winding]);
+  }, [projects, stageWidth, viewportH, winding]);
 
   const milestonesRef = useRef(geom.milestones);
   milestonesRef.current = geom.milestones;
@@ -419,7 +452,7 @@ export function FilmRollStage({
     const dx = e.clientX - d.startX;
     const step = e.clientX - d.lastX;
 
-    const spanPx = isMobile ? 580 : 960;
+    const spanPx = clamp(Math.round(stageWidth * 0.72), 420, 1380);
     const rawP = d.startP + dx / spanPx;
 
     let resisted = rawP;
@@ -1045,12 +1078,12 @@ export function FilmRollStage({
             type="button"
             className="froll-prompt froll-prompt--side is-visible"
             style={{
-              left: `${Math.round(Math.min(geom.W - 140, geom.tipX + 18))}px`,
+              left: `${Math.round(Math.min(geom.W - (geom.compact ? 118 : 158), geom.tipX + (geom.compact ? 10 : 18)))}px`,
               top: `${Math.round(geom.stripTopY + geom.stripH * 0.25)}px`,
             }}
             onClick={() => stepMilestone(1)}
           >
-            <MoveHorizontal size={14} strokeWidth={2.2} />
+            <MoveHorizontal size={geom.compact ? 12 : 14} strokeWidth={2.2} />
             <span>Pull reel</span>
           </button>
         )}
