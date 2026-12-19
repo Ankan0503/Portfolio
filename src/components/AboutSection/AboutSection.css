@@ -1211,381 +1211,135 @@
 }
 
 /* ==========================================================================
-   Artifact 4: Real Top-Down Open Heirloom Leather & Cotton Photo Album Spread
+   Artifact 4: Standalone Floating Three.js 3D Director's Photo Album
+   (No backdrop-filter over the WebGL canvas; pure uncluttered dimmed stage)
    ========================================================================== */
-.prop-artifact--album {
-  max-width: 1040px;
-}
-
-.heirloom-album {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.heirloom-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #1a120c;
-  box-shadow:
-    0 40px 94px -20px rgba(0, 0, 0, 0.96),
-    0 0 0 1px rgba(246, 214, 174, 0.14);
-}
-
-.heirloom-book-photo {
-  position: absolute;
+.album3d-overlay {
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  user-select: none;
-  pointer-events: none;
-}
-
-.heirloom-turn-shadow {
-  position: absolute;
-  inset: 14% 10%;
-  pointer-events: none;
-  z-index: 3;
-  background: linear-gradient(
-    90deg,
-    rgba(28, 16, 8, 0) 0%,
-    rgba(28, 16, 8, 0.34) 48%,
-    rgba(255, 240, 214, 0.18) 54%,
-    rgba(28, 16, 8, 0) 100%
-  );
-  mix-blend-mode: multiply;
-}
-
-.heirloom-spread-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* Exact page coordinates measured directly onto album_open_spread_1797706239869.jpg */
-.heirloom-page {
-  position: absolute;
-  top: 18%;
-  bottom: 16.5%;
-  width: 36.4%;
-  display: flex;
-  flex-direction: column;
-  padding: 2.2% 2.6% 1.8%;
-  color: #241b13;
-  pointer-events: auto;
-}
-
-.heirloom-page--left {
-  left: 11.2%;
-}
-
-.heirloom-page--right {
-  left: 52.2%;
-}
-
-.heirloom-page__folio {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 6px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid rgba(58, 39, 22, 0.18);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: clamp(8.5px, 0.8vw, 10px);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: rgba(58, 38, 22, 0.62);
-  font-variant-numeric: tabular-nums;
-  mix-blend-mode: multiply;
-}
-
-.heirloom-page__slot {
-  flex: 1;
+  z-index: 68;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 0;
+  background: radial-gradient(
+    ellipse 72% 72% at 50% 48%,
+    #191410 0%,
+    #0c0a08 62%,
+    #050404 100%
+  );
+  animation: album3dFadeIn 180ms ease-out;
+  user-select: none;
+  touch-action: none;
 }
 
-.heirloom-print {
+@keyframes album3dFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.album3d-mount {
   position: relative;
-  margin: 0;
-  width: 82%;
-  max-width: 300px;
-  transform: rotate(var(--print-tilt, 0deg));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.heirloom-print:hover {
-  transform: rotate(0deg) scale(1.02);
-}
-
-.heirloom-photo-matte {
-  padding: 3.2% 3.2% 5%;
-  background: #f9f5ec;
-  border-radius: 1px;
-  box-shadow:
-    0 10px 22px -8px rgba(34, 20, 8, 0.44),
-    0 1px 4px rgba(34, 20, 8, 0.24);
-}
-
-.heirloom-photo-aperture {
-  position: relative;
-  aspect-ratio: 4 / 3;
   width: 100%;
-  overflow: hidden;
-  background: #1a1512;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
 
-.album-photo-img {
+.album3d-mount.is-ready {
+  opacity: 1;
+}
+
+.album3d-canvas {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  filter: contrast(1.06) saturate(0.86) sepia(0.15) brightness(0.96);
-  user-select: none;
+  cursor: pointer;
+  touch-action: none;
 }
 
-.album-film-wash {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 56%, rgba(28, 18, 10, 0.32) 100%),
-    linear-gradient(158deg, rgba(255, 200, 130, 0.08) 0%, rgba(0, 0, 0, 0) 45%, rgba(42, 24, 14, 0.16) 100%);
-  mix-blend-mode: multiply;
-}
-
-.album-photo-fallback {
-  aspect-ratio: 4 / 3;
+.album3d-close {
+  position: fixed;
+  top: clamp(16px, 3svh, 28px);
+  right: clamp(16px, 3vw, 30px);
+  z-index: 72;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #2d251f 0%, #191512 100%);
-  color: rgba(246, 224, 198, 0.72);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-
-.heirloom-tape {
-  position: absolute;
-  z-index: 4;
-  width: 48px;
-  height: 15px;
-  background: linear-gradient(
-    90deg,
-    rgba(229, 215, 184, 0.76) 0%,
-    rgba(244, 232, 206, 0.88) 50%,
-    rgba(224, 208, 174, 0.76) 100%
-  );
-  border-top: 1px solid rgba(255, 255, 255, 0.48);
-  border-bottom: 1px solid rgba(110, 88, 56, 0.22);
-  box-shadow: 0 2px 4px rgba(32, 20, 10, 0.22);
-  pointer-events: none;
-}
-
-.heirloom-tape--top {
-  top: -7px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-1.5deg);
-}
-
-.heirloom-tape--tl {
-  top: -3px;
-  left: -13px;
-  transform: rotate(-36deg);
-}
-
-.heirloom-tape--tr {
-  top: -3px;
-  right: -13px;
-  transform: rotate(36deg);
-}
-
-.heirloom-tape--bl {
-  bottom: 42px;
-  left: -13px;
-  transform: rotate(34deg);
-}
-
-.heirloom-tape--br {
-  bottom: 42px;
-  right: -13px;
-  transform: rotate(-34deg);
-}
-
-.heirloom-caption-block {
-  margin-top: 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0 2px;
-  mix-blend-mode: multiply;
-}
-
-.heirloom-stamp {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: clamp(8.5px, 0.85vw, 10px);
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  color: #82401b;
-}
-
-.heirloom-caption {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-style: italic;
-  font-size: clamp(12.5px, 1.3vw, 16px);
-  font-weight: 600;
-  line-height: 1.22;
-  color: #241a12;
-}
-
-/* Open mounting slot on Page 06 with black photo corners */
-.heirloom-empty-frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 16px;
-  text-align: center;
-  border: 1px dashed rgba(68, 48, 30, 0.36);
-  background: rgba(255, 250, 240, 0.36);
-  mix-blend-mode: multiply;
-}
-
-.album-corner {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  background: #231a13;
-}
-
-.album-corner--tl {
-  top: -1px;
-  left: -1px;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-.album-corner--tr {
-  top: -1px;
-  right: -1px;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-}
-.album-corner--bl {
-  bottom: -1px;
-  left: -1px;
-  clip-path: polygon(0 0, 0 100%, 100% 100%);
-}
-.album-corner--br {
-  bottom: -1px;
-  right: -1px;
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
-}
-
-.album-empty-icon {
-  color: rgba(88, 58, 34, 0.65);
-}
-
-.heirloom-empty-title {
-  margin: 2px 0 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1rem, 1.5vw, 1.3rem);
-  font-weight: 600;
-  color: #2b2017;
-}
-
-.heirloom-empty-hint {
-  margin: 0;
-  font-size: clamp(10px, 0.9vw, 11.5px);
-  color: rgba(62, 44, 28, 0.72);
-}
-
-/* Edge page-flip click zones directly over the outer cream margins */
-.heirloom-edge-hit {
-  position: absolute;
-  top: 16%;
-  bottom: 15%;
-  width: 11%;
-  z-index: 4;
-  background: transparent;
-  border: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.22);
+  background: rgba(12, 10, 9, 0.72);
+  color: rgba(250, 240, 226, 0.88);
   cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
 }
 
-.heirloom-edge-hit--left {
-  left: 8%;
+.album3d-close:hover {
+  background: rgba(240, 149, 70, 0.2);
+  border-color: rgba(240, 149, 70, 0.68);
+  transform: scale(1.06);
 }
 
-.heirloom-edge-hit--right {
-  right: 8%;
-}
-
-/* Clean page-turn bar beneath the real leather scrapbook */
-.album-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 2px 4px 0;
-}
-
-.album-turn-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 6px;
-  border: 1px solid rgba(246, 224, 198, 0.22);
-  background: rgba(18, 15, 13, 0.85);
-  color: #f4e9dc;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
-}
-
-.album-turn-btn:hover:not(:disabled) {
-  background: rgba(240, 149, 70, 0.18);
-  border-color: rgba(240, 149, 70, 0.65);
-}
-
-.album-turn-btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
-}
-
-.album-turn-btn:focus-visible {
+.album3d-close:focus-visible {
   outline: 1.5px solid #f09546;
   outline-offset: 2px;
 }
 
-.album-progress {
+.album3d-bar {
+  position: fixed;
+  bottom: clamp(16px, 3.2svh, 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 72;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: rgba(246, 228, 204, 0.78);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.16);
+  background: rgba(12, 10, 9, 0.72);
 }
 
-.album-progress__sep {
-  color: #f09546;
+.album3d-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(250, 240, 226, 0.88);
+  cursor: pointer;
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+.album3d-btn:hover:not(:disabled) {
+  background: rgba(240, 149, 70, 0.22);
+}
+
+.album3d-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.album3d-btn:focus-visible {
+  outline: 1.5px solid #f09546;
+  outline-offset: 2px;
+}
+
+.album3d-status {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(246, 228, 204, 0.82);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding: 0 4px;
 }
 
 /* ==========================================================================
@@ -1607,54 +1361,6 @@
   .reel-plate__media {
     aspect-ratio: 4 / 3;
     min-height: 0;
-  }
-}
-
-@media (max-width: 680px) {
-  .heirloom-stage {
-    aspect-ratio: auto;
-    overflow: visible;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .heirloom-book-photo,
-  .heirloom-turn-shadow,
-  .heirloom-edge-hit {
-    display: none;
-  }
-
-  .heirloom-spread-layer {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .heirloom-page {
-    position: relative;
-    top: auto;
-    left: auto;
-    bottom: auto;
-    width: 100%;
-    padding: 18px 16px 20px;
-    border-radius: 5px;
-    background: radial-gradient(ellipse at 50% 45%, #f6efe2 0%, #e7dac2 100%);
-    box-shadow:
-      0 0 0 5px #382417,
-      0 18px 34px rgba(0, 0, 0, 0.6);
-  }
-
-  .heirloom-print {
-    width: 100%;
-    max-width: 340px;
-    transform: none;
-  }
-
-  .heirloom-caption-block,
-  .heirloom-page__folio,
-  .heirloom-empty-frame {
-    mix-blend-mode: normal;
   }
 }
 
@@ -1687,18 +1393,13 @@
     gap: 2px;
   }
 
-  .album-controls {
-    flex-wrap: wrap;
-    justify-content: center;
+  .album3d-bar {
+    bottom: 16px;
+    gap: 8px;
+    padding: 6px 8px;
   }
 
-  .album-turn-btn {
-    min-height: 44px;
-  }
-
-  .album-progress {
-    order: -1;
-    width: 100%;
-    justify-content: center;
+  .album3d-status {
+    font-size: 10px;
   }
 }

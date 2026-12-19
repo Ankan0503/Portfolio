@@ -9,20 +9,21 @@ import {
   UNEXPOSED_REEL_DATA,
   UNEXPOSED_REEL_IMAGE_SRC,
 } from './roomPropsData';
-import { DarkroomPhotoAlbum } from './DarkroomPhotoAlbum';
+import { DarkroomPhotoAlbum3D } from './DarkroomPhotoAlbum3D';
 
 /**
  * Tactile physical-artifact inspection overlay for:
  * - clapperboard   -> Hinged cinema slate whose striped clapstick snaps shut on open
  * - filmstrips     -> Backlit 35mm celluloid negative strip with 3 journey frames
- * - album          -> Real top-down open heirloom leather & cotton Photo Album spread
+ * - album          -> Standalone floating Three.js 3D hardcover Photo Album (nothing else pops up)
  * - unexposed-reel -> Macro 35mm unexposed film canister & perforated spool plate
  */
 export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
+  const isAlbumOpen = activePropId === 'album';
   const isDeskItem = DESK_ITEMS.some((d) => d.id === activePropId);
   const collection = isDeskItem ? DESK_ITEMS : ROOM_PROPS.filter((p) => p.id !== 'desk');
   const activeIndex = collection.findIndex((p) => p.id === activePropId);
-  const activeProp = activeIndex >= 0 ? collection[activeIndex] : null;
+  const activeProp = activeIndex >= 0 && !isAlbumOpen ? collection[activeIndex] : null;
 
   const goStep = useCallback(
     (delta) => {
@@ -47,6 +48,10 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeProp, onClose, goStep]);
+
+  if (isAlbumOpen) {
+    return <DarkroomPhotoAlbum3D onClose={onClose} />;
+  }
 
   return (
     <AnimatePresence>
@@ -249,9 +254,6 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
                 </div>
               </div>
             )}
-
-            {/* 4. DIRECTOR'S PHOTO ALBUM — Real Top-Down Open Leather Scrapbook */}
-            {activeProp.id === 'album' && <DarkroomPhotoAlbum />}
           </motion.div>
         </motion.div>
       )}
