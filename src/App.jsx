@@ -81,6 +81,11 @@ export default function App() {
     offset: ['start start', 'end end'],
   });
 
+  const { scrollYProgress: aboutScrollProgress } = useScroll({
+    target: aboutTransitionRef,
+    offset: ['start end', 'end end'],
+  });
+
   // Low-latency spring smooths discrete wheel steps without sluggish lag
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 340,
@@ -130,7 +135,7 @@ export default function App() {
 
     const aboutEl = aboutSectionRef.current;
     const inAbout =
-      aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45;
+      aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.25;
     const next = inAbout ? 'ABOUT' : workView ? 'WORK' : 'HOME';
     setActiveSection((prev) => (prev !== next ? next : prev));
   });
@@ -139,7 +144,7 @@ export default function App() {
     const onScroll = () => {
       const aboutEl = aboutSectionRef.current;
       if (!aboutEl) return;
-      const inAbout = aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45;
+      const inAbout = aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.25;
       if (inAbout) {
         setActiveSection((prev) => (prev !== 'ABOUT' ? 'ABOUT' : prev));
       } else if (scrollYProgress.get() >= 0.55) {
@@ -263,11 +268,17 @@ export default function App() {
           onBackToTop={() => navigateToSection('HOME', true)}
         />
 
-        {/* Unique 7-blade mechanical shutter + split-door transition into blank About */}
-        <AboutTransition transitionRef={aboutTransitionRef} />
+        {/* 3D cinema film roll transition opening directly into About with zero gap */}
+        <AboutTransition
+          transitionRef={aboutTransitionRef}
+          scrollProgress={aboutScrollProgress}
+        />
 
-        {/* Intentionally blank About canvas ready for the next design phase */}
-        <AboutSection sectionRef={aboutSectionRef} />
+        {/* Darkroom About section popping up right where the film roll locks */}
+        <AboutSection
+          sectionRef={aboutSectionRef}
+          revealProgress={aboutScrollProgress}
+        />
       </div>
     </MotionConfig>
   );

@@ -191,3 +191,89 @@ export function playGatePop(isForward = true) {
     whoosh.stop(now + 0.3);
   }
 }
+
+/**
+ * Crisp metallic brass pull-chain lamp switch *click-clack*.
+ */
+export function playPullChainClick() {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  // Dual micro-transient like a real brass chain rotary detent switch
+  [0, 0.024].forEach((offset, idx) => {
+    const t = now + offset;
+    const noise = ctx.createBufferSource();
+    noise.buffer = getNoiseBuffer(ctx);
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(idx === 0 ? 3400 : 2650, t);
+    hp.Q.setValueAtTime(4.2, t);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.18, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+
+    noise.connect(hp);
+    hp.connect(g);
+    g.connect(ctx.destination);
+    noise.start(t);
+    noise.stop(t + 0.025);
+  });
+}
+
+/**
+ * Ultra-subtle realistic aging tungsten / loose-ballast electrical micro-tick
+ * synced to sharp overhead lamp flicker dips.
+ */
+export function playLampFlickerTick(depth = 0.5) {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const strength = Math.max(0.15, Math.min(1, depth));
+
+  // Tiny high-frequency filament/contact arc crackle
+  const noise = ctx.createBufferSource();
+  noise.buffer = getNoiseBuffer(ctx);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(2800 + Math.random() * 1400, now);
+  bp.Q.setValueAtTime(5.0, now);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.032 * strength, now + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+
+  noise.connect(bp);
+  bp.connect(g);
+  g.connect(ctx.destination);
+  noise.start(now);
+  noise.stop(now + 0.022);
+
+  // Brief faint 120Hz ballast hum dip
+  const hum = ctx.createOscillator();
+  hum.type = 'sawtooth';
+  hum.frequency.setValueAtTime(120, now);
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(260, now);
+
+  const hg = ctx.createGain();
+  hg.gain.setValueAtTime(0.0001, now);
+  hg.gain.linearRampToValueAtTime(0.018 * strength, now + 0.012);
+  hg.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+
+  hum.connect(lp);
+  lp.connect(hg);
+  hg.connect(ctx.destination);
+  hum.start(now);
+  hum.stop(now + 0.08);
+}
+

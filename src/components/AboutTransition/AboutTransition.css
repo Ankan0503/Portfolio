@@ -6,10 +6,10 @@
 
 .about-transition-chamber {
   position: relative;
-  z-index: 30;
+  z-index: 32;
   width: 100%;
-  height: 255vh;
-  height: 255svh;
+  height: 195vh;
+  height: 195svh;
   background: transparent;
   pointer-events: none;
 }
@@ -361,7 +361,7 @@
 }
 
 /* ==========================================================================
-   Stage 3: Blank About Section Pop-Up Surface Bursting from the Locked Frame
+   Stage 3: Expanding Hollow Aperture Gate Frame Revealing Real About Below
    ========================================================================== */
 .about-popup-shell {
   position: absolute;
@@ -374,31 +374,22 @@
   transform-style: preserve-3d;
 }
 
-.about-popup-surface {
+.film-trans-aperture-ring {
   width: 100%;
   height: 100%;
-  background-color: #111013;
+  background: transparent;
+  border: 1.5px solid rgba(255, 152, 76, 0.56);
   box-shadow:
-    0 40px 100px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(255, 152, 76, 0.34);
+    inset 0 0 64px rgba(232, 111, 36, 0.24),
+    0 0 56px rgba(232, 111, 36, 0.22);
   transform-origin: center center;
   will-change: transform, opacity, border-radius;
 }
 
-/* Clean, intentionally blank About canvas ready for future design */
-.about-blank-page {
-  position: relative;
-  z-index: 31;
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
-  background-color: #111013;
-}
-
 @media (max-width: 640px) {
   .about-transition-chamber {
-    height: 225vh;
-    height: 225svh;
+    height: 185vh;
+    height: 185svh;
   }
 
   .film-roll-strip {

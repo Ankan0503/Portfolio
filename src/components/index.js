@@ -9,4 +9,5 @@ export { Navbar } from './Navbar/Navbar';
 export { ScrollIndicator } from './ScrollIndicator/ScrollIndicator';
 export { SocialLinks } from './SocialLinks/SocialLinks';
 export { WorkBackground, WorkSection } from './WorkSection/WorkSection';
-export { AboutSection, AboutTransition } from './AboutTransition/AboutTransition';
+export { AboutTransition } from './AboutTransition/AboutTransition';
+export { AboutSection } from './AboutSection/AboutSection';
