@@ -184,7 +184,21 @@ export function FilmRollFrameCard({
       }
     >
       <div className="froll-card__top">
-        <span className="froll-card__num">FRAME {project.number}A</span>
+        <span className="froll-card__num">
+          <i
+            className="froll-card__dot"
+            style={{
+              backgroundColor:
+                project.previewType === 'secure-vault'
+                  ? '#FFB703'
+                  : project.previewType === 'org-platform'
+                    ? '#9D7CE8'
+                    : '#FF6B8B',
+            }}
+            aria-hidden="true"
+          />
+          FRAME {project.number}A
+        </span>
         <span className="froll-card__stock">{project.exposureTag}</span>
       </div>
 

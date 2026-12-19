@@ -6,6 +6,7 @@ import { WorkIntro } from './WorkIntro';
 import { FilmRollStage } from './FilmRollStage';
 import { ExpandedFrameOverlay } from './ExpandedFrameOverlay';
 import { WorkClosing } from './WorkClosing';
+import { WorkPinboard } from './WorkPinboard';
 import './WorkSection.css';
 
 /**
@@ -86,6 +87,8 @@ export function WorkSection({ className = '', onBackToTop, isActive = false }) {
         isExpanded={expandedIndex !== null}
         reelRefApi={reelRefApi}
       />
+
+      <WorkPinboard />
 
       <WorkClosing onBackToTop={onBackToTop} />
 

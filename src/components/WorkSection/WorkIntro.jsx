@@ -47,43 +47,57 @@ export function WorkIntro({ activeNumber = '01' }) {
           </motion.div>
         </div>
 
-        {/* Character-by-character Cormorant Garamond Display Heading */}
-        <h2 id="work-section-heading" className="reel-intro__heading" aria-label="Every build has a story.">
-          {HEADING_WORDS.map((word, wordIdx) => (
-            <span
-              key={`${word.text}-${wordIdx}`}
-              className={`reel-intro__word ${word.accent ? 'is-accent' : ''}`}
-              aria-hidden="true"
-            >
-              {Array.from(word.text).map((char) => {
-                const idx = charCounter++;
-                return (
-                  <span key={`${char}-${idx}`} className="reel-intro__char-mask">
-                    <motion.span
-                      className="reel-intro__char"
-                      initial={
-                        prefersReduced
-                          ? { opacity: 1, y: '0%' }
-                          : { opacity: 0, y: '112%' }
-                      }
-                      whileInView={{ opacity: 1, y: '0%' }}
-                      viewport={{ once: true, amount: 0.3 }}
-                      transition={{
-                        duration: 0.68,
-                        delay: 0.06 + idx * 0.026,
-                        ease: EDITORIAL_EASE,
-                      }}
-                    >
-                      {char}
-                    </motion.span>
-                  </span>
-                );
-              })}
-            </span>
-          ))}
-        </h2>
+        {/* Character-by-character Cormorant Garamond Display Heading + Joyful Pinned Stamp */}
+        <div className="reel-intro__headline-row">
+          <h2 id="work-section-heading" className="reel-intro__heading" aria-label="Every build has a story.">
+            {HEADING_WORDS.map((word, wordIdx) => (
+              <span
+                key={`${word.text}-${wordIdx}`}
+                className={`reel-intro__word ${word.accent ? 'is-accent' : ''}`}
+                aria-hidden="true"
+              >
+                {Array.from(word.text).map((char) => {
+                  const idx = charCounter++;
+                  return (
+                    <span key={`${char}-${idx}`} className="reel-intro__char-mask">
+                      <motion.span
+                        className="reel-intro__char"
+                        initial={
+                          prefersReduced
+                            ? { opacity: 1, y: '0%' }
+                            : { opacity: 0, y: '112%' }
+                        }
+                        whileInView={{ opacity: 1, y: '0%' }}
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{
+                          duration: 0.68,
+                          delay: 0.06 + idx * 0.026,
+                          ease: EDITORIAL_EASE,
+                        }}
+                      >
+                        {char}
+                      </motion.span>
+                    </span>
+                  );
+                })}
+              </span>
+            ))}
+          </h2>
 
-        {/* Self-drawing burnt orange underline rule */}
+          <motion.div
+            className="reel-intro__sticker"
+            aria-hidden="true"
+            initial={prefersReduced ? { opacity: 1, rotate: 3 } : { opacity: 0, scale: 0.88, rotate: 6 }}
+            whileInView={{ opacity: 1, scale: 1, rotate: 3 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.55, delay: 0.3, ease: EDITORIAL_EASE }}
+          >
+            <span className="reel-intro__sticker-tape" />
+            <span className="reel-intro__sticker-text">crafted with joy ✦</span>
+          </motion.div>
+        </div>
+
+        {/* Self-drawing joyful sunlit rainbow underline rule */}
         <motion.div
           className="reel-intro__underline"
           aria-hidden="true"

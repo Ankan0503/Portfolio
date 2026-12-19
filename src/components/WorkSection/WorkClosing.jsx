@@ -33,6 +33,11 @@ export function WorkClosing({ onBackToTop }) {
 
         <div className="reel-closing__bar">
           <p className="reel-closing__meta">
+            <span className="reel-closing__confetti" aria-hidden="true">
+              <i style={{ backgroundColor: '#FFB703' }} />
+              <i style={{ backgroundColor: '#FF6B8B' }} />
+              <i style={{ backgroundColor: '#40B083' }} />
+            </span>
             <span>03 PROJECTS</span>
             <span aria-hidden="true">/</span>
             <span>01 CREATIVE JOURNEY</span>

@@ -9,23 +9,21 @@ function clamp(val, min, max) {
 
 /**
  * Generates the authentic 35mm film strip silhouette shown in the reference photo:
- * straight top & bottom edges emerging cleanly from the canister's velvet slit,
+ * straight top & bottom edges tucked seamlessly inside the canister's velvet slit,
  * and a classic curved cut-away leader tongue on the leading right edge.
  */
 function buildStripPath(startX, topY, height, exposedLen, tongueLen) {
   const safeLen = Math.max(4, exposedLen);
   const endX = startX + safeLen;
   const bottomY = topY + height;
-  const cornerR = Math.min(10, height * 0.04);
+  const cornerR = Math.min(10, height * 0.038);
 
-  // Leading tongue stays full height across the top ~48%, then sweeps inward smoothly
   const tLen = Math.min(tongueLen, safeLen * 0.96);
   const tabHeight = Math.round(height * 0.5);
   const tabBottomY = topY + tabHeight;
   const curveStartX = endX - tLen;
   const curveMidX = curveStartX + tLen * 0.16;
 
-  // If very little is exposed, keep simple rounded tab
   if (safeLen <= 18) {
     return `M ${startX.toFixed(1)} ${topY.toFixed(1)}
             L ${(endX - 4).toFixed(1)} ${topY.toFixed(1)}
@@ -106,7 +104,7 @@ export function FilmRollStage({
     };
   }, []);
 
-  // Compute exact responsive geometry & milestone stops for ultrawide, desktop, laptop, tablet & phone
+  // Compute exact responsive geometry & true constant-area cylindrical thinning physics
   const geom = useMemo(() => {
     const W = stageWidth;
     const vH = viewportH;
@@ -124,7 +122,8 @@ export function FilmRollStage({
         : wide
           ? clamp(Math.round(W * 0.14), 210, 290)
           : clamp(Math.round(W * 0.15), 165, 224);
-    const minCanW = Math.round(maxCanW * 0.6); // unmistakably thinner when fully pulled out!
+    const minCanWRatio = 0.6;
+    const minCanW = Math.round(maxCanW * minCanWRatio);
 
     const canH = compact
       ? clamp(Math.min(Math.round(W * 0.84), Math.round(vH * 0.54)), 214, 360)
@@ -140,20 +139,21 @@ export function FilmRollStage({
     const bottomPad = compact || short ? 16 : wide ? 34 : 26;
     const H = topPad + knobH + capH + canH + capH + bottomPad;
 
-    // Pin canister horizontal center axis firmly on the left side so it never slides
+    // Pin canister horizontal center axis firmly on the left side — never moves!
     const leftEdgeMargin = tiny ? 10 : compact ? 14 : wide ? clamp(W * 0.036, 48, 86) : clamp(W * 0.034, 24, 62);
     const canCenterX = Math.round(leftEdgeMargin + maxCanW / 2);
 
     const pClamped = clamp(winding, 0, 1);
     const pOvershoot = winding;
 
-    // Physically narrow cylinder width as film leaves
-    const canW = Math.max(minCanW, maxCanW - pClamped * (maxCanW - minCanW));
+    // True constant-area unwinding physics: outer layers thin smoothly faster, slowing near spindle
+    const thicknessRatio = Math.sqrt(1 - pClamped * (1 - minCanWRatio * minCanWRatio));
+    const canW = Math.max(minCanW, maxCanW * thicknessRatio);
     const canLeftX = canCenterX - canW / 2;
     const canRightX = canCenterX + canW / 2;
     const canBodyTop = topPad + knobH + capH;
     const canBodyBottom = canBodyTop + canH;
-    const lipX = canRightX - 3; // exit slit glued to canister's right edge
+    const lipX = canRightX - 3; // exit slit glued right against the canister's velvet lip
 
     // Tall straight film strip pulling out from right side of canister
     const stripInsetY = tiny || short ? 10 : compact ? 18 : wide ? 30 : 24;
@@ -175,8 +175,8 @@ export function FilmRollStage({
     const startPadAfterLip = tiny ? 10 : compact ? 14 : wide ? 40 : 28;
     const tailPadBehindLast = compact ? 56 : wide ? 156 : 116;
 
-    // Exact positions measured from the leading right tip backwards along the strip:
-    // Tip (leader) -> Frame 01 (Secure Vault) -> Frame 02 (Org Platform) -> Frame 03 (PAPERBACK)
+    // Frame positions measured backwards from the leading right tip:
+    // Leader tongue -> Frame 01 (Secure Vault) -> Frame 02 (Org Platform) -> Frame 03 (PAPERBACK)
     const frameSpans = projects.map((_, idx) => {
       const distFromTipStart = tongueLen + idx * (cardW + frameGap);
       return {
@@ -189,11 +189,15 @@ export function FilmRollStage({
     const minExposed = compact ? tongueLen + 2 : tongueLen + 8;
     const lastSpan = frameSpans[frameSpans.length - 1];
     const maxExposed = lastSpan.distFromTipEnd + tailPadBehindLast;
-    const rawExposed =
-      minExposed + pClamped * (maxExposed - minExposed) + (pOvershoot - pClamped) * 60;
-    const exposedLen = Math.max(24, rawExposed);
+    // Soft rubber-band stretch past ends (damped tanh-like pull)
+    const overLow = pOvershoot < 0 ? -Math.tanh(-pOvershoot * 4) * 18 : 0;
+    const overHigh = pOvershoot > 1 ? Math.tanh((pOvershoot - 1) * 4) * 28 : 0;
+    const exposedLen = Math.max(
+      24,
+      minExposed + pClamped * (maxExposed - minExposed) + overLow + overHigh,
+    );
 
-    // Exact milestone progress stops so each frame sits proudly right next to the canister
+    // Exact milestone progress stops so each frame parks cleanly right next to the canister
     const spanLen = maxExposed - minExposed || 1;
     const stopP = (desiredExposed) => clamp((desiredExposed - minExposed) / spanLen, 0, 1);
     const milestones = [
@@ -203,40 +207,41 @@ export function FilmRollStage({
       { id: 'f3', label: '03', p: 1 },
     ];
 
-    // Strip silhouette path (straight horizontally out from lipX with curved 35mm leader tip)
-    const stripPath = buildStripPath(lipX - 18, stripTopY, stripH, exposedLen + 18, tongueLen);
+    // Strip silhouette path tucked 28px seamlessly inside the dark velvet felt slot
+    const stripPath = buildStripPath(lipX - 28, stripTopY, stripH, exposedLen + 28, tongueLen);
     const tipX = lipX + exposedLen;
 
-    // Sprocket holes moving seamlessly with the strip (clipped cleanly inside canister lip!)
+    // Sprocket holes moving smoothly with the strip
     const sprocketSpacing = compact || short ? 22 : wide ? 36 : 30;
     const holeW = compact || short ? 11 : wide ? 18 : 16;
     const holeH = Math.min(railPadY - 6, compact || short ? 14 : wide ? 24 : 20);
     const topHoleY = stripTopY + (railPadY - holeH) / 2;
     const bottomHoleY = stripTopY + stripH - railPadY + (railPadY - holeH) / 2;
-    const curveStartDistFromTip = tongueLen;
 
     const sprockets = [];
-    for (let d = 14; d < exposedLen + 18; d += sprocketSpacing) {
+    for (let d = 14; d < exposedLen + 26; d += sprocketSpacing) {
       const hx = tipX - d - holeW / 2;
       if (hx + holeW < lipX - 6) break;
-      // Top row runs all the way across the curved leader tongue, just like the photo
-      sprockets.push({
-        key: `t-${d}`,
-        x: hx,
-        y: topHoleY,
-      });
-      // Bottom row stops cleanly before the concave leader tongue cutout
-      if (d > curveStartDistFromTip + 4) {
-        sprockets.push({
-          key: `b-${d}`,
-          x: hx,
-          y: bottomHoleY,
-        });
+      sprockets.push({ key: `t-${d}`, x: hx, y: topHoleY });
+      if (d > tongueLen + 4) {
+        sprockets.push({ key: `b-${d}`, x: hx, y: bottomHoleY });
       }
     }
 
-    // Place the 3 massive frames straight along the horizontal strip
-    // As the strip pulls past the right edge of the viewport, earlier frames naturally exit off-screen
+    // Authentic subtle 35mm film edge numbers gliding along the bottom strip margin
+    const edgeLabels = projects.map((proj, idx) => {
+      const s = frameSpans[idx];
+      const cx = tipX - s.distFromTipStart - cardW / 2;
+      return {
+        key: `edge-${proj.id}`,
+        text: `▸ ${proj.number}A · REEL 001`,
+        x: cx,
+        y: stripTopY + stripH - Math.max(4, (railPadY - holeH) / 2 - 1),
+        visible: cx > lipX + 10 && cx < W + 90,
+      };
+    });
+
+    // Place the 3 large frames straight along the horizontal strip using GPU-friendly coordinates
     const frames = projects.map((project, idx) => {
       const s = frameSpans[idx];
       const leftX = tipX - s.distFromTipEnd;
@@ -255,28 +260,32 @@ export function FilmRollStage({
         width: cardW,
         height: cardH,
         exposedRatio,
-        onScreenRatio: clamp(onScreenW / cardW, 0, 1),
-        isVisible: rightX > lipX - 8 && leftX < W + 40,
-        isSelectable: onScreenW >= cardW * 0.48,
+        isVisible: rightX > lipX - 10 && leftX < W + 40,
+        isSelectable: onScreenW >= cardW * 0.45,
       };
     });
 
-    // Determine which frame is currently sitting closest to the hero spot beside the canister
-    const focusX = lipX + startPadAfterLip + cardW / 2;
-    let closestIdx = 0;
-    let bestDist = Infinity;
-    frames.forEach((f) => {
-      if (f.exposedRatio > 0.25) {
-        const d = Math.abs(f.leftX + f.width / 2 - focusX);
-        if (d < bestDist) {
-          bestDist = d;
-          closestIdx = f.idx;
-        }
+    // True 3D cylindrical top rewind knob ridges (exact sine projection — zero modulo jumps!)
+    const knobW = canW * 0.48;
+    const knobHalfW = knobW / 2;
+    const knobAngle = pOvershoot * Math.PI * 5.2; // 2.6 full mechanical turns across roll
+    const ridgeCount = 12;
+    const knobRidges = [];
+    for (let i = 0; i < ridgeCount; i += 1) {
+      const theta = knobAngle + (i * Math.PI * 2) / ridgeCount;
+      const cosT = Math.cos(theta);
+      if (cosT > 0.06) {
+        const sinT = Math.sin(theta);
+        knobRidges.push({
+          key: i,
+          x: canCenterX + sinT * (knobHalfW - 1.5),
+          opacity: clamp(cosT * 0.24, 0.04, 0.24),
+        });
       }
-    });
+    }
 
-    // Knob spin offset (simulates mechanical rotation strictly in place)
-    const knobShift = (pOvershoot * 140) % 14;
+    // Subtle specular sheen position gliding organically across the celluloid as it moves
+    const sheenX = lipX + ((exposedLen * 0.65) % Math.max(120, exposedLen));
 
     return {
       W,
@@ -293,6 +302,7 @@ export function FilmRollStage({
       canH,
       capH,
       knobH,
+      knobW,
       topPad,
       lipX,
       stripTopY,
@@ -305,13 +315,15 @@ export function FilmRollStage({
       tipX,
       stripPath,
       sprockets,
+      edgeLabels,
       holeW,
       holeH,
       frames,
       milestones,
-      closestIdx,
-      knobShift,
+      knobRidges,
+      sheenX,
       pClamped,
+      thicknessRatio,
     };
   }, [projects, stageWidth, viewportH, winding]);
 
@@ -335,13 +347,20 @@ export function FilmRollStage({
     [onActiveIndexChange],
   );
 
+  // Silky weighted mechanical tween — smooth ramp-up, effortless coast, damped settle
   const animateTo = useCallback(
-    (nextP, duration = 0.85, ease = 'power3.out') => {
+    (nextP, durationOverride = null, ease = 'power2.inOut') => {
       const clamped = clamp(nextP, 0, 1);
+      const dist = Math.abs(clamped - windingRef.current);
+      const duration =
+        durationOverride !== null
+          ? durationOverride
+          : clamp(0.45 + dist * 0.92, 0.45, 1.08);
+
       targetRef.current = clamped;
       tweenRef.current?.kill();
 
-      if (prefersReduced || duration <= 0.01) {
+      if (prefersReduced || dist < 0.001 || duration <= 0.01) {
         windingRef.current = clamped;
         setWinding(clamped);
         syncActiveIndex(clamped);
@@ -370,7 +389,7 @@ export function FilmRollStage({
           const ms = milestonesRef.current;
           const stop = ms[clamp(frameIdx + 1, 1, 3)];
           if (stop) {
-            animateTo(stop.p, immediate ? 0.01 : 0.82);
+            animateTo(stop.p, immediate ? 0.01 : null, 'power2.inOut');
           }
         },
       };
@@ -380,7 +399,7 @@ export function FilmRollStage({
     };
   }, [reelRefApi, animateTo]);
 
-  // Subtle initial leader breathing tug on first entrance
+  // Subtle welcoming leader-tongue tug on first scroll into view
   useEffect(() => {
     if (prefersReduced) return undefined;
     const el = stageRef.current;
@@ -389,22 +408,22 @@ export function FilmRollStage({
     let played = false;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting && !played && windingRef.current < 0.02) {
+        if (entries[0]?.isIntersecting && !played && windingRef.current < 0.015) {
           played = true;
           const proxy = { p: 0 };
           tweenRef.current = gsap.to(proxy, {
-            p: 0.045,
-            duration: 0.62,
-            ease: 'power2.out',
+            p: 0.038,
+            duration: 0.56,
+            ease: 'sine.out',
             onUpdate: () => {
               windingRef.current = proxy.p;
               setWinding(proxy.p);
             },
             onComplete: () => {
-              gsap.to(proxy, {
+              tweenRef.current = gsap.to(proxy, {
                 p: 0,
-                duration: 0.56,
-                ease: 'power2.inOut',
+                duration: 0.62,
+                ease: 'sine.inOut',
                 onUpdate: () => {
                   windingRef.current = proxy.p;
                   setWinding(proxy.p);
@@ -424,7 +443,7 @@ export function FilmRollStage({
     };
   }, [prefersReduced]);
 
-  // Horizontal drag anywhere on the strip or canister pulls film right / winds back left
+  // Horizontal pointer drag with damped real-world inertia & soft elastic end stops
   const beginDrag = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
     if (e.target.closest?.('button.froll-card.is-selectable')) return;
@@ -452,18 +471,18 @@ export function FilmRollStage({
     const dx = e.clientX - d.startX;
     const step = e.clientX - d.lastX;
 
-    const spanPx = clamp(Math.round(stageWidth * 0.72), 420, 1380);
+    const spanPx = clamp(Math.round(stageWidth * 0.78), 440, 1480);
     const rawP = d.startP + dx / spanPx;
 
     let resisted = rawP;
     if (rawP < 0) {
-      resisted = rawP * 0.14;
+      resisted = rawP * 0.28;
     } else if (rawP > 1) {
-      resisted = 1 + (rawP - 1) * 0.14;
+      resisted = 1 + (rawP - 1) * 0.28;
     }
 
     const velP = step / spanPx / (dt / 1000);
-    d.vel = d.vel * 0.45 + velP * 0.55;
+    d.vel = d.vel * 0.55 + velP * 0.45;
     d.lastX = e.clientX;
     d.lastT = now;
 
@@ -481,16 +500,20 @@ export function FilmRollStage({
 
     const cur = windingRef.current;
     if (cur < 0) {
-      animateTo(0, 0.52, 'back.out(1.2)');
+      animateTo(0, 0.42, 'power3.out');
       return;
     }
     if (cur > 1) {
-      animateTo(1, 0.52, 'back.out(1.2)');
+      animateTo(1, 0.42, 'power3.out');
       return;
     }
 
-    const momentum = clamp(d.vel * 0.24, -0.26, 0.26);
-    animateTo(clamp(cur + momentum, 0, 1), 0.72, 'power3.out');
+    // Natural damped momentum coast after releasing drag
+    const speed = Math.abs(d.vel);
+    const momentum = clamp(d.vel * 0.26, -0.32, 0.32);
+    const target = clamp(cur + momentum, 0, 1);
+    const coastDur = clamp(0.42 + speed * 0.32, 0.42, 0.96);
+    animateTo(target, coastDur, 'power3.out');
   };
 
   const stepMilestone = (dir) => {
@@ -498,10 +521,10 @@ export function FilmRollStage({
     const ms = milestonesRef.current;
     if (dir > 0) {
       const next = ms.find((m) => m.p > cur + 0.04) ?? ms[ms.length - 1];
-      animateTo(next.p, 0.9, 'power3.out');
+      animateTo(next.p, null, 'power2.inOut');
     } else {
       const prev = [...ms].reverse().find((m) => m.p < cur - 0.04) ?? ms[0];
-      animateTo(prev.p, 0.9, 'power3.out');
+      animateTo(prev.p, null, 'power2.inOut');
     }
   };
 
@@ -528,9 +551,10 @@ export function FilmRollStage({
   const capGradId = `can-cap-${uid}`;
   const labelGradId = `can-label-${uid}`;
   const noteGradId = `can-note-${uid}`;
+  const cylShadeId = `can-cyl-shade-${uid}`;
   const lipShadowId = `can-lip-${uid}`;
-  const stripGrainId = `can-grain-${uid}`;
   const knobGradId = `can-knob-${uid}`;
+  const sheenGradId = `can-sheen-${uid}`;
   const canClipId = `can-body-clip-${uid}`;
   const stripClipId = `can-strip-clip-${uid}`;
   const rightFadeId = `can-rfade-${uid}`;
@@ -577,7 +601,7 @@ export function FilmRollStage({
               <button
                 type="button"
                 className="froll-ctrl-btn is-reset"
-                onClick={() => animateTo(0, 0.92, 'power3.inOut')}
+                onClick={() => animateTo(0, 1.02, 'power2.inOut')}
                 aria-label="Rewind film completely"
                 title="Rewind roll"
               >
@@ -613,7 +637,7 @@ export function FilmRollStage({
                   key={stop.id}
                   type="button"
                   className={`froll-stop-btn ${isNear ? 'is-active' : ''}`}
-                  onClick={() => animateTo(stop.p, 0.9, 'power3.out')}
+                  onClick={() => animateTo(stop.p, null, 'power2.inOut')}
                 >
                   {stop.label}
                 </button>
@@ -623,7 +647,7 @@ export function FilmRollStage({
         </div>
       </div>
 
-      {/* Full-bleed Horizontal Stage: Stationary Upright Canister Left -> Straight Strip Exiting Right */}
+      {/* Full-bleed Horizontal Stage: Stationary Upright Canister Left -> Silky Straight Strip Exiting Right */}
       <div
         ref={canvasRef}
         className="froll-canvas froll-canvas--canister"
@@ -641,68 +665,67 @@ export function FilmRollStage({
           aria-hidden="true"
         >
           <defs>
-            {/* Subtle film grain for authentic celluloid texture */}
-            <filter id={stripGrainId} x="0%" y="0%" width="100%" height="100%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.92"
-                numOctaves="2"
-                stitchTiles="stitch"
-                result="noise"
-              />
-              <feColorMatrix type="saturate" values="0" in="noise" result="gray" />
-              <feComponentTransfer in="gray" result="soft">
-                <feFuncA type="linear" slope="0.06" />
-              </feComponentTransfer>
-              <feBlend in="SourceGraphic" in2="soft" mode="overlay" />
-            </filter>
-
             {/* Cylindrical dark anodized end-caps & top spindle knob */}
             <linearGradient id={capGradId} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#120E0D" />
-              <stop offset="18%" stopColor="#352B27" />
-              <stop offset="34%" stopColor="#4A3E38" />
+              <stop offset="16%" stopColor="#352B27" />
+              <stop offset="32%" stopColor="#52453E" />
               <stop offset="56%" stopColor="#231C1A" />
-              <stop offset="84%" stopColor="#151110" />
-              <stop offset="100%" stopColor="#0E0B0A" />
+              <stop offset="86%" stopColor="#151110" />
+              <stop offset="100%" stopColor="#0C0908" />
             </linearGradient>
 
             <linearGradient id={knobGradId} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#14100E" />
-              <stop offset="28%" stopColor="#413631" />
-              <stop offset="52%" stopColor="#221C19" />
+              <stop offset="28%" stopColor="#463A34" />
+              <stop offset="54%" stopColor="#221C19" />
               <stop offset="82%" stopColor="#14100E" />
-              <stop offset="100%" stopColor="#0D0A09" />
+              <stop offset="100%" stopColor="#0C0908" />
             </linearGradient>
 
-            {/* Warm burnt-orange editorial canister wrap with real 3D cylinder shading */}
+            {/* Bright joyful sunlit marigold-yellow analog wrap echoing the reference photo */}
             <linearGradient id={labelGradId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#9C4312" />
-              <stop offset="14%" stopColor="#D4641C" />
-              <stop offset="30%" stopColor="#FF8B38" />
-              <stop offset="50%" stopColor="#E87524" />
-              <stop offset="78%" stopColor="#BE5214" />
-              <stop offset="100%" stopColor="#85340B" />
+              <stop offset="0%" stopColor="#F0B429" />
+              <stop offset="30%" stopColor="#FFE169" />
+              <stop offset="68%" stopColor="#FFD23F" />
+              <stop offset="100%" stopColor="#E5A218" />
             </linearGradient>
 
-            {/* Crisp warm-ivory "Notes:" strip on right side matching the photo */}
+            {/* Warm ivory Notes strip */}
             <linearGradient id={noteGradId} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#FAF5EF" />
-              <stop offset="55%" stopColor="#F0E6DC" />
-              <stop offset="100%" stopColor="#CFC1B5" />
+              <stop offset="60%" stopColor="#F2E9DF" />
+              <stop offset="100%" stopColor="#DDD0C3" />
             </linearGradient>
 
-            {/* Exit slit crease shadow directly on the film leaving the right side */}
+            {/* True cylindrical shading pass layered ABOVE printed text so it hugs the curved metal */}
+            <linearGradient id={cylShadeId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(18, 12, 10, 0.48)" />
+              <stop offset="12%" stopColor="rgba(18, 12, 10, 0.14)" />
+              <stop offset="28%" stopColor="rgba(255, 240, 224, 0.24)" />
+              <stop offset="46%" stopColor="rgba(255, 240, 224, 0.04)" />
+              <stop offset="76%" stopColor="rgba(18, 12, 10, 0.12)" />
+              <stop offset="100%" stopColor="rgba(14, 9, 8, 0.52)" />
+            </linearGradient>
+
+            {/* Deep velvet slit exit shadow */}
             <linearGradient id={lipShadowId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgba(0,0,0,0.68)" />
-              <stop offset="38%" stopColor="rgba(0,0,0,0.2)" />
-              <stop offset="100%" stopColor="rgba(0,0,0,0)" />
+              <stop offset="0%" stopColor="rgba(8, 5, 4, 0.8)" />
+              <stop offset="35%" stopColor="rgba(12, 8, 6, 0.28)" />
+              <stop offset="100%" stopColor="rgba(0, 0, 0, 0)" />
             </linearGradient>
 
-            {/* Very subtle warm fade right at the far right exit edge of the screen */}
+            {/* Gliding celluloid specular sheen */}
+            <linearGradient id={sheenGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(247, 232, 214, 0)" />
+              <stop offset="50%" stopColor="rgba(247, 232, 214, 0.075)" />
+              <stop offset="100%" stopColor="rgba(247, 232, 214, 0)" />
+            </linearGradient>
+
+            {/* Soft edge vignette on far right viewport boundary */}
             <linearGradient id={rightFadeId} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="rgba(247, 241, 235, 0)" />
-              <stop offset="100%" stopColor="rgba(247, 241, 235, 0.34)" />
+              <stop offset="100%" stopColor="rgba(247, 241, 235, 0.28)" />
             </linearGradient>
 
             <clipPath id={canClipId}>
@@ -714,7 +737,7 @@ export function FilmRollStage({
               />
             </clipPath>
 
-            {/* Clip film strip strictly to the right of the canister's velvet slit */}
+            {/* Clip film strip cleanly against canister velvet exit lip */}
             <clipPath id={stripClipId}>
               <rect
                 x={geom.lipX - 1}
@@ -732,43 +755,40 @@ export function FilmRollStage({
             rx={geom.canW * 0.56}
             ry={geom.compact ? 11 : 15}
             fill="rgba(36, 27, 24, 0.24)"
-            filter="blur(8px)"
           />
 
           <path
             d={geom.stripPath}
-            transform="translate(0, 14)"
+            transform="translate(0, 12)"
             clipPath={`url(#${stripClipId})`}
-            fill="rgba(36, 27, 24, 0.16)"
-            filter="blur(10px)"
+            fill="rgba(36, 27, 24, 0.14)"
           />
 
-          {/* 2. Straight Horizontal 35mm Film Strip Emerging from Right Velvet Slit */}
+          {/* 2. Straight Horizontal 35mm Film Strip (zero per-frame blur/turbulence = silky 60–120fps) */}
           <g clipPath={`url(#${stripClipId})`}>
             <path
               d={geom.stripPath}
               fill="#211B19"
-              stroke="rgba(255, 224, 198, 0.16)"
+              stroke="rgba(255, 224, 198, 0.18)"
               strokeWidth="1"
-              filter={`url(#${stripGrainId})`}
             />
 
-            {/* Subtle celluloid horizontal sheen */}
+            {/* Soft top celluloid edge highlight */}
             <rect
               x={geom.lipX}
-              y={geom.stripTopY + geom.stripH * 0.12}
+              y={geom.stripTopY + 1}
               width={geom.exposedLen}
-              height={geom.stripH * 0.18}
-              fill="rgba(243, 197, 168, 0.05)"
+              height={2}
+              fill="rgba(247, 226, 204, 0.1)"
             />
 
-            {/* Soft dark velvet lip shadow right where film peels straight out */}
+            {/* Subtle gliding celluloid specular sheen band */}
             <rect
-              x={geom.lipX}
+              x={geom.sheenX - 110}
               y={geom.stripTopY}
-              width={44}
+              width={220}
               height={geom.stripH}
-              fill={`url(#${lipShadowId})`}
+              fill={`url(#${sheenGradId})`}
             />
 
             {/* Die-cut ivory sprocket holes along top AND bottom rails */}
@@ -786,13 +806,30 @@ export function FilmRollStage({
               />
             ))}
 
+            {/* Authentic faint orange 35mm frame edge numbers gliding along the lower margin */}
+            {geom.edgeLabels.map(
+              (lbl) =>
+                lbl.visible && (
+                  <text
+                    key={lbl.key}
+                    x={lbl.x}
+                    y={lbl.y}
+                    textAnchor="middle"
+                    fill="rgba(255, 148, 71, 0.56)"
+                    className="froll-edge-code"
+                  >
+                    {lbl.text}
+                  </text>
+                ),
+            )}
+
             {/* Subtle tip indicator etched inside the leading curved tongue */}
             {geom.exposedLen > 60 && (
               <text
                 x={geom.tipX - geom.tongueLen * 0.44}
                 y={geom.stripTopY + geom.stripH * 0.36}
                 textAnchor="middle"
-                fill="rgba(247, 241, 235, 0.56)"
+                fill="rgba(247, 241, 235, 0.58)"
                 className="froll-tongue-text"
               >
                 {geom.pClamped < 0.08 ? 'PULL →' : '35MM'}
@@ -802,64 +839,58 @@ export function FilmRollStage({
 
           {/* 3. Stationary Upright 35mm Film Canister (Left Side — Only Gets Thinner!) */}
           <g className="froll-canister">
-            {/* Velvet felt exit lip protruding faintly along right side of cylinder */}
+            {/* Velvet felt exit lip right along the cylinder edge */}
             <rect
               x={geom.canRightX - 5}
               y={geom.stripTopY - 6}
-              width={9}
+              width={10}
               height={geom.stripH + 12}
               rx="3"
-              fill="#14100E"
+              fill="#120E0D"
             />
             <rect
-              x={geom.canRightX - 1}
+              x={geom.canRightX - 0.5}
               y={geom.stripTopY - 2}
               width={2.2}
               height={geom.stripH + 4}
-              fill="rgba(255, 138, 61, 0.28)"
+              fill="rgba(255, 138, 61, 0.32)"
             />
 
-            {/* Top rewind spindle knob (spins subtly in place via shifting knurling ridges) */}
+            {/* Top rewind spindle knob with true 3D sine-projected rotating ridges */}
             <g>
               <rect
-                x={geom.canCenterX - geom.canW * 0.24}
+                x={geom.canCenterX - geom.knobW / 2}
                 y={geom.topPad + 2}
-                width={geom.canW * 0.48}
+                width={geom.knobW}
                 height={geom.knobH + 4}
                 rx="3"
                 fill={`url(#${knobGradId})`}
-                stroke="rgba(255, 224, 198, 0.14)"
+                stroke="rgba(255, 224, 198, 0.16)"
                 strokeWidth="0.8"
               />
-              {/* Mechanical ridge lines shifting inside knob silhouette */}
-              {Array.from({ length: 5 }).map((_, i) => {
-                const kw = geom.canW * 0.44;
-                const offset = ((i * kw) / 4 + geom.knobShift) % kw;
-                const rx = geom.canCenterX - kw / 2 + offset;
-                return (
-                  <line
-                    key={i}
-                    x1={rx}
-                    y1={geom.topPad + 5}
-                    x2={rx}
-                    y2={geom.topPad + geom.knobH + 1}
-                    stroke="rgba(255, 240, 225, 0.14)"
-                    strokeWidth="1.2"
-                  />
-                );
-              })}
+              {geom.knobRidges.map((r) => (
+                <line
+                  key={r.key}
+                  x1={r.x}
+                  y1={geom.topPad + 5}
+                  x2={r.x}
+                  y2={geom.topPad + geom.knobH + 1}
+                  stroke={`rgba(255, 238, 220, ${r.opacity.toFixed(3)})`}
+                  strokeWidth="1.25"
+                />
+              ))}
               <ellipse
                 cx={geom.canCenterX}
                 cy={geom.topPad + 2}
-                rx={geom.canW * 0.24}
+                rx={geom.knobW / 2}
                 ry={geom.compact ? 4 : 5}
                 fill="#2F2623"
-                stroke="rgba(255, 224, 198, 0.2)"
+                stroke="rgba(255, 224, 198, 0.24)"
                 strokeWidth="0.8"
               />
             </g>
 
-            {/* Bottom end-cap */}
+            {/* Bottom molded end-cap */}
             <rect
               x={geom.canLeftX - 3}
               y={geom.canBodyBottom - 2}
@@ -873,11 +904,11 @@ export function FilmRollStage({
               rx={(geom.canW + 6) / 2}
               ry={geom.compact ? 8 : 11}
               fill="#191412"
-              stroke="rgba(255, 224, 198, 0.16)"
+              stroke="rgba(255, 224, 198, 0.18)"
               strokeWidth="0.9"
             />
 
-            {/* Main upright cylindrical canister body (warm burnt orange + ivory notes band) */}
+            {/* Main upright cylindrical canister body — crisp 1:1 un-squished print shaded by cylindrical light */}
             <g clipPath={`url(#${canClipId})`}>
               <rect
                 x={geom.canLeftX}
@@ -887,47 +918,67 @@ export function FilmRollStage({
                 fill={`url(#${labelGradId})`}
               />
 
-              {/* Subtle paper grain texture across canister wrap */}
+              {/* Warm ivory vertical Notes band along the right edge matching the reference photo */}
               <rect
-                x={geom.canLeftX}
+                x={geom.canRightX - Math.max(16, geom.canW * 0.17)}
                 y={geom.canBodyTop}
-                width={geom.canW}
-                height={geom.canH}
-                fill="transparent"
-                filter={`url(#${stripGrainId})`}
-                opacity="0.55"
-              />
-
-              {/* Crisp warm-ivory vertical "Notes:" stripe on right edge matching reference photo */}
-              <rect
-                x={geom.canRightX - geom.canW * 0.18}
-                y={geom.canBodyTop}
-                width={geom.canW * 0.18}
+                width={Math.max(16, geom.canW * 0.17)}
                 height={geom.canH}
                 fill={`url(#${noteGradId})`}
               />
 
-              {/* Vertical rule line separating left column */}
+              {/* Cheerful coral, tangerine & mint retro stripe accents along top and bottom rim */}
+              <rect
+                x={geom.canLeftX}
+                y={geom.canBodyTop}
+                width={geom.canW}
+                height={geom.compact ? 6 : 8}
+                fill="#FF6B8B"
+              />
+              <rect
+                x={geom.canLeftX}
+                y={geom.canBodyTop + (geom.compact ? 6 : 8)}
+                width={geom.canW}
+                height={geom.compact ? 4 : 5}
+                fill="#FF8E3C"
+              />
+              <rect
+                x={geom.canLeftX}
+                y={geom.canBodyBottom - (geom.compact ? 10 : 13)}
+                width={geom.canW}
+                height={geom.compact ? 4 : 5}
+                fill="#40B083"
+              />
+              <rect
+                x={geom.canLeftX}
+                y={geom.canBodyBottom - (geom.compact ? 6 : 8)}
+                width={geom.canW}
+                height={geom.compact ? 6 : 8}
+                fill="#9D7CE8"
+              />
+
+              {/* Subtle vertical divider rule */}
               <line
                 x1={geom.canLeftX + geom.canW * 0.2}
                 y1={geom.canBodyTop + 14}
                 x2={geom.canLeftX + geom.canW * 0.2}
                 y2={geom.canBodyBottom - 14}
-                stroke="rgba(36, 27, 24, 0.38)"
+                stroke="rgba(36, 27, 24, 0.34)"
                 strokeWidth="1"
               />
 
-              {/* Scaled vertical typography rotated -90° just like the reference canister */}
+              {/* Crisp un-squished vertical label text (1:1 aspect ratio, naturally masked as cylinder thins!) */}
               <g
-                transform={`translate(${geom.canCenterX}, ${geom.canBodyTop + geom.canH / 2}) scale(${(geom.canW / geom.maxCanW).toFixed(3)}, 1) rotate(-90)`}
+                transform={`translate(${geom.canCenterX - geom.canW * 0.06}, ${geom.canBodyTop + geom.canH / 2}) rotate(-90)`}
                 fill="#241B18"
                 className="froll-can-label"
+                opacity={clamp(0.45 + geom.thicknessRatio * 0.55, 0.45, 1)}
               >
                 <text
                   x="0"
-                  y={-geom.maxCanW * 0.36}
+                  y={-geom.canW * 0.32}
                   textAnchor="middle"
-                  fontSize={geom.compact ? 8 : 10}
+                  fontSize={geom.compact ? 7.5 : 9.5}
                   fontWeight="600"
                   letterSpacing="0.06em"
                   opacity="0.82"
@@ -936,60 +987,75 @@ export function FilmRollStage({
                 </text>
 
                 <text
-                  x={geom.compact ? 26 : 42}
-                  y={-geom.maxCanW * 0.17}
+                  x={geom.compact ? 22 : 36}
+                  y={-geom.canW * 0.13}
                   textAnchor="middle"
-                  fontSize={geom.compact ? 9 : 11.5}
+                  fontSize={geom.compact ? 8.5 : 11}
                   fontWeight="700"
                   letterSpacing="0.04em"
                 >
                   No. of exposures
                 </text>
                 <text
-                  x={geom.compact ? 26 : 42}
-                  y={-geom.maxCanW * 0.05}
+                  x={geom.compact ? 22 : 36}
+                  y={-geom.canW * 0.01}
                   textAnchor="middle"
-                  fontSize={geom.compact ? 8.5 : 10.5}
+                  fontSize={geom.compact ? 8 : 10}
                   fontWeight="600"
                 >
-                  {`${geom.frames[0]?.exposedRatio > 0.35 ? '■' : '□'} 01   ${geom.frames[1]?.exposedRatio > 0.35 ? '■' : '□'} 02   ${geom.frames[2]?.exposedRatio > 0.35 ? '■' : '□'} 03`}
+                  {`${geom.frames[0]?.exposedRatio > 0.35 ? '■' : '□'} 01  ${geom.frames[1]?.exposedRatio > 0.35 ? '■' : '□'} 02  ${geom.frames[2]?.exposedRatio > 0.35 ? '■' : '□'} 03`}
                 </text>
 
                 <text
-                  x={geom.compact ? -18 : -26}
-                  y={geom.maxCanW * 0.08}
+                  x={geom.compact ? -18 : -28}
+                  y={geom.canW * 0.12}
                   textAnchor="middle"
-                  fontSize={geom.compact ? 8.5 : 11}
+                  fontSize={geom.compact ? 8 : 10.5}
                   fontWeight="700"
                   letterSpacing="0.04em"
                 >
                   Type of roll
                 </text>
                 <text
-                  x={geom.compact ? -18 : -26}
-                  y={geom.maxCanW * 0.2}
+                  x={geom.compact ? -18 : -28}
+                  y={geom.canW * 0.24}
                   textAnchor="middle"
-                  fontSize={geom.compact ? 8 : 10}
+                  fontSize={geom.compact ? 7.5 : 9.5}
                   fontWeight="600"
                   opacity="0.85"
                 >
-                  REEL 001 · PORTFOLIO
+                  REEL 001 · DEV
                 </text>
+              </g>
 
+              {/* Vertical Notes stamp centered on the ivory band */}
+              <g
+                transform={`translate(${geom.canRightX - Math.max(8, geom.canW * 0.085)}, ${geom.canBodyBottom - 20}) rotate(-90)`}
+              >
                 <text
-                  x={-geom.canH * 0.34}
-                  y={geom.maxCanW * 0.42}
+                  x="0"
+                  y="3"
                   textAnchor="start"
-                  fontSize={geom.compact ? 7.5 : 9.5}
+                  fontSize={geom.compact ? 7.5 : 9}
                   fontWeight="600"
                   fill="#5C5049"
+                  className="froll-can-label"
                 >
                   Notes: AG
                 </text>
               </g>
+
+              {/* Real cylindrical shading pass overlaid smoothly on top of the printed wrap */}
+              <rect
+                x={geom.canLeftX}
+                y={geom.canBodyTop}
+                width={geom.canW}
+                height={geom.canH}
+                fill={`url(#${cylShadeId})`}
+              />
             </g>
 
-            {/* Top molded end-cap with crisp specular lip */}
+            {/* Top molded end-cap with crisp specular bevel */}
             <rect
               x={geom.canLeftX - 3}
               y={geom.topPad + geom.knobH}
@@ -1003,7 +1069,7 @@ export function FilmRollStage({
               rx={(geom.canW + 6) / 2}
               ry={geom.compact ? 7 : 10}
               fill="#2B221F"
-              stroke="rgba(255, 224, 198, 0.24)"
+              stroke="rgba(255, 224, 198, 0.26)"
               strokeWidth="0.9"
             />
             <ellipse
@@ -1012,17 +1078,17 @@ export function FilmRollStage({
               rx={(geom.canW + 6) / 2}
               ry={geom.compact ? 5 : 7}
               fill="none"
-              stroke="rgba(255, 240, 224, 0.2)"
+              stroke="rgba(255, 240, 224, 0.22)"
               strokeWidth="1"
             />
 
-            {/* Subtle top-rim progress dot showing remaining roll thickness */}
+            {/* Remaining roll readout strictly centered below stationary cylinder */}
             <text
               x={geom.canCenterX}
               y={geom.canBodyBottom + geom.capH + (geom.compact ? 18 : 22)}
               textAnchor="middle"
               className="froll-spool-stamp"
-              fill="rgba(36, 27, 24, 0.56)"
+              fill="rgba(36, 27, 24, 0.58)"
             >
               {Math.round((geom.canW / geom.maxCanW) * 100)}% ROLL
             </text>
@@ -1038,7 +1104,7 @@ export function FilmRollStage({
           />
         </svg>
 
-        {/* Massive Straight Rectangular Project Frames clipped strictly to canister exit slit & viewport right edge */}
+        {/* GPU-composited Project Frames layer clipped strictly to canister velvet slit & right viewport edge */}
         <div
           className="froll-frames-layer froll-frames-layer--canister"
           style={{
@@ -1052,10 +1118,9 @@ export function FilmRollStage({
                 key={frame.project.id}
                 className={`froll-frame-anchor ${frame.isSelectable ? 'is-exposed' : ''}`}
                 style={{
-                  left: `${frame.leftX.toFixed(1)}px`,
-                  top: `${frame.topY.toFixed(1)}px`,
-                  opacity: frame.exposedRatio > 0.04 ? 1 : 0,
-                  transform: 'none',
+                  left: 0,
+                  top: 0,
+                  transform: `translate3d(${frame.leftX.toFixed(2)}px, ${frame.topY.toFixed(2)}px, 0)`,
                 }}
               >
                 <FilmRollFrameCard
@@ -1070,6 +1135,17 @@ export function FilmRollStage({
               </div>
             );
           })}
+
+          {/* Physical dark velvet slit crease shadow cast OVER the emerging frames right at the canister mouth */}
+          <div
+            className="froll-lip-overlay"
+            aria-hidden="true"
+            style={{
+              left: `${Math.round(geom.lipX)}px`,
+              top: `${Math.round(geom.stripTopY)}px`,
+              height: `${Math.round(geom.stripH)}px`,
+            }}
+          />
         </div>
 
         {/* Quick Pull Out Pill sitting right beside the curved leader tongue while wound */}
