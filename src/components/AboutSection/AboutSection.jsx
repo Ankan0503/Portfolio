@@ -2,18 +2,22 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
 import { playPullChainClick, primeFilmAudio } from '../AboutTransition/filmRollAudio';
 import { DarkroomLightingCanvas } from './DarkroomLightingCanvas';
+import { DarkroomRoomSurface } from './DarkroomRoomSurface';
 import { OverheadPendantLamp } from './OverheadPendantLamp';
 import './AboutSection.css';
 
+const ROOM_IMAGE_SRC = '/src/assets/images/darkroom_director_props_1797695799327.jpg';
+
 /**
- * About Section — Scene 1: Inside the Darkroom (Unobstructed Room Stage).
- * Photorealistic analog darkroom environment driven by a physically swinging,
- * flickering overhead pendant lamp, volumetric dust-mote rays, and interactive
- * brass pull-chain.
+ * About Section — Scene 1: Inside the Darkroom.
+ * Starts dark and softly out of focus with the overhead lamp OFF by default.
+ * Pulling the brass lamp chain ignites the flickering tungsten filament and
+ * triggers a slow, cinematic camera rack-focus reveal of the entire room.
  */
 export function AboutSection({ sectionRef }) {
   const prefersReduced = useReducedMotion();
   const internalRef = useRef(null);
+  const windStateRef = useRef({ windGust: 0.35, pendAngle: 0.025, intensity: 0 });
 
   const setMergedRef = useCallback(
     (node) => {
@@ -27,7 +31,8 @@ export function AboutSection({ sectionRef }) {
 
   const isInView = useInView(internalRef, { amount: 0.12 });
 
-  const [lampMode, setLampMode] = useState('tungsten'); // 'tungsten' | 'safelight'
+  // Lamp starts OFF by default — visitor tugs the brass chain to illuminate & focus the room
+  const [lampOn, setLampOn] = useState(false);
   const [chainPulled, setChainPulled] = useState(false);
   const [igniteSignal, setIgniteSignal] = useState(0);
   const pullTimerRef = useRef(0);
@@ -41,8 +46,8 @@ export function AboutSection({ sectionRef }) {
     playPullChainClick();
     setChainPulled(true);
     clearTimeout(pullTimerRef.current);
-    pullTimerRef.current = window.setTimeout(() => setChainPulled(false), 210);
-    setLampMode((prev) => (prev === 'tungsten' ? 'safelight' : 'tungsten'));
+    pullTimerRef.current = window.setTimeout(() => setChainPulled(false), 220);
+    setLampOn((prev) => !prev);
     setIgniteSignal((n) => n + 1);
   }, []);
 
@@ -50,29 +55,26 @@ export function AboutSection({ sectionRef }) {
     <section
       id="about"
       ref={setMergedRef}
-      className={`about-darkroom ${lampMode === 'safelight' ? 'is-safelight' : ''}`.trim()}
+      className={`about-darkroom ${!lampOn ? 'is-lamp-off' : 'is-lamp-on'}`.trim()}
       aria-label="About — Inside the Darkroom"
     >
-      {/* 1. Photorealistic lamp-free analog darkroom interior reacting live to --lamp-i */}
-      <div className="darkroom-photo-layer" aria-hidden="true">
-        <img
-          src="/src/assets/images/darkroom_wall_clean_1797692382897.jpg"
-          alt=""
-          className="darkroom-photo"
-          referrerPolicy="no-referrer"
-          draggable={false}
-        />
-      </div>
+      {/* 1. Photorealistic wide-angle studio surface with live GPU wind-rippling linen curtains */}
+      <DarkroomRoomSurface
+        src={ROOM_IMAGE_SRC}
+        windStateRef={windStateRef}
+        isInView={isInView}
+        reducedMotion={Boolean(prefersReduced)}
+      />
 
-      {/* 2. Ruby-amber safelight tint wash + swaying wall-light pool + deep room vignette */}
-      <div className="darkroom-safelight-wash" aria-hidden="true" />
+      {/* 2. Swaying warm cast wall-light pool + deep darkroom vignette */}
       <div className="darkroom-wall-pool" aria-hidden="true" />
       <div className="darkroom-vignette" aria-hidden="true" />
 
-      {/* 3. Real-time stochastic lamp flicker + volumetric dust-mote rays canvas */}
+      {/* 3. Real-time tungsten ignition, cinema rack-focus pull, wind pendulum & volumetric rays */}
       <DarkroomLightingCanvas
         hostRef={internalRef}
-        mode={lampMode}
+        windStateRef={windStateRef}
+        lampOn={lampOn}
         igniteSignal={igniteSignal}
         isInView={isInView}
         reducedMotion={Boolean(prefersReduced)}
@@ -83,7 +85,7 @@ export function AboutSection({ sectionRef }) {
 
       {/* 5. Physically swinging overhead pendant lamp, glowing Edison bulb & attached brass pull-chain */}
       <OverheadPendantLamp
-        lampMode={lampMode}
+        lampOn={lampOn}
         chainPulled={chainPulled}
         onPullChain={handlePullLampChain}
       />

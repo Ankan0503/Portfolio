@@ -1,27 +1,25 @@
 /**
- * Photorealistic Physically-Pivoting Overhead Darkroom Pendant Lamp.
+ * Photorealistic Physically-Pivoting Overhead Studio Pendant Lamp.
  * Anchored at the ceiling center (50%, 0%) and rotated in lockstep with
- * DarkroomLightingCanvas via CSS custom properties (--lamp-css-deg, --lamp-i,
- * --lamp-cord-len, --lamp-shade-w, --chain-rel-deg).
- *
- * Every physical element moves together as one real ceiling-hung fixture:
- * braided cord, turned antique brass socket, spun matte-black enamel shade,
- * illuminated hammered-copper reflector, glowing glass Edison filament bulb,
- * and the interactive brass pull-chain hanging from the socket collar.
+ * DarkroomLightingCanvas via CSS custom properties.
+ * When the lamp is OFF, a quiet inviting prompt hangs beneath the brass bell
+ * so visitors immediately know they can tug the chain to turn on the light.
  */
-export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false, onPullChain }) {
-  const isSafelight = lampMode === 'safelight';
-
+export function OverheadPendantLamp({ lampOn = false, chainPulled = false, onPullChain }) {
   return (
     <div className="darkroom-pendant-rig" aria-hidden="false">
-      {/* Subtle cast shadow of the cord & metal hood moving behind it on the plaster wall */}
+      {/* Subtle cast shadow of the cord & metal hood moving behind it */}
       <div className="darkroom-pendant-shadow" aria-hidden="true" />
 
       {/* Braided cloth power cord extending straight down from the ceiling pivot */}
       <div className="darkroom-pendant-cord" aria-hidden="true" />
 
       {/* Spun-metal industrial cone shade, turned brass socket & live glowing Edison bulb */}
-      <div className="darkroom-pendant-head" aria-hidden="true">
+      <div
+        className="darkroom-pendant-head"
+        onClick={onPullChain}
+        role="presentation"
+      >
         <svg
           className="darkroom-pendant-svg"
           viewBox="0 0 220 124"
@@ -87,7 +85,7 @@ export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false
               <stop offset="100%" stopColor="rgba(255, 156, 68, 0.45)" />
             </linearGradient>
 
-            {/* Dark base metal inside the shade (visible when filament dips low) */}
+            {/* Dark base metal inside the shade (visible when lamp is off or dipping low) */}
             <radialGradient id="shadeInnerDark" cx="110" cy="91" r="96" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#3d1e0b" />
               <stop offset="55%" stopColor="#1d0f08" />
@@ -103,28 +101,12 @@ export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false
               <stop offset="100%" stopColor="#2c1106" />
             </radialGradient>
 
-            {/* Illuminated ruby safelight underside reflector */}
-            <radialGradient id="shadeInnerSafelight" cx="110" cy="92" r="96" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#ffb48a" />
-              <stop offset="24%" stopColor="#ff4a20" />
-              <stop offset="56%" stopColor="#ad190c" />
-              <stop offset="85%" stopColor="#4f0805" />
-              <stop offset="100%" stopColor="#1f0302" />
-            </radialGradient>
-
             {/* Edison glass bulb radial luminosity */}
             <radialGradient id="bulbGlassTungsten" cx="110" cy="96" r="18" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#ffffff" />
               <stop offset="32%" stopColor="#ffebb8" />
               <stop offset="68%" stopColor="#ff9d3b" />
               <stop offset="100%" stopColor="#c45112" stopOpacity="0.92" />
-            </radialGradient>
-
-            <radialGradient id="bulbGlassSafelight" cx="110" cy="96" r="18" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#ffe1cc" />
-              <stop offset="34%" stopColor="#ff6838" />
-              <stop offset="72%" stopColor="#d12210" />
-              <stop offset="100%" stopColor="#7a0d06" stopOpacity="0.94" />
             </radialGradient>
 
             {/* Unlit dark smoked glass bulb silhouette underneath */}
@@ -150,7 +132,6 @@ export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false
             fill="url(#brassSocketGrad)"
           />
           <rect x="96" y="25.5" width="28" height="4.2" rx="1.6" fill="url(#brassSocketGrad)" />
-          {/* Tiny brass chain-exit eyelet on the right side of the socket */}
           <circle cx="125" cy="27.5" r="2.2" fill="#9a7240" stroke="#24180d" strokeWidth="0.7" />
 
           {/* 3. Matte-black collar neck joining socket to cone hood */}
@@ -185,7 +166,7 @@ export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false
             cy="92"
             rx="96"
             ry="12.2"
-            fill={isSafelight ? 'url(#shadeInnerSafelight)' : 'url(#shadeInnerTungsten)'}
+            fill="url(#shadeInnerTungsten)"
             className="darkroom-pendant__inner-glow"
           />
 
@@ -198,7 +179,7 @@ export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false
           {/* Thin metallic rolled bottom lip catching warm rim light */}
           <path
             d="M13.5 92.2 A 96.5 12.5 0 0 0 206.5 92.2"
-            stroke={isSafelight ? 'rgba(255, 118, 72, 0.55)' : 'rgba(255, 198, 126, 0.52)'}
+            stroke="rgba(255, 198, 126, 0.52)"
             strokeWidth="1.2"
             fill="none"
             className="darkroom-pendant__rim-lip"
@@ -206,30 +187,26 @@ export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false
 
           {/* 6. Physical Glass Edison Bulb hanging right inside the cone mouth */}
           <g className="darkroom-pendant__bulb-group">
-            {/* Dark glass silhouette (visible during deep voltage dips) */}
             <path
               d="M101 86 C97.5 91, 96.5 99.5, 100.5 106 C103.5 110.8, 116.5 110.8, 119.5 106 C123.5 99.5, 122.5 91, 119 86 Z"
               fill="url(#bulbGlassOff)"
             />
-            {/* Live luminous glass body reacting directly to --lamp-i */}
             <path
               d="M101 86 C97.5 91, 96.5 99.5, 100.5 106 C103.5 110.8, 116.5 110.8, 119.5 106 C123.5 99.5, 122.5 91, 119 86 Z"
-              fill={isSafelight ? 'url(#bulbGlassSafelight)' : 'url(#bulbGlassTungsten)'}
+              fill="url(#bulbGlassTungsten)"
               className="darkroom-pendant__bulb-glow"
             />
-            {/* Glowing tungsten hairpin filament inside the bulb */}
             <path
               d="M106.5 89 L106.5 97.5 C106.5 101.5, 108.5 103, 110 103 C111.5 103, 113.5 101.5, 113.5 97.5 L113.5 89"
-              stroke={isSafelight ? '#ffd2b3' : '#ffffff'}
+              stroke="#ffffff"
               strokeWidth="1.5"
               strokeLinecap="round"
               filter="url(#filamentGlow)"
               className="darkroom-pendant__filament"
             />
-            {/* Crisp specular glass highlight along the left bulb curve */}
             <path
               d="M101.8 93 C100.4 96.8, 100.8 101.2, 103.2 104.2"
-              stroke="rgba(255, 255, 255, 0.62)"
+              stroke="rgba(255, 255, 255, 0.48)"
               strokeWidth="1.4"
               strokeLinecap="round"
             />
@@ -243,20 +220,17 @@ export function OverheadPendantLamp({ lampMode = 'tungsten', chainPulled = false
       {/* 7. Interactive Brass Pull-Chain physically attached to the swinging lamp socket */}
       <button
         type="button"
-        className={`darkroom-pullchain ${chainPulled ? 'is-pulled' : ''}`.trim()}
+        className={`darkroom-pullchain ${chainPulled ? 'is-pulled' : ''} ${!lampOn ? 'is-inviting' : ''}`.trim()}
         onClick={onPullChain}
-        aria-label={
-          isSafelight
-            ? 'Pull overhead lamp chain to switch back to warm tungsten lamp'
-            : 'Pull overhead lamp chain to switch to ruby darkroom safelight'
-        }
-        title="Pull chain to toggle darkroom safelight"
+        aria-label={lampOn ? 'Pull chain to turn overhead lamp off' : 'Pull chain to turn overhead lamp on'}
       >
         <span className="darkroom-pullchain__cord" aria-hidden="true" />
         <span className="darkroom-pullchain__bell" aria-hidden="true" />
-        <span className="darkroom-pullchain__hint" aria-hidden="true">
-          Pull chain
-        </span>
+        {!lampOn && (
+          <span className="darkroom-pullchain__cue" aria-hidden="true">
+            Pull to light
+          </span>
+        )}
       </button>
     </div>
   );

@@ -2,30 +2,29 @@ import { useEffect, useRef } from 'react';
 import { playLampFlickerTick } from '../AboutTransition/filmRollAudio';
 
 /**
- * Real-time photorealistic overhead darkroom lamp & volumetric ray engine:
- * - Single source of truth for ceiling-hung pendulum physics, organic wind gusts,
- *   and stochastic tungsten/ballast flicker.
- * - Exports exact CSS variables (--lamp-i, --lamp-css-deg, --lamp-cord-len,
- *   --lamp-shade-w, --lamp-pool-x, --chain-rel-deg) so the physical pendant
- *   lamp, glass bulb, brass pull-chain, wall light pool, and volumetric light
- *   rays all move as ONE locked physical body.
- * - Renders the tilted volumetric cone, sweeping angled light rays from the
- *   moving bulb, and 72 breeze-drifting dust motes illuminated inside the beam.
+ * Real-time photorealistic 3D-parallax studio lamp, open-window rain & breeze engine:
+ * - Multi-plane 3D camera parallax (--cam-x, --cam-y) separating the foreground
+ *   hanging pendant lamp, mid-air volumetric light rays + Z-depth bokeh dust motes,
+ *   and the textured plaster back wall so the room has genuine 3D spatial depth.
+ * - Ceiling-hung pendulum physics driven by night drafts entering from the open
+ *   left casement window + stochastic tungsten filament flicker.
+ * - Subtle faint rain streaks drifting outside the open left window pane.
  */
 export function DarkroomLightingCanvas({
   hostRef,
-  mode = 'tungsten', // 'tungsten' | 'safelight'
+  windStateRef,
+  lampOn = false,
   igniteSignal = 0,
   isInView = false,
   reducedMotion = false,
 }) {
   const canvasRef = useRef(null);
-  const modeRef = useRef(mode);
+  const lampOnRef = useRef(lampOn);
   const inViewRef = useRef(isInView);
   const igniteQueueRef = useRef(0);
-  const pointerRef = useRef({ targetX: 0 });
+  const pointerRef = useRef({ targetX: 0, targetY: 0, camX: 0, camY: 0 });
 
-  modeRef.current = mode;
+  lampOnRef.current = lampOn;
   inViewRef.current = isInView;
 
   useEffect(() => {
@@ -44,11 +43,11 @@ export function DarkroomLightingCanvas({
 
     let width = 1280;
     let height = 800;
-    let cordLen = 92;
-    let shadeW = 216;
-    let rimY = 182;
-    let bulbY = 189;
-    let rimHalfW = 94;
+    let cordLen = 84;
+    let shadeW = 204;
+    let rimY = 170;
+    let bulbY = 176;
+    let rimHalfW = 88;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
@@ -61,9 +60,9 @@ export function DarkroomLightingCanvas({
 
       const isMobile = width < 700;
       cordLen = isMobile
-        ? Math.round(Math.max(44, Math.min(68, height * 0.072)))
-        : Math.round(Math.max(66, Math.min(112, height * 0.11)));
-      shadeW = isMobile ? 168 : 216;
+        ? Math.round(Math.max(36, Math.min(58, height * 0.065)))
+        : Math.round(Math.max(52, Math.min(92, height * 0.095)));
+      shadeW = isMobile ? 142 : 182;
 
       // Exact geometry matching OverheadPendantLamp SVG viewBox (220 x 124)
       const svgScale = shadeW / 220;
@@ -82,28 +81,41 @@ export function DarkroomLightingCanvas({
     const onPointerMove = (e) => {
       const rect = host.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
       pointerRef.current.targetX = Math.max(-1, Math.min(1, nx));
+      pointerRef.current.targetY = Math.max(-1, Math.min(1, ny));
+    };
+    const onPointerLeave = () => {
+      pointerRef.current.targetX = 0;
+      pointerRef.current.targetY = 0;
     };
     host.addEventListener('pointermove', onPointerMove, { passive: true });
+    host.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
-    // Seed 72 fine darkroom dust motes drifting across the light cone
-    const motes = Array.from({ length: 72 }, () => ({
-      x: Math.random(),
-      y: 0.16 + Math.random() * 0.82,
-      r: 0.65 + Math.random() * 1.75,
-      vx: (Math.random() - 0.5) * 0.0085,
-      vy: -(0.003 + Math.random() * 0.0095),
-      phase: Math.random() * Math.PI * 2,
-      twinkle: 0.6 + Math.random() * 1.8,
-      alpha: 0.25 + Math.random() * 0.6,
-    }));
+    // Seed 84 multi-depth 3D dust motes (z: 0.25 distant specks -> 1.0 near foreground bokeh)
+    const motes = Array.from({ length: 84 }, () => {
+      const z = 0.25 + Math.random() * 0.75;
+      return {
+        x: Math.random(),
+        y: 0.12 + Math.random() * 0.86,
+        z,
+        r: (0.55 + Math.random() * 1.45) * (0.65 + z * 0.95),
+        vx: (Math.random() - 0.5) * 0.0085 * (0.6 + z * 0.65),
+        vy: -(0.0025 + Math.random() * 0.0085) * (0.6 + z * 0.55),
+        phase: Math.random() * Math.PI * 2,
+        twinkle: 0.6 + Math.random() * 1.8,
+        alpha: (0.24 + Math.random() * 0.56) * (0.6 + z * 0.4),
+      };
+    });
 
-    // Stochastic realistic ballast/filament flicker state
-    let intensity = 0.94;
-    let nextEventAt = performance.now() + 900 + Math.random() * 1400;
+    // Stochastic realistic ballast/filament flicker + cinema rack-focus state
+    let intensity = lampOnRef.current ? 0.94 : 0;
+    let roomBlurPx = lampOnRef.current ? 0 : 7.0;
+    let roomBreathe = lampOnRef.current ? 1.0 : 1.028;
+    let nextEventAt = performance.now() + 1400 + Math.random() * 1400;
     let activeDip = null;
     let ignitionStart = 0;
-    let wasInView = false;
+    let focusStart = 0;
     let lastTime = performance.now();
     let rafId = 0;
 
@@ -114,20 +126,34 @@ export function DarkroomLightingCanvas({
     let windTarget = 0.45;
     let nextGustAt = performance.now() + 1800 + Math.random() * 2400;
 
-    // Secondary pendulum for the hanging brass pull-chain (lags realistically behind lamp)
-    let chainWorldAngle = 0.01;
+    // Secondary pendulum for the hanging brass pull-chain
+    let chainWorldAngle = 0.012;
     let chainWorldVel = 0;
 
+    // Slow, realistic incandescent filament warm-up with authentic ballast stutter (0 -> 1.85s)
     const IGNITION_STEPS = [
-      { t: 0, v: 0.1 },
-      { t: 70, v: 0.98 },
-      { t: 125, v: 0.2 },
-      { t: 195, v: 1.08 },
-      { t: 255, v: 0.36 },
-      { t: 345, v: 0.98 },
-      { t: 420, v: 0.62 },
-      { t: 540, v: 1.04 },
-      { t: 720, v: 0.94 },
+      { t: 0, v: 0.0 },
+      { t: 95, v: 0.28 },
+      { t: 165, v: 0.07 },
+      { t: 290, v: 0.56 },
+      { t: 380, v: 0.16 },
+      { t: 560, v: 0.68 },
+      { t: 740, v: 0.42 },
+      { t: 1080, v: 0.82 },
+      { t: 1450, v: 0.9 },
+      { t: 1880, v: 0.95 },
+    ];
+
+    // Authentic 35mm cinema camera rack-focus curve:
+    // Smoothly pulls from 7.0px defocus -> micro-hunt slight overshoot around 1.65s -> tack-sharp 0px at 2.85s
+    const RACK_FOCUS_STEPS = [
+      { t: 0, v: 7.0 },
+      { t: 320, v: 6.4 },
+      { t: 920, v: 3.3 },
+      { t: 1420, v: 1.05 },
+      { t: 1720, v: 1.68 }, // realistic manual cinema lens micro-hunt before locking plane
+      { t: 2220, v: 0.42 },
+      { t: 2850, v: 0.0 },
     ];
 
     const sampleSteps = (steps, elapsed) => {
@@ -136,7 +162,9 @@ export function DarkroomLightingCanvas({
         const b = steps[i + 1];
         if (elapsed >= a.t && elapsed <= b.t) {
           const u = (elapsed - a.t) / Math.max(1, b.t - a.t);
-          return a.v + (b.v - a.v) * u;
+          // Smoothstep easing between focus keyframes so lens motion feels optical & fluid
+          const eased = u * u * (3 - 2 * u);
+          return a.v + (b.v - a.v) * eased;
         }
       }
       return null;
@@ -193,12 +221,11 @@ export function DarkroomLightingCanvas({
       };
     };
 
-    // Subtle fixed angular offsets for volumetric light ray shafts inside the cone
     const RAY_SHAFTS = [
-      { offset: -0.27, width: 0.11, alpha: 0.13 },
-      { offset: -0.1, width: 0.13, alpha: 0.16 },
-      { offset: 0.09, width: 0.12, alpha: 0.15 },
-      { offset: 0.26, width: 0.1, alpha: 0.12 },
+      { offset: -0.26, width: 0.11, alpha: 0.12 },
+      { offset: -0.09, width: 0.13, alpha: 0.15 },
+      { offset: 0.08, width: 0.12, alpha: 0.14 },
+      { offset: 0.25, width: 0.1, alpha: 0.11 },
     ];
 
     const tick = (now) => {
@@ -206,24 +233,48 @@ export function DarkroomLightingCanvas({
       lastTime = now;
 
       const visible = inViewRef.current;
-      if (visible && !wasInView && !reducedMotion) {
-        wasInView = true;
-        ignitionStart = now;
-        playLampFlickerTick(0.75);
-      }
+      const isOn = lampOnRef.current;
 
-      if (igniteQueueRef.current > 0 && !reducedMotion) {
-        ignitionStart = igniteQueueRef.current;
+      if (igniteQueueRef.current > 0) {
+        const triggerTime = igniteQueueRef.current;
         igniteQueueRef.current = 0;
-        // Pulling the brass chain imparts a real physical swing to the whole pendant lamp!
-        const dir = pendVel >= 0 ? 1 : -1;
-        pendVel += dir * 0.34;
-        chainWorldVel -= dir * 0.45;
+
+        if (isOn) {
+          ignitionStart = reducedMotion ? 0 : triggerTime;
+          focusStart = triggerTime;
+          if (!reducedMotion) {
+            playLampFlickerTick(0.8);
+          }
+        } else {
+          ignitionStart = 0;
+          focusStart = 0;
+          activeDip = null;
+        }
+
+        if (!reducedMotion) {
+          const dir = pendVel >= 0 ? 1 : -1;
+          pendVel += dir * 0.34;
+          chainWorldVel -= dir * 0.45;
+        }
       }
 
-      // 1. Live stochastic filament flicker simulation
+      // Smooth 3D camera parallax interpolation (gives foreground lamp vs back wall true Z separation)
       if (reducedMotion) {
-        intensity = 0.96;
+        pointerRef.current.camX = 0;
+        pointerRef.current.camY = 0;
+      } else {
+        const camLerp = Math.min(1, dt * 3.4);
+        pointerRef.current.camX += (pointerRef.current.targetX - pointerRef.current.camX) * camLerp;
+        pointerRef.current.camY += (pointerRef.current.targetY - pointerRef.current.camY) * camLerp;
+      }
+      const { camX, camY } = pointerRef.current;
+
+      // 1. Live stochastic filament warm-up & flicker (or smooth ember cool-down when OFF)
+      if (!isOn) {
+        intensity += (0 - intensity) * Math.min(1, dt * 5.2);
+        if (intensity < 0.002) intensity = 0;
+      } else if (reducedMotion) {
+        intensity += (0.96 - intensity) * Math.min(1, dt * 3.2);
       } else {
         let targetI =
           0.935 +
@@ -238,7 +289,7 @@ export function DarkroomLightingCanvas({
             targetI = igVal;
           } else {
             ignitionStart = 0;
-            nextEventAt = now + 1100 + Math.random() * 1400;
+            nextEventAt = now + 1500 + Math.random() * 1600;
           }
         } else if (visible) {
           if (!activeDip && now >= nextEventAt) {
@@ -261,11 +312,37 @@ export function DarkroomLightingCanvas({
           }
         }
 
-        const rate = targetI < intensity ? 48 : 24;
+        const rate = ignitionStart > 0 ? 12 : targetI < intensity ? 48 : 24;
         intensity += (targetI - intensity) * Math.min(1, dt * rate);
       }
 
-      // 2. Physical ceiling-hung pendulum driven by organic darkroom wind drafts
+      // 1b. Cinema camera rack-focus simulation (defocused in the dark -> slow optical focus pull -> tack sharp)
+      let targetBlur = 7.0;
+      if (!isOn) {
+        targetBlur = 7.0;
+      } else if (reducedMotion) {
+        targetBlur = 0.0;
+      } else if (focusStart > 0) {
+        const focusSample = sampleSteps(RACK_FOCUS_STEPS, now - focusStart);
+        if (focusSample !== null) {
+          targetBlur = focusSample;
+        } else {
+          focusStart = 0;
+          targetBlur = 0.0;
+        }
+      } else {
+        targetBlur = 0.0;
+      }
+
+      const focusRate = !isOn ? 3.2 : reducedMotion ? 4.0 : 8.5;
+      roomBlurPx += (targetBlur - roomBlurPx) * Math.min(1, dt * focusRate);
+      if (roomBlurPx < 0.02) roomBlurPx = 0;
+
+      // Subtle optical prime-lens focus breathing (1.028 defocused -> 1.000 tack-sharp)
+      const targetBreathe = 1.0 + (roomBlurPx / 7.0) * 0.028;
+      roomBreathe += (targetBreathe - roomBreathe) * Math.min(1, dt * 6.0);
+
+      // 2. Ceiling-hung pendulum driven by gentle organic darkroom air drafts
       if (reducedMotion) {
         pendAngle = 0;
         pendVel = 0;
@@ -279,34 +356,31 @@ export function DarkroomLightingCanvas({
         }
         windGust += (windTarget - windGust) * Math.min(1, dt * 0.85);
 
-        // Smooth layered wind breeze driving a ~3.5°–6.5° realistic pendant cord swing
         const breezeTarget =
           Math.sin(now * 0.00145) * 0.062 +
           Math.sin(now * 0.00235 + 1.1) * 0.028 +
-          windGust * 0.048 +
-          pointerRef.current.targetX * 0.024;
+          windGust * 0.046 +
+          camX * 0.022;
 
-        // Damped harmonic pendulum (natural cord frequency ~0.38Hz)
         const stiffness = 5.2;
         const damping = 1.05;
         const pendAccel = (breezeTarget - pendAngle) * stiffness - pendVel * damping;
         pendVel += pendAccel * dt;
         pendAngle = Math.max(-0.175, Math.min(0.175, pendAngle + pendVel * dt));
 
-        // Secondary pendulum for brass pull-chain hanging freely under gravity from the moving socket
-        const chainTarget = windGust * 0.04 - pendAccel * 0.08;
+        const chainTarget = windGust * 0.045 - pendAccel * 0.08;
         const chainAccel = (chainTarget - chainWorldAngle) * 14.0 - chainWorldVel * 2.8;
         chainWorldVel += chainAccel * dt;
         chainWorldAngle = Math.max(-0.24, Math.min(0.24, chainWorldAngle + chainWorldVel * dt));
       }
 
-      // Convert pendulum radians to exact CSS rotations (CSS +deg = clockwise = left, so negate pendAngle)
       const degPerRad = 180 / Math.PI;
       const lampCssDeg = -pendAngle * degPerRad;
       const chainRelDeg = (pendAngle - chainWorldAngle) * degPerRad;
 
-      // Exact ceiling-pivot coordinates of the moving lamp shade rim & glass bulb
-      const pivotX = width * 0.5;
+      // Foreground lamp sits closer to camera in Z-space than the back wall (+16px parallax offset)
+      const lampParallaxX = camX * 16;
+      const pivotX = width * 0.5 + lampParallaxX;
       const sinA = Math.sin(pendAngle);
       const cosA = Math.cos(pendAngle);
 
@@ -315,31 +389,35 @@ export function DarkroomLightingCanvas({
       const bulbX = pivotX + sinA * bulbY;
       const bulbYPos = cosA * bulbY;
 
-      // Cast wall-light pool glides along the tilted central axis of the swinging lamp
-      const wallPoolY = height * 0.5;
-      const wallPoolX = rimCX + Math.tan(pendAngle) * Math.max(80, wallPoolY - rimCY) - pivotX;
+      const wallPoolY = height * 0.52;
+      const wallPoolX = rimCX + Math.tan(pendAngle) * Math.max(80, wallPoolY - rimCY) - width * 0.5;
 
-      // Sync all room CSS variables in lockstep with the Canvas rays
       host.style.setProperty('--lamp-i', intensity.toFixed(3));
+      host.style.setProperty('--room-blur', `${roomBlurPx.toFixed(2)}px`);
+      host.style.setProperty('--room-breathe', roomBreathe.toFixed(4));
       host.style.setProperty('--lamp-css-deg', `${lampCssDeg.toFixed(3)}deg`);
       host.style.setProperty('--chain-rel-deg', `${chainRelDeg.toFixed(3)}deg`);
       host.style.setProperty('--lamp-pool-x', `${wallPoolX.toFixed(2)}px`);
-      host.style.setProperty('--lamp-sway', `${(sinA * 220).toFixed(2)}px`);
+      host.style.setProperty('--lamp-parallax-x', `${lampParallaxX.toFixed(2)}px`);
+      host.style.setProperty('--cam-x', camX.toFixed(4));
+      host.style.setProperty('--cam-y', camY.toFixed(4));
 
-      // 3. Draw volumetric light cone, sweeping angled light rays, and breeze-drifting dust motes
+      if (windStateRef?.current) {
+        windStateRef.current.windGust = windGust;
+        windStateRef.current.pendAngle = pendAngle;
+        windStateRef.current.intensity = intensity;
+      }
+
+      // 3. Draw volumetric cone, sweeping angled light rays & 3D bokeh dust motes
       if (visible) {
         ctx.clearRect(0, 0, width, height);
 
-        const isSafelight = modeRef.current === 'safelight';
         const isMobile = width < 700;
-
-        // Exact tilted left & right edges of the metal cone shade mouth (perpendicular to cord)
         const rimLeftX = rimCX - cosA * rimHalfW;
         const rimLeftY = rimCY + sinA * rimHalfW;
         const rimRightX = rimCX + cosA * rimHalfW;
         const rimRightY = rimCY - sinA * rimHalfW;
 
-        // Cone half-angle emitted by the flared metal hood
         const coneSpread = isMobile ? 0.54 : 0.56;
         const leftRayAngle = pendAngle - coneSpread;
         const rightRayAngle = pendAngle + coneSpread;
@@ -351,157 +429,142 @@ export function DarkroomLightingCanvas({
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
 
-        // A. Wide atmospheric volumetric light cone anchored cleanly to the swinging shade rim
-        const coneGrad = ctx.createLinearGradient(bulbX, bulbYPos, botCenterX, height * 0.98);
-        if (isSafelight) {
-          coneGrad.addColorStop(0, `rgba(255, 82, 38, ${(0.38 * intensity).toFixed(3)})`);
-          coneGrad.addColorStop(0.24, `rgba(222, 44, 20, ${(0.2 * intensity).toFixed(3)})`);
-          coneGrad.addColorStop(0.64, `rgba(170, 26, 14, ${(0.088 * intensity).toFixed(3)})`);
-          coneGrad.addColorStop(1, 'rgba(120, 14, 10, 0)');
-        } else {
-          coneGrad.addColorStop(0, `rgba(255, 204, 134, ${(0.36 * intensity).toFixed(3)})`);
-          coneGrad.addColorStop(0.26, `rgba(244, 150, 68, ${(0.18 * intensity).toFixed(3)})`);
-          coneGrad.addColorStop(0.64, `rgba(218, 112, 42, ${(0.078 * intensity).toFixed(3)})`);
+        if (intensity > 0.005) {
+          // A. Wide atmospheric volumetric light cone anchored cleanly to the swinging shade rim
+          const coneGrad = ctx.createLinearGradient(bulbX, bulbYPos, botCenterX, height * 0.96);
+          coneGrad.addColorStop(0, `rgba(255, 202, 132, ${(0.34 * intensity).toFixed(3)})`);
+          coneGrad.addColorStop(0.28, `rgba(244, 148, 66, ${(0.17 * intensity).toFixed(3)})`);
+          coneGrad.addColorStop(0.66, `rgba(218, 112, 42, ${(0.072 * intensity).toFixed(3)})`);
           coneGrad.addColorStop(1, 'rgba(180, 82, 24, 0)');
-        }
-
-        ctx.beginPath();
-        ctx.moveTo(rimLeftX, rimLeftY);
-        ctx.lineTo(rimRightX, rimRightY);
-        ctx.lineTo(botRightX, height);
-        ctx.lineTo(botLeftX, height);
-        ctx.closePath();
-        ctx.fillStyle = coneGrad;
-        ctx.fill();
-
-        // B. Angled volumetric light ray shafts pivoting directly from the moving bulb
-        for (let i = 0; i < RAY_SHAFTS.length; i += 1) {
-          const ray = RAY_SHAFTS[i];
-          const a1 = pendAngle + ray.offset - ray.width * 0.5;
-          const a2 = pendAngle + ray.offset + ray.width * 0.5;
-          const midA = pendAngle + ray.offset;
-
-          const startOffset = ray.offset * rimHalfW * 0.95;
-          const sx = bulbX + cosA * startOffset;
-          const sy = bulbYPos - sinA * startOffset;
-
-          const ex1 = sx + Math.tan(a1) * (height - sy);
-          const ex2 = sx + Math.tan(a2) * (height - sy);
-          const exMid = sx + Math.tan(midA) * (height - sy);
-
-          const rayGrad = ctx.createLinearGradient(sx, sy, exMid, height * 0.92);
-          if (isSafelight) {
-            rayGrad.addColorStop(0, `rgba(255, 116, 72, ${(ray.alpha * 1.15 * intensity).toFixed(3)})`);
-            rayGrad.addColorStop(0.42, `rgba(220, 42, 18, ${(ray.alpha * 0.45 * intensity).toFixed(3)})`);
-            rayGrad.addColorStop(1, 'rgba(170, 20, 10, 0)');
-          } else {
-            rayGrad.addColorStop(0, `rgba(255, 224, 170, ${(ray.alpha * 1.15 * intensity).toFixed(3)})`);
-            rayGrad.addColorStop(0.42, `rgba(244, 152, 72, ${(ray.alpha * 0.45 * intensity).toFixed(3)})`);
-            rayGrad.addColorStop(1, 'rgba(210, 104, 34, 0)');
-          }
 
           ctx.beginPath();
-          ctx.moveTo(sx - cosA * 10, sy + sinA * 10);
-          ctx.lineTo(sx + cosA * 10, sy - sinA * 10);
-          ctx.lineTo(ex2, height);
-          ctx.lineTo(ex1, height);
+          ctx.moveTo(rimLeftX, rimLeftY);
+          ctx.lineTo(rimRightX, rimRightY);
+          ctx.lineTo(botRightX, height);
+          ctx.lineTo(botLeftX, height);
           ctx.closePath();
-          ctx.fillStyle = rayGrad;
+          ctx.fillStyle = coneGrad;
           ctx.fill();
-        }
 
-        // C. Tighter bright inner hot-core cone directly underneath the moving bulb
-        const innerSpread = coneSpread * 0.52;
-        const innerLeftX = bulbX - cosA * (rimHalfW * 0.48);
-        const innerLeftY = bulbYPos + sinA * (rimHalfW * 0.48);
-        const innerRightX = bulbX + cosA * (rimHalfW * 0.48);
-        const innerRightY = bulbYPos - sinA * (rimHalfW * 0.48);
-        const innerBotL = innerLeftX + Math.tan(pendAngle - innerSpread) * (height - innerLeftY);
-        const innerBotR = innerRightX + Math.tan(pendAngle + innerSpread) * (height - innerRightY);
+          // B. Angled volumetric light ray shafts pivoting directly from the moving bulb
+          for (let i = 0; i < RAY_SHAFTS.length; i += 1) {
+            const ray = RAY_SHAFTS[i];
+            const a1 = pendAngle + ray.offset - ray.width * 0.5;
+            const a2 = pendAngle + ray.offset + ray.width * 0.5;
+            const midA = pendAngle + ray.offset;
 
-        const innerGrad = ctx.createLinearGradient(bulbX, bulbYPos, botCenterX, height * 0.84);
-        if (isSafelight) {
-          innerGrad.addColorStop(0, `rgba(255, 130, 82, ${(0.3 * intensity).toFixed(3)})`);
-          innerGrad.addColorStop(0.45, `rgba(225, 48, 22, ${(0.1 * intensity).toFixed(3)})`);
-          innerGrad.addColorStop(1, 'rgba(180, 22, 12, 0)');
-        } else {
-          innerGrad.addColorStop(0, `rgba(255, 232, 182, ${(0.3 * intensity).toFixed(3)})`);
-          innerGrad.addColorStop(0.45, `rgba(248, 158, 78, ${(0.1 * intensity).toFixed(3)})`);
+            const startOffset = ray.offset * rimHalfW * 0.95;
+            const sx = bulbX + cosA * startOffset;
+            const sy = bulbYPos - sinA * startOffset;
+
+            const ex1 = sx + Math.tan(a1) * (height - sy);
+            const ex2 = sx + Math.tan(a2) * (height - sy);
+            const exMid = sx + Math.tan(midA) * (height - sy);
+
+            const rayGrad = ctx.createLinearGradient(sx, sy, exMid, height * 0.9);
+            rayGrad.addColorStop(0, `rgba(255, 224, 170, ${(ray.alpha * 1.12 * intensity).toFixed(3)})`);
+            rayGrad.addColorStop(0.42, `rgba(244, 152, 72, ${(ray.alpha * 0.44 * intensity).toFixed(3)})`);
+            rayGrad.addColorStop(1, 'rgba(210, 104, 34, 0)');
+
+            ctx.beginPath();
+            ctx.moveTo(sx - cosA * 10, sy + sinA * 10);
+            ctx.lineTo(sx + cosA * 10, sy - sinA * 10);
+            ctx.lineTo(ex2, height);
+            ctx.lineTo(ex1, height);
+            ctx.closePath();
+            ctx.fillStyle = rayGrad;
+            ctx.fill();
+          }
+
+          // C. Tighter bright inner hot-core cone directly underneath the moving bulb
+          const innerSpread = coneSpread * 0.52;
+          const innerLeftX = bulbX - cosA * (rimHalfW * 0.48);
+          const innerLeftY = bulbYPos + sinA * (rimHalfW * 0.48);
+          const innerRightX = bulbX + cosA * (rimHalfW * 0.48);
+          const innerRightY = bulbYPos - sinA * (rimHalfW * 0.48);
+          const innerBotL = innerLeftX + Math.tan(pendAngle - innerSpread) * (height - innerLeftY);
+          const innerBotR = innerRightX + Math.tan(pendAngle + innerSpread) * (height - innerRightY);
+
+          const innerGrad = ctx.createLinearGradient(bulbX, bulbYPos, botCenterX, height * 0.84);
+          innerGrad.addColorStop(0, `rgba(255, 232, 182, ${(0.29 * intensity).toFixed(3)})`);
+          innerGrad.addColorStop(0.45, `rgba(248, 158, 78, ${(0.095 * intensity).toFixed(3)})`);
           innerGrad.addColorStop(1, 'rgba(224, 118, 42, 0)');
-        }
 
-        ctx.beginPath();
-        ctx.moveTo(innerLeftX, innerLeftY);
-        ctx.lineTo(innerRightX, innerRightY);
-        ctx.lineTo(innerBotR, height);
-        ctx.lineTo(innerBotL, height);
-        ctx.closePath();
-        ctx.fillStyle = innerGrad;
-        ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(innerLeftX, innerLeftY);
+          ctx.lineTo(innerRightX, innerRightY);
+          ctx.lineTo(innerBotR, height);
+          ctx.lineTo(innerBotL, height);
+          ctx.closePath();
+          ctx.fillStyle = innerGrad;
+          ctx.fill();
 
-        // D. Soft downward air bloom directly beneath the moving bulb
-        const bulbR = isMobile ? 96 : 150;
-        const bulbGrad = ctx.createRadialGradient(bulbX, bulbYPos + 6, 4, bulbX, bulbYPos + 6, bulbR);
-        if (isSafelight) {
-          bulbGrad.addColorStop(0, `rgba(255, 162, 118, ${(0.75 * intensity).toFixed(3)})`);
-          bulbGrad.addColorStop(0.28, `rgba(255, 64, 26, ${(0.42 * intensity).toFixed(3)})`);
-          bulbGrad.addColorStop(0.62, `rgba(188, 26, 12, ${(0.14 * intensity).toFixed(3)})`);
-          bulbGrad.addColorStop(1, 'rgba(120, 10, 8, 0)');
-        } else {
+          // D. Soft downward air bloom directly beneath the moving bulb
+          const bulbR = isMobile ? 96 : 154;
+          const bulbGrad = ctx.createRadialGradient(bulbX, bulbYPos + 6, 4, bulbX, bulbYPos + 6, bulbR);
           bulbGrad.addColorStop(0, `rgba(255, 244, 214, ${(0.76 * intensity).toFixed(3)})`);
           bulbGrad.addColorStop(0.26, `rgba(255, 178, 86, ${(0.4 * intensity).toFixed(3)})`);
           bulbGrad.addColorStop(0.6, `rgba(232, 114, 34, ${(0.14 * intensity).toFixed(3)})`);
           bulbGrad.addColorStop(1, 'rgba(180, 74, 18, 0)');
-        }
-        ctx.fillStyle = bulbGrad;
-        ctx.beginPath();
-        ctx.arc(bulbX, bulbYPos + 6, bulbR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // E. Illuminated darkroom dust motes drifting on the breeze through the swinging cone
-        const leftEdgeSlope = Math.tan(leftRayAngle);
-        const rightEdgeSlope = Math.tan(rightRayAngle);
-
-        for (let i = 0; i < motes.length; i += 1) {
-          const m = motes[i];
-          if (!reducedMotion) {
-            const breezeDrift = windGust * 0.018 + Math.sin(now * 0.0007 + m.phase) * 0.006;
-            m.x += (m.vx + breezeDrift) * dt;
-            m.y += m.vy * dt;
-            if (m.y < 0.16) {
-              m.y = 0.96;
-              m.x = 0.18 + Math.random() * 0.64;
-            }
-            if (m.x < 0.04) m.x = 0.96;
-            if (m.x > 0.96) m.x = 0.04;
-          }
-
-          const px = m.x * width;
-          const py = m.y * height;
-          if (py < rimCY) continue;
-
-          const dy = py - rimCY;
-          const xMin = rimLeftX + leftEdgeSlope * dy;
-          const xMax = rimRightX + rightEdgeSlope * dy;
-          const coneCenterX = (xMin + xMax) * 0.5;
-          const halfSpan = Math.max(12, (xMax - xMin) * 0.5);
-          const distNorm = Math.abs(px - coneCenterX) / halfSpan;
-
-          if (distNorm > 1.04) continue;
-
-          const tY = Math.max(0, Math.min(1, dy / Math.max(1, height - rimCY)));
-          const beamMask = Math.max(0, 1 - distNorm * distNorm);
-          const depthFade = Math.sin(tY * Math.PI * 0.88 + 0.12);
-          const shimmer = 0.65 + 0.35 * Math.sin(now * 0.0022 * m.twinkle + m.phase);
-          const a = m.alpha * beamMask * depthFade * shimmer * intensity * 0.8;
-          if (a < 0.015) continue;
-
-          ctx.fillStyle = isSafelight
-            ? `rgba(255, 168, 128, ${a.toFixed(3)})`
-            : `rgba(255, 226, 184, ${a.toFixed(3)})`;
+          ctx.fillStyle = bulbGrad;
           ctx.beginPath();
-          ctx.arc(px, py, m.r, 0, Math.PI * 2);
+          ctx.arc(bulbX, bulbYPos + 6, bulbR, 0, Math.PI * 2);
           ctx.fill();
+
+          // E. Multi-depth 3D dust motes illuminated inside the swinging tungsten beam
+          const leftEdgeSlope = Math.tan(leftRayAngle);
+          const rightEdgeSlope = Math.tan(rightRayAngle);
+
+          for (let i = 0; i < motes.length; i += 1) {
+            const m = motes[i];
+            if (!reducedMotion) {
+              const breezeDrift = windGust * 0.018 * (0.6 + m.z * 0.6) + Math.sin(now * 0.0007 + m.phase) * 0.005;
+              m.x += (m.vx + breezeDrift) * dt;
+              m.y += m.vy * dt;
+              if (m.y < 0.12) {
+                m.y = 0.96;
+                m.x = 0.14 + Math.random() * 0.72;
+              }
+              if (m.x > 0.96) m.x = 0.04;
+              if (m.x < 0.04) m.x = 0.96;
+            }
+
+            const px = m.x * width + camX * (m.z * 32 - 8);
+            const py = m.y * height + camY * (m.z * 18 - 4);
+            if (py < rimCY) continue;
+
+            const dy = py - rimCY;
+            const xMin = rimLeftX + leftEdgeSlope * dy;
+            const xMax = rimRightX + rightEdgeSlope * dy;
+            const coneCenterX = (xMin + xMax) * 0.5;
+            const halfSpan = Math.max(12, (xMax - xMin) * 0.5);
+            const distNorm = Math.abs(px - coneCenterX) / halfSpan;
+            if (distNorm > 1.05) continue;
+
+            const tY = Math.max(0, Math.min(1, dy / Math.max(1, height - rimCY)));
+            const beamMask = Math.max(0, 1 - distNorm * distNorm);
+            const depthFade = Math.sin(tY * Math.PI * 0.88 + 0.12);
+            const shimmer = 0.65 + 0.35 * Math.sin(now * 0.0022 * m.twinkle + m.phase);
+            const a = m.alpha * beamMask * depthFade * shimmer * intensity * 0.84;
+            if (a < 0.015) continue;
+
+            if (m.z > 0.78 && m.r > 1.7) {
+              const bokehR = m.r * 2.1;
+              const g = ctx.createRadialGradient(px, py, 0, px, py, bokehR);
+              g.addColorStop(0, `rgba(255, 224, 180, ${(a * 0.72).toFixed(3)})`);
+              g.addColorStop(0.55, `rgba(255, 224, 180, ${(a * 0.25).toFixed(3)})`);
+              g.addColorStop(1, 'rgba(255, 224, 180, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(px, py, bokehR, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = `rgba(255, 226, 184, ${a.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, m.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
         }
 
         ctx.restore();
@@ -516,8 +579,9 @@ export function DarkroomLightingCanvas({
       cancelAnimationFrame(rafId);
       ro.disconnect();
       host.removeEventListener('pointermove', onPointerMove);
+      host.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [hostRef, reducedMotion]);
+  }, [hostRef, windStateRef, reducedMotion]);
 
   return <canvas ref={canvasRef} className="darkroom-light-canvas" aria-hidden="true" />;
 }
