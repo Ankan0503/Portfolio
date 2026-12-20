@@ -1,6 +1,6 @@
 {
   "name": "AG/ Portfolio",
-  "description": "Futuristic developer portfolio — Phase 1 atmospheric background and central halo.",
+  "description": "Interactive portfolio of Ankan Giri — creative builds, interactive experiments, and stories from Kolkata.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

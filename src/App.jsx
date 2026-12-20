@@ -27,6 +27,7 @@ import {
   SocialLinks,
   AboutSection,
   AboutTransition,
+  ContactSection,
   WorkBackground,
   WorkSection,
 } from './components';
@@ -74,6 +75,7 @@ export default function App() {
   const heroMorphRef = useRef(null);
   const aboutTransitionRef = useRef(null);
   const aboutSectionRef = useRef(null);
+  const contactSectionRef = useRef(null);
   const scrollAnimationRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -133,19 +135,23 @@ export default function App() {
     const workView = latest >= 0.55;
     setIsWorkActive((prev) => (prev !== workView ? workView : prev));
 
+    const contactEl = contactSectionRef.current;
     const aboutEl = aboutSectionRef.current;
+    const inContact =
+      contactEl && contactEl.getBoundingClientRect().top <= window.innerHeight * 0.35;
     const inAbout =
       aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.25;
-    const next = inAbout ? 'ABOUT' : workView ? 'WORK' : 'HOME';
+    const next = inContact ? 'CONTACT' : inAbout ? 'ABOUT' : workView ? 'WORK' : 'HOME';
     setActiveSection((prev) => (prev !== next ? next : prev));
   });
 
   useEffect(() => {
     const onScroll = () => {
+      const contactEl = contactSectionRef.current;
       const aboutEl = aboutSectionRef.current;
-      if (!aboutEl) return;
-      const inAbout = aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.25;
-      if (inAbout) {
+      if (contactEl && contactEl.getBoundingClientRect().top <= window.innerHeight * 0.35) {
+        setActiveSection((prev) => (prev !== 'CONTACT' ? 'CONTACT' : prev));
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.25) {
         setActiveSection((prev) => (prev !== 'ABOUT' ? 'ABOUT' : prev));
       } else if (scrollYProgress.get() >= 0.55) {
         setActiveSection((prev) => (prev !== 'WORK' ? 'WORK' : prev));
@@ -165,6 +171,8 @@ export default function App() {
         targetY = 0;
       } else if (hashId === 'about' && aboutSectionRef.current) {
         targetY = aboutSectionRef.current.getBoundingClientRect().top + window.scrollY;
+      } else if (hashId === 'contact' && contactSectionRef.current) {
+        targetY = contactSectionRef.current.getBoundingClientRect().top + window.scrollY;
       }
 
       stopScrollAnimation();
@@ -278,6 +286,12 @@ export default function App() {
         <AboutSection
           sectionRef={aboutSectionRef}
           revealProgress={aboutScrollProgress}
+        />
+
+        {/* Final Reel: 3D Airmail Dispatch Contact section & cinema end credits */}
+        <ContactSection
+          sectionRef={contactSectionRef}
+          onBackToTop={() => navigateToSection('HOME', true)}
         />
       </div>
     </MotionConfig>

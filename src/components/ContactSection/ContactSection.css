@@ -1,0 +1,350 @@
+/* ==========================================================================
+   Contact Section — Final Reel: 3D Airmail Dispatch & Cinema End Credits
+   ========================================================================== */
+
+.contact-reel {
+  position: relative;
+  z-index: 32;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(56px, 7vh, 84px) clamp(18px, 4vw, 48px) clamp(24px, 4vh, 38px);
+  background: #090807;
+  color: #f4ebe0;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(255, 232, 198, 0.08);
+}
+
+/* Subtle warm amber projector spill rising from behind the desk */
+.contact-reel__spill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 62%, rgba(224, 134, 58, 0.14) 0%, rgba(164, 78, 28, 0.05) 54%, rgba(7, 8, 10, 0) 78%),
+    radial-gradient(ellipse 46% 24% at 50% 100%, rgba(232, 168, 92, 0.1) 0%, rgba(7, 8, 10, 0) 72%);
+}
+
+.contact-reel__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.06;
+  background-image: radial-gradient(rgba(255, 244, 224, 0.7) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+.contact-masthead {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  max-width: 640px;
+  margin-bottom: clamp(4px, 1vh, 10px);
+}
+
+.contact-masthead__meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 235, 224, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-masthead__sep {
+  opacity: 0.45;
+}
+
+.contact-masthead__title {
+  margin: 8px 0 6px;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.85rem, 6.2vw, 4.9rem);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: #faf3e8;
+}
+
+.contact-masthead__italic {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #f0b26d;
+  letter-spacing: -0.01em;
+}
+
+.contact-masthead__sub {
+  margin: 0;
+  font-size: clamp(13px, 1.35vw, 15px);
+  color: rgba(244, 235, 224, 0.68);
+  line-height: 1.5;
+}
+
+/* Unobstructed central 3D canvas stage */
+.contact-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1180px;
+  height: clamp(360px, 56vh, 560px);
+  margin: 4px auto 8px;
+}
+
+.dispatch-3d {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.dispatch-3d:active {
+  cursor: grabbing;
+}
+
+.dispatch-3d__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* Single clean solo action control (zero outer frame clutter) */
+.contact-dock {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact-dock__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 178, 109, 0.42);
+  background: rgba(22, 18, 15, 0.94);
+  color: #f8f0e4;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.contact-dock__btn:hover {
+  background: rgba(240, 178, 109, 0.16);
+  border-color: rgba(240, 178, 109, 0.78);
+  color: #fffaf2;
+}
+
+.contact-dock__btn.is-active {
+  background: rgba(232, 168, 92, 0.22);
+  border-color: rgba(240, 178, 109, 0.84);
+  color: #fffaf2;
+}
+
+.contact-dock__btn:focus-visible,
+.contact-send-btn:focus-visible,
+.contact-gmail-link:focus-visible,
+.contact-credits__links a:focus-visible,
+.contact-credits__top:focus-visible {
+  outline: 2px solid #f0b26d;
+  outline-offset: 2px;
+}
+
+/* Unboxed stationery note strip rendered cleanly BELOW the 3D envelope */
+.contact-note-strip {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 680px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: rgba(20, 17, 15, 0.94);
+  border: 1px solid rgba(255, 232, 198, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.contact-note-strip__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.contact-field span {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 235, 224, 0.6);
+}
+
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 232, 198, 0.16);
+  background: rgba(9, 8, 8, 0.85);
+  color: #faf3e8;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.contact-field input:focus,
+.contact-field textarea:focus {
+  outline: none;
+  border-color: rgba(240, 178, 109, 0.72);
+}
+
+.contact-note-strip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-send-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #d9954c;
+  color: #140d07;
+  font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.contact-send-btn:hover {
+  background: #ebb06c;
+}
+
+.contact-gmail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(244, 235, 224, 0.82);
+  font-size: 13px;
+  text-decoration: none;
+  padding: 6px 4px;
+  transition: color 160ms ease;
+}
+
+.contact-gmail-link:hover {
+  color: #f0b26d;
+}
+
+/* Cinema End-Credits Footer */
+.contact-credits {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1040px;
+  margin-top: clamp(24px, 4vh, 38px);
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 232, 198, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.contact-credits__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+}
+
+.contact-credits__links a,
+.contact-credits__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 0;
+  padding: 4px 2px;
+  color: rgba(244, 235, 224, 0.82);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.contact-credits__links a:hover,
+.contact-credits__top:hover {
+  color: #f0b26d;
+}
+
+.contact-credits__cv {
+  color: #f6dec0 !important;
+}
+
+.contact-credits__reel-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 235, 224, 0.48);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .contact-stage {
+    height: clamp(270px, 40vh, 360px);
+  }
+
+  .contact-note-strip__row {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-credits__links {
+    gap: 8px 16px;
+  }
+}
