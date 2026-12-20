@@ -270,6 +270,7 @@ export function DispatchEnvelope3D({
   isFlipped = false,
   isDispatched = false,
   stampSignal = 0,
+  hasEntered = true,
   noteData,
   onToggleInteract,
   prefersReduced = false,
@@ -280,6 +281,7 @@ export function DispatchEnvelope3D({
     isFlipped,
     isDispatched,
     stampSignal,
+    hasEntered,
     prefersReduced,
   });
   const onToggleRef = useRef(onToggleInteract);
@@ -299,9 +301,10 @@ export function DispatchEnvelope3D({
   useEffect(() => {
     stateRef.current.isOpen = isOpen;
     stateRef.current.isFlipped = isFlipped;
+    stateRef.current.hasEntered = hasEntered;
     stateRef.current.prefersReduced = prefersReduced;
     requestRenderRef.current();
-  }, [isFlipped, isOpen, prefersReduced]);
+  }, [hasEntered, isFlipped, isOpen, prefersReduced]);
 
   useEffect(() => {
     stateRef.current.isDispatched = isDispatched;
@@ -792,7 +795,9 @@ export function DispatchEnvelope3D({
       camZ: 6.45,
       camY: 2.25,
       lookY: 0.08,
-      heroY: 0.14,
+      heroY: stateRef.current.hasEntered || stateRef.current.prefersReduced ? 0.14 : 0.92,
+      arrivalRoll: stateRef.current.hasEntered || stateRef.current.prefersReduced ? 0 : -0.09,
+      arrivalPitch: stateRef.current.hasEntered || stateRef.current.prefersReduced ? 0 : -0.16,
       baseCamZ: 6.45,
       baseCamY: 2.25,
       dragging: false,
@@ -895,7 +900,11 @@ export function DispatchEnvelope3D({
         const targetCamZ = showOpenFrame ? anim.baseCamZ + 3.45 : anim.baseCamZ;
         const targetCamY = showOpenFrame ? anim.baseCamY + 0.42 : anim.baseCamY;
         const targetLookY = showOpenFrame ? 0.62 : 0.08;
-        const targetHeroY = showOpenFrame ? -0.22 : 0.14;
+        // Smoothly glide down & settle onto the leather blotter when Contact enters view
+        const settledIn = st.hasEntered || st.prefersReduced;
+        const targetHeroY = !settledIn ? 0.92 : showOpenFrame ? -0.22 : 0.14;
+        const targetRoll = settledIn ? 0 : -0.09;
+        const targetArrivalPitch = settledIn ? 0 : -0.16;
 
         anim.flapAngle = THREE.MathUtils.damp(anim.flapAngle, targetFlap, st.prefersReduced ? 30 : 7.6, dt);
         anim.flapZ = THREE.MathUtils.damp(anim.flapZ, targetFlapZ, st.prefersReduced ? 30 : 12.0, dt);
@@ -903,13 +912,16 @@ export function DispatchEnvelope3D({
         anim.camZ = THREE.MathUtils.damp(anim.camZ, targetCamZ, st.prefersReduced ? 30 : 5.4, dt);
         anim.camY = THREE.MathUtils.damp(anim.camY, targetCamY, st.prefersReduced ? 30 : 5.4, dt);
         anim.lookY = THREE.MathUtils.damp(anim.lookY, targetLookY, st.prefersReduced ? 30 : 5.4, dt);
-        anim.heroY = THREE.MathUtils.damp(anim.heroY, targetHeroY, st.prefersReduced ? 30 : 5.4, dt);
+        anim.heroY = THREE.MathUtils.damp(anim.heroY, targetHeroY, st.prefersReduced ? 30 : 4.2, dt);
+        anim.arrivalRoll = THREE.MathUtils.damp(anim.arrivalRoll, targetRoll, st.prefersReduced ? 30 : 4.0, dt);
+        anim.arrivalPitch = THREE.MathUtils.damp(anim.arrivalPitch, targetArrivalPitch, st.prefersReduced ? 30 : 4.0, dt);
 
         camera.position.set(0, anim.camY, anim.camZ);
         camera.lookAt(0, anim.lookY, 0);
 
         heroGroup.rotation.y = anim.yaw;
-        heroGroup.rotation.x = anim.pitch;
+        heroGroup.rotation.x = anim.pitch + anim.arrivalPitch;
+        heroGroup.rotation.z = anim.arrivalRoll;
         heroGroup.position.y = anim.heroY;
 
         flapPivot.rotation.x = anim.flapAngle;
@@ -982,7 +994,9 @@ export function DispatchEnvelope3D({
           Math.abs(targetLift - anim.cardLift) > 0.003 ||
           Math.abs(targetCamZ - anim.camZ) > 0.004 ||
           Math.abs(targetLookY - anim.lookY) > 0.003 ||
-          Math.abs(targetHeroY - anim.heroY) > 0.003;
+          Math.abs(targetHeroY - anim.heroY) > 0.003 ||
+          Math.abs(targetRoll - anim.arrivalRoll) > 0.002 ||
+          Math.abs(targetArrivalPitch - anim.arrivalPitch) > 0.002;
 
         const finishFrame = () => {
           renderBusy = false;

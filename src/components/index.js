@@ -11,4 +11,5 @@ export { SocialLinks } from './SocialLinks/SocialLinks';
 export { WorkBackground, WorkSection } from './WorkSection/WorkSection';
 export { AboutTransition } from './AboutTransition/AboutTransition';
 export { AboutSection } from './AboutSection/AboutSection';
+export { ContactTransition } from './ContactSection/ContactTransition';
 export { ContactSection } from './ContactSection/ContactSection';

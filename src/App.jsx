@@ -27,6 +27,7 @@ import {
   SocialLinks,
   AboutSection,
   AboutTransition,
+  ContactTransition,
   ContactSection,
   WorkBackground,
   WorkSection,
@@ -75,6 +76,7 @@ export default function App() {
   const heroMorphRef = useRef(null);
   const aboutTransitionRef = useRef(null);
   const aboutSectionRef = useRef(null);
+  const contactTransitionRef = useRef(null);
   const contactSectionRef = useRef(null);
   const scrollAnimationRef = useRef(null);
 
@@ -85,6 +87,11 @@ export default function App() {
 
   const { scrollYProgress: aboutScrollProgress } = useScroll({
     target: aboutTransitionRef,
+    offset: ['start end', 'end end'],
+  });
+
+  const { scrollYProgress: contactScrollProgress } = useScroll({
+    target: contactTransitionRef,
     offset: ['start end', 'end end'],
   });
 
@@ -184,7 +191,7 @@ export default function App() {
       }
 
       scrollAnimationRef.current = animate(window.scrollY, targetY, {
-        duration: hashId === 'about' ? 2.15 : 1.65,
+        duration: hashId === 'about' || hashId === 'contact' ? 2.15 : 1.65,
         ease: [0.16, 1, 0.3, 1],
         onUpdate: (latest) => window.scrollTo(0, latest),
         onComplete: () => {
@@ -286,6 +293,12 @@ export default function App() {
         <AboutSection
           sectionRef={aboutSectionRef}
           revealProgress={aboutScrollProgress}
+        />
+
+        {/* Overhead tungsten desk-lamp descent revealing the 3D writing desk */}
+        <ContactTransition
+          transitionRef={contactTransitionRef}
+          scrollProgress={contactScrollProgress}
         />
 
         {/* Final Reel: 3D Airmail Dispatch Contact section & cinema end credits */}

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -50,6 +50,18 @@ function formatKolkataClock() {
  */
 export function ContactSection({ sectionRef, onBackToTop }) {
   const prefersReduced = useReducedMotion();
+  const internalRef = useRef(null);
+  const setMergedRef = useCallback(
+    (node) => {
+      internalRef.current = node;
+      if (sectionRef) {
+        sectionRef.current = node;
+      }
+    },
+    [sectionRef],
+  );
+  const hasEntered = useInView(internalRef, { once: true, amount: 0.2 });
+
   const [isFlipped, setIsFlipped] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -153,7 +165,7 @@ export function ContactSection({ sectionRef, onBackToTop }) {
   return (
     <section
       id="contact"
-      ref={sectionRef}
+      ref={setMergedRef}
       className="contact-reel"
       aria-label="Contact and End Credits"
     >
@@ -163,10 +175,9 @@ export function ContactSection({ sectionRef, onBackToTop }) {
       {/* Quiet minimal top masthead */}
       <motion.div
         className="contact-masthead"
-        initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        initial={prefersReduced ? false : { opacity: 0, y: 22, scale: 0.985 }}
+        animate={hasEntered || prefersReduced ? { opacity: 1, y: 0, scale: 1 } : undefined}
+        transition={{ duration: 0.72, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="contact-masthead__meta">
           <span>KOLKATA · {clock}</span>
@@ -186,6 +197,7 @@ export function ContactSection({ sectionRef, onBackToTop }) {
           isFlipped={isFlipped}
           isDispatched={isDispatched}
           stampSignal={stampSignal}
+          hasEntered={hasEntered}
           noteData={{ name, email: replyEmail, message }}
           onToggleInteract={handleEnvelopeClick}
           prefersReduced={Boolean(prefersReduced)}
@@ -193,7 +205,14 @@ export function ContactSection({ sectionRef, onBackToTop }) {
       </div>
 
       {/* Single clean action: Write note */}
-      <div className="contact-dock" role="toolbar" aria-label="Letter action">
+      <motion.div
+        className="contact-dock"
+        role="toolbar"
+        aria-label="Letter action"
+        initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+        animate={hasEntered || prefersReduced ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 0.56, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      >
         <button
           type="button"
           className={`contact-dock__btn contact-dock__btn--solo ${composerOpen ? 'is-active' : ''}`.trim()}
@@ -203,7 +222,7 @@ export function ContactSection({ sectionRef, onBackToTop }) {
           <PenLine size={15} strokeWidth={1.9} />
           <span>{composerOpen ? 'Close note' : 'Write note'}</span>
         </button>
-      </div>
+      </motion.div>
 
       {/* Unboxed stationery writing strip rendered cleanly BELOW the 3D viewport */}
       {composerOpen && (

@@ -1,0 +1,229 @@
+/* ==========================================================================
+   About -> Contact Transition: Overhead Tungsten Lamp & Spotlight Descent
+   Pure GPU-composited transforms + opacity matching the darkroom palette.
+   Zero backdrop-filter so the live 3D WebGL envelope underneath stays razor sharp.
+   ========================================================================== */
+
+.contact-transition-chamber {
+  position: relative;
+  z-index: 33;
+  width: 100%;
+  height: 175vh;
+  height: 175svh;
+  background: transparent;
+  pointer-events: none;
+}
+
+.contact-transition-viewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Soft velvet-obsidian blackout veil melting cleanly out of the Director's Room */
+.contact-trans__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 8, 7, 0.92) 0%,
+      #090807 14%,
+      #090807 86%,
+      #090807 100%
+    );
+  will-change: opacity;
+}
+
+/* Hairline vertical brass guide descending from ceiling to desk */
+.contact-trans__plumb {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 58svh;
+  z-index: 1;
+  transform-origin: top center;
+  background: linear-gradient(
+    180deg,
+    rgba(240, 178, 109, 0) 0%,
+    rgba(240, 178, 109, 0.42) 32%,
+    rgba(240, 178, 109, 0.24) 72%,
+    rgba(240, 178, 109, 0) 100%
+  );
+  will-change: transform, opacity;
+}
+
+/* Volumetric tungsten spotlight cone pouring downward */
+.contact-trans__cone {
+  position: absolute;
+  left: 50%;
+  top: clamp(72px, 11svh, 112px);
+  width: min(86vw, 980px);
+  height: 92svh;
+  margin-left: calc(min(86vw, 980px) * -0.5);
+  z-index: 2;
+  transform-origin: 50% 0%;
+  clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 170, 0.34) 0%,
+    rgba(240, 174, 98, 0.16) 36%,
+    rgba(202, 118, 48, 0.06) 72%,
+    rgba(9, 8, 7, 0) 100%
+  );
+  will-change: transform, opacity;
+}
+
+/* Warm golden oval pool landing directly onto the writing blotter position */
+.contact-trans__pool {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(74vw, 820px);
+  height: clamp(220px, 34svh, 360px);
+  margin-left: calc(min(74vw, 820px) * -0.5);
+  margin-top: calc(clamp(220px, 34svh, 360px) * -0.5);
+  z-index: 2;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 220, 166, 0.24) 0%,
+    rgba(224, 146, 68, 0.12) 42%,
+    rgba(9, 8, 7, 0) 74%
+  );
+  will-change: transform, opacity;
+}
+
+/* Expanding subtle brass optical ring clearing onto the live 3D envelope */
+.contact-trans__ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(58vw, 560px);
+  height: min(58vw, 560px);
+  margin-left: calc(min(58vw, 560px) * -0.5);
+  margin-top: calc(min(58vw, 560px) * -0.5);
+  z-index: 3;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 178, 109, 0.28);
+  box-shadow:
+    inset 0 0 60px rgba(240, 178, 109, 0.08),
+    0 0 48px rgba(224, 146, 68, 0.12);
+  will-change: transform, opacity;
+}
+
+/* Floating warm dust motes inside the cone */
+.contact-trans__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.contact-trans__mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 192, 0.95) 0%,
+    rgba(240, 178, 109, 0.45) 55%,
+    rgba(240, 178, 109, 0) 100%
+  );
+  will-change: transform, opacity;
+}
+
+/* Minimal brushed-brass pendant shade descending at top center */
+.contact-trans__lamp {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 112px;
+  margin-left: -56px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform, opacity;
+}
+
+.contact-trans__cord {
+  width: 2px;
+  height: clamp(46px, 8svh, 80px);
+  background: linear-gradient(180deg, #1b1714 0%, #4b3822 100%);
+}
+
+.contact-trans__cap {
+  width: 22px;
+  height: 12px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(90deg, #6e4e23 0%, #e0b46b 46%, #7d5726 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.contact-trans__shade {
+  position: relative;
+  width: 96px;
+  height: 22px;
+  border-radius: 48px 48px 8px 8px;
+  background: linear-gradient(90deg, #181410 0%, #3a2b1c 38%, #1d1712 100%);
+  border-bottom: 1.5px solid rgba(235, 184, 108, 0.75);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85);
+}
+
+.contact-trans__bulb {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 30px;
+  height: 10px;
+  margin-left: -15px;
+  border-radius: 0 0 16px 16px;
+  background: radial-gradient(ellipse at 50% 0%, #fff7e2 0%, #f5be70 60%, rgba(240, 150, 56, 0) 100%);
+  box-shadow: 0 0 28px 10px rgba(255, 204, 128, 0.55);
+  will-change: opacity;
+}
+
+/* Quiet editorial correspondence title framed inside the warm cone */
+.contact-trans__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 49%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 0 20px;
+  transform: translateY(-50%);
+  will-change: transform, opacity;
+}
+
+.contact-trans__eyebrow {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(240, 198, 142, 0.72);
+}
+
+.contact-trans__headline {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(2.8rem, 7vw, 5.6rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: #faf3e8;
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.72);
+}
+
+.contact-trans__headline em {
+  font-style: italic;
+  color: #f2b46d;
+}
