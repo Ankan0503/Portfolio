@@ -7,6 +7,7 @@ import {
   createEnvelopeBackTexture,
   createEnvelopeFrontTexture,
   createFlapExteriorTexture,
+  createLeatherBlotterTextures,
   createLetterCardTexture,
   createPaperBumpTexture,
   createSilkLiningTexture,
@@ -68,10 +69,11 @@ function buildFountainPen({ brassMat, lacquerMat, goldNibMat, geometries }) {
     new THREE.Vector2(0.062, -0.52),
     new THREE.Vector2(0.066, 0.34),
     new THREE.Vector2(0.058, 0.58),
-    new THREE.Vector2(0.044, 0.65),
+    new THREE.Vector2(0.048, 0.66),
   ];
   const barrelGeo = new THREE.LatheGeometry(barrelPts, 28);
-  barrelGeo.rotateZ(Math.PI * 0.5);
+  // Negative Z rotation maps +Y -> +X so tapered front meets the brass grip collar seamlessly!
+  barrelGeo.rotateZ(-Math.PI * 0.5);
   geometries.push(barrelGeo);
   const barrel = new THREE.Mesh(barrelGeo, lacquerMat);
   barrel.castShadow = true;
@@ -85,27 +87,36 @@ function buildFountainPen({ brassMat, lacquerMat, goldNibMat, geometries }) {
   band.position.x = 0.08;
   pen.add(band);
 
-  const finialGeo = new THREE.CylinderGeometry(0.048, 0.058, 0.075, 24);
+  const finialGeo = new THREE.CylinderGeometry(0.048, 0.056, 0.09, 24);
   finialGeo.rotateZ(Math.PI * 0.5);
   geometries.push(finialGeo);
   const finial = new THREE.Mesh(finialGeo, brassMat);
-  finial.position.x = -1.04;
+  finial.position.x = -1.0;
   pen.add(finial);
 
-  const gripGeo = new THREE.CylinderGeometry(0.042, 0.056, 0.24, 28);
+  // Brass grip collar overlaps smoothly into the front neck of the lacquer barrel
+  const gripGeo = new THREE.CylinderGeometry(0.056, 0.04, 0.3, 28);
   gripGeo.rotateZ(Math.PI * 0.5);
   geometries.push(gripGeo);
   const grip = new THREE.Mesh(gripGeo, brassMat);
-  grip.position.x = 0.74;
+  grip.position.x = 0.72;
   grip.castShadow = true;
   pen.add(grip);
 
+  // Brass collar ring at junction of barrel and grip section
+  const neckRingGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.045, 28);
+  neckRingGeo.rotateZ(Math.PI * 0.5);
+  geometries.push(neckRingGeo);
+  const neckRing = new THREE.Mesh(neckRingGeo, brassMat);
+  neckRing.position.x = 0.58;
+  pen.add(neckRing);
+
   const nibShape = new THREE.Shape();
-  nibShape.moveTo(0, -0.036);
+  nibShape.moveTo(0, -0.038);
   nibShape.lineTo(0.24, -0.004);
-  nibShape.lineTo(0.26, 0);
+  nibShape.lineTo(0.27, 0);
   nibShape.lineTo(0.24, 0.004);
-  nibShape.lineTo(0, 0.036);
+  nibShape.lineTo(0, 0.038);
   nibShape.closePath();
   const nibGeo = new THREE.ExtrudeGeometry(nibShape, {
     depth: 0.012,
@@ -118,15 +129,23 @@ function buildFountainPen({ brassMat, lacquerMat, goldNibMat, geometries }) {
   nibGeo.rotateX(Math.PI * 0.5);
   geometries.push(nibGeo);
   const nib = new THREE.Mesh(nibGeo, goldNibMat);
-  nib.position.set(0.84, 0.014, 0);
+  // Embedded securely inside the brass grip section tip
+  nib.position.set(0.82, 0.012, 0);
   pen.add(nib);
 
-  const clipGeo = new THREE.BoxGeometry(0.64, 0.022, 0.028);
+  // Pocket clip mounted snugly onto the brass cap band & finial end
+  const clipGeo = new THREE.BoxGeometry(0.66, 0.022, 0.028);
   geometries.push(clipGeo);
   const clip = new THREE.Mesh(clipGeo, brassMat);
-  clip.position.set(-0.62, 0.074, 0);
+  clip.position.set(-0.62, 0.072, 0);
   clip.castShadow = true;
   pen.add(clip);
+
+  const clipBallGeo = new THREE.SphereGeometry(0.022, 16, 12);
+  geometries.push(clipBallGeo);
+  const clipBall = new THREE.Mesh(clipBallGeo, brassMat);
+  clipBall.position.set(-0.3, 0.068, 0);
+  pen.add(clipBall);
 
   return pen;
 }
@@ -366,13 +385,20 @@ export function DispatchEnvelope3D({
     }
     scene.add(keyLight);
 
-    // Dedicated rear fill so the back flap, wax seal & lifted letter card read crystal-clear
-    const backKeyLight = new THREE.DirectionalLight('#ffecd0', 2.25);
-    backKeyLight.position.set(-2.6, 4.4, -5.8);
+    // Soft balanced rear fill so cream card stays warm and dark blue-black ink pops without glare
+    const backKeyLight = new THREE.DirectionalLight('#ffecd0', 1.45);
+    backKeyLight.position.set(-2.4, 3.8, -6.2);
     scene.add(backKeyLight);
 
-    const rimLight = new THREE.DirectionalLight('#eaa158', 0.9);
-    rimLight.position.set(-4.5, 2.0, -2.5);
+    // Overhead tungsten desk lamp spotlight pooling warmly across the leather blotter & walnut grain
+    const deskSpot = new THREE.SpotLight('#ffdfb0', 9.5, 22, Math.PI * 0.34, 0.85, 1.35);
+    deskSpot.position.set(0.4, 5.8, 2.2);
+    deskSpot.target.position.set(0, -1.3, 0.2);
+    scene.add(deskSpot);
+    scene.add(deskSpot.target);
+
+    const rimLight = new THREE.DirectionalLight('#eaa158', 0.95);
+    rimLight.position.set(-4.5, 2.2, -2.5);
     scene.add(rimLight);
 
     const geometries = [];
@@ -388,6 +414,7 @@ export function DispatchEnvelope3D({
     const waxTex = createWaxSealTexture(maxAniso);
     const letterTexApi = createLetterCardTexture(maxAniso);
     const deskTex = createDeskWoodTextures(maxAniso);
+    const blotterTex = createLeatherBlotterTextures(maxAniso);
     const shadowTex = createContactShadowTexture();
 
     textures.push(
@@ -401,6 +428,9 @@ export function DispatchEnvelope3D({
       letterTexApi.texture,
       deskTex.colorMap,
       deskTex.roughnessMap,
+      deskTex.bumpMap,
+      blotterTex.colorMap,
+      blotterTex.bumpMap,
       shadowTex,
     );
 
@@ -412,23 +442,74 @@ export function DispatchEnvelope3D({
       frontTexApi.setDispatched(true);
     }
 
-    // Expansive smoked walnut desk fading seamlessly into horizon fog (zero floating rectangle)
-    const deskGeo = new THREE.PlaneGeometry(64, 48);
-    deskGeo.rotateX(-Math.PI * 0.5);
+    // Solid 3D walnut plank desk tabletop with bumped wood grain fading into horizon fog
+    const deskGeo = new THREE.BoxGeometry(64, 0.4, 48);
     geometries.push(deskGeo);
     const deskMat = new THREE.MeshStandardMaterial({
       map: deskTex.colorMap,
       roughnessMap: deskTex.roughnessMap,
-      roughness: 0.9,
-      metalness: 0.04,
+      bumpMap: deskTex.bumpMap,
+      bumpScale: 0.032,
+      roughness: 0.78,
+      metalness: 0.06,
     });
     materials.push(deskMat);
     const desk = new THREE.Mesh(deskGeo, deskMat);
-    desk.position.y = -1.32;
+    desk.position.y = -1.52;
     desk.receiveShadow = true;
     scene.add(desk);
 
-    // Contact shadow beneath envelope + pen + stamp
+    // Raised stitched espresso-leather writing blotter mat seated directly on top of the walnut desk
+    const blotterGeo = new THREE.BoxGeometry(7.4, 0.038, 4.2);
+    geometries.push(blotterGeo);
+    const blotterEdgeMat = new THREE.MeshStandardMaterial({
+      color: '#1b120c',
+      roughness: 0.82,
+      metalness: 0.05,
+    });
+    const blotterTopMat = new THREE.MeshStandardMaterial({
+      map: blotterTex.colorMap,
+      bumpMap: blotterTex.bumpMap,
+      bumpScale: 0.016,
+      roughness: 0.74,
+      metalness: 0.04,
+    });
+    materials.push(blotterEdgeMat, blotterTopMat);
+    const blotter = new THREE.Mesh(blotterGeo, [
+      blotterEdgeMat,
+      blotterEdgeMat,
+      blotterTopMat,
+      blotterEdgeMat,
+      blotterEdgeMat,
+      blotterEdgeMat,
+    ]);
+    blotter.position.set(0.08, -1.301, 0.35);
+    blotter.castShadow = true;
+    blotter.receiveShadow = true;
+    scene.add(blotter);
+
+    // Subtle brass border inlay strip framing the leather blotter mat
+    const tackGeo = new THREE.CylinderGeometry(0.055, 0.062, 0.016, 20);
+    geometries.push(tackGeo);
+    const brassTackMat = new THREE.MeshPhysicalMaterial({
+      color: '#d4a656',
+      metalness: 0.94,
+      roughness: 0.24,
+    });
+    materials.push(brassTackMat);
+    [
+      [-3.3, 1.78],
+      [3.3, 1.78],
+      [-3.3, -1.78],
+      [3.3, -1.78],
+    ].forEach(([tx, tz]) => {
+      const tack = new THREE.Mesh(tackGeo, brassTackMat);
+      tack.position.set(0.08 + tx, -1.278, 0.35 + tz);
+      tack.castShadow = true;
+      scene.add(tack);
+    });
+
+    // Contact shadow beneath envelope + stamp sitting cleanly on top of the leather blotter
     const contactMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
@@ -441,14 +522,14 @@ export function DispatchEnvelope3D({
     envShadowGeo.rotateX(-Math.PI * 0.5);
     geometries.push(envShadowGeo);
     const envShadow = new THREE.Mesh(envShadowGeo, contactMat);
-    envShadow.position.set(0, -1.31, 0.06);
+    envShadow.position.set(0, -1.279, 0.06);
     scene.add(envShadow);
 
     const stampShadowGeo = new THREE.PlaneGeometry(1.1, 1.1);
     stampShadowGeo.rotateX(-Math.PI * 0.5);
     geometries.push(stampShadowGeo);
     const stampShadow = new THREE.Mesh(stampShadowGeo, contactMat);
-    stampShadow.position.set(2.58, -1.31, 0.35);
+    stampShadow.position.set(2.58, -1.279, 0.35);
     scene.add(stampShadow);
 
     // Shared PBR materials
@@ -530,9 +611,7 @@ export function DispatchEnvelope3D({
     });
     const letterFrontMat = new THREE.MeshStandardMaterial({
       map: letterTexApi.texture,
-      bumpMap: paperBump,
-      bumpScale: 0.004,
-      roughness: 0.9,
+      roughness: 0.96,
       metalness: 0.0,
     });
     const letterBackMat = new THREE.MeshStandardMaterial({
@@ -681,14 +760,14 @@ export function DispatchEnvelope3D({
     waxSeal.rotation.y = Math.PI;
     flapPivot.add(waxSeal);
 
-    // 6. Resting brass & lacquer fountain pen positioned cleanly inside the viewport on the left
+    // 6. Resting brass & lacquer fountain pen positioned flush on the leather blotter mat
     const pen = buildFountainPen({ brassMat, lacquerMat, goldNibMat, geometries });
-    pen.position.set(-2.32, -1.255, 0.92);
+    pen.position.set(-2.32, -1.213, 0.92);
     pen.rotation.set(0, 0.42, 0);
     scene.add(pen);
 
-    // 7. Resting walnut & brass postmark hand stamp cleanly visible on right desk corner
-    const stampHome = { x: 2.58, y: -1.32, z: 0.35 };
+    // 7. Resting walnut & brass postmark hand stamp cleanly seated on top of the blotter mat
+    const stampHome = { x: 2.58, y: -1.282, z: 0.35 };
     const handStamp = buildHandStamp({ brassMat, walnutMat, inkPadMat, geometries });
     handStamp.position.set(stampHome.x, stampHome.y, stampHome.z);
     scene.add(handStamp);
@@ -712,6 +791,7 @@ export function DispatchEnvelope3D({
       sealOpacity: 1,
       camZ: 6.45,
       camY: 2.25,
+      lookY: 0.08,
       heroY: 0.14,
       baseCamZ: 6.45,
       baseCamY: 2.25,
@@ -767,11 +847,25 @@ export function DispatchEnvelope3D({
         lastTime = now;
 
         const st = stateRef.current;
-        const dampRate = st.prefersReduced ? 30 : 7.5;
+        const dampRate = st.prefersReduced ? 30 : 7.8;
 
-        const desiredBaseYaw = st.isFlipped ? Math.PI : -0.08;
+        // Current physical completion gates for strict zero-collision choreography
+        const flapFullyOpen = anim.flapAngle >= Math.PI * 0.96;
+        const flapFullyClosed = anim.flapAngle <= 0.16;
+        const cardFullyInside = anim.cardLift <= 0.08;
+        const yawOffset = anim.dragYaw + anim.hoverX * 0.16;
+        const turnedToBack = Math.abs(anim.yaw - (Math.PI + yawOffset)) < 0.34;
+
+        // Step order when opening:  turn to back  ->  open flap fully  ->  slide letter card out
+        // Step order when closing:  tuck card inside  ->  fold flap shut  ->  turn back to front
+        const canFlipBack = st.isFlipped || st.isOpen;
+        const desiredBaseYaw = canFlipBack
+          ? Math.PI
+          : cardFullyInside && flapFullyClosed
+            ? -0.08
+            : Math.PI;
         const desiredBasePitch = st.isOpen ? -0.02 : -0.08;
-        anim.targetYaw = desiredBaseYaw + anim.dragYaw + anim.hoverX * 0.16;
+        anim.targetYaw = desiredBaseYaw + yawOffset;
         anim.targetPitch = Math.max(
           -0.55,
           Math.min(0.45, desiredBasePitch + anim.dragPitch + anim.hoverY * 0.1),
@@ -780,26 +874,39 @@ export function DispatchEnvelope3D({
         anim.yaw = THREE.MathUtils.damp(anim.yaw, anim.targetYaw, dampRate, dt);
         anim.pitch = THREE.MathUtils.damp(anim.pitch, anim.targetPitch, dampRate, dt);
 
-        // Rotating past 180deg (185deg) tilts the flap tip backward (+Z), guaranteeing zero pierce
-        // against the rising letter card (z = -0.009 .. +0.009).
-        const targetFlap = st.isOpen ? Math.PI * 1.03 : 0;
-        const targetFlapZ = st.isOpen ? ENV_T * 0.5 + 0.014 : -ENV_T * 0.5 - 0.006;
-        const targetLift = st.isOpen ? 1.88 : -0.02;
+        // Flap target: open only after turning to the back; close only after the letter is safely inside
+        let targetFlap = anim.flapAngle;
+        if (st.isOpen) {
+          targetFlap = turnedToBack || anim.flapAngle > 0.04 ? Math.PI * 1.03 : 0;
+        } else {
+          targetFlap = cardFullyInside ? 0 : Math.PI * 1.03;
+        }
 
-        // Smooth camera auto-framing so the entire open envelope + silk flap + full letter card fit with margin
-        const targetCamZ = st.isOpen ? anim.baseCamZ + 3.45 : anim.baseCamZ;
-        const targetCamY = st.isOpen ? anim.baseCamY + 0.42 : anim.baseCamY;
-        const targetHeroY = st.isOpen ? -0.22 : 0.14;
+        // Slide hinge smoothly behind the open throat slot as soon as the flap crosses vertical
+        const flapOpenT = Math.max(0, Math.min(1, anim.flapAngle / Math.PI));
+        const targetFlapZ =
+          flapOpenT > 0.38 ? ENV_T * 0.5 + 0.016 : -ENV_T * 0.5 - 0.006;
 
-        anim.flapAngle = THREE.MathUtils.damp(anim.flapAngle, targetFlap, st.prefersReduced ? 30 : 6.4, dt);
-        anim.flapZ = THREE.MathUtils.damp(anim.flapZ, targetFlapZ, st.prefersReduced ? 30 : 6.4, dt);
-        anim.cardLift = THREE.MathUtils.damp(anim.cardLift, targetLift, st.prefersReduced ? 30 : 5.4, dt);
-        anim.camZ = THREE.MathUtils.damp(anim.camZ, targetCamZ, st.prefersReduced ? 30 : 5.0, dt);
-        anim.camY = THREE.MathUtils.damp(anim.camY, targetCamY, st.prefersReduced ? 30 : 5.0, dt);
-        anim.heroY = THREE.MathUtils.damp(anim.heroY, targetHeroY, st.prefersReduced ? 30 : 5.0, dt);
+        // Letter card target: rise ONLY after the flap is completely open behind the slot!
+        const targetLift = st.isOpen && flapFullyOpen ? 1.88 : -0.02;
+
+        // Camera glides smoothly upward & out once the letter actually starts rising
+        const showOpenFrame = st.isOpen && (flapFullyOpen || anim.cardLift > 0.05);
+        const targetCamZ = showOpenFrame ? anim.baseCamZ + 3.45 : anim.baseCamZ;
+        const targetCamY = showOpenFrame ? anim.baseCamY + 0.42 : anim.baseCamY;
+        const targetLookY = showOpenFrame ? 0.62 : 0.08;
+        const targetHeroY = showOpenFrame ? -0.22 : 0.14;
+
+        anim.flapAngle = THREE.MathUtils.damp(anim.flapAngle, targetFlap, st.prefersReduced ? 30 : 7.6, dt);
+        anim.flapZ = THREE.MathUtils.damp(anim.flapZ, targetFlapZ, st.prefersReduced ? 30 : 12.0, dt);
+        anim.cardLift = THREE.MathUtils.damp(anim.cardLift, targetLift, st.prefersReduced ? 30 : 6.2, dt);
+        anim.camZ = THREE.MathUtils.damp(anim.camZ, targetCamZ, st.prefersReduced ? 30 : 5.4, dt);
+        anim.camY = THREE.MathUtils.damp(anim.camY, targetCamY, st.prefersReduced ? 30 : 5.4, dt);
+        anim.lookY = THREE.MathUtils.damp(anim.lookY, targetLookY, st.prefersReduced ? 30 : 5.4, dt);
+        anim.heroY = THREE.MathUtils.damp(anim.heroY, targetHeroY, st.prefersReduced ? 30 : 5.4, dt);
 
         camera.position.set(0, anim.camY, anim.camZ);
-        camera.lookAt(0, st.isOpen ? 0.62 : 0.08, 0);
+        camera.lookAt(0, anim.lookY, 0);
 
         heroGroup.rotation.y = anim.yaw;
         heroGroup.rotation.x = anim.pitch;
@@ -861,13 +968,20 @@ export function DispatchEnvelope3D({
 
         renderer.render(scene, camera);
 
+        const pendingGate =
+          (st.isOpen && (!turnedToBack || !flapFullyOpen || anim.cardLift < 1.87)) ||
+          (!st.isOpen && (!cardFullyInside || !flapFullyClosed));
+
         const stillMoving =
           stampMoving ||
+          pendingGate ||
           Math.abs(anim.targetYaw - anim.yaw) > 0.002 ||
           Math.abs(anim.targetPitch - anim.pitch) > 0.002 ||
           Math.abs(targetFlap - anim.flapAngle) > 0.003 ||
+          Math.abs(targetFlapZ - anim.flapZ) > 0.001 ||
           Math.abs(targetLift - anim.cardLift) > 0.003 ||
           Math.abs(targetCamZ - anim.camZ) > 0.004 ||
+          Math.abs(targetLookY - anim.lookY) > 0.003 ||
           Math.abs(targetHeroY - anim.heroY) > 0.003;
 
         const finishFrame = () => {
@@ -883,6 +997,14 @@ export function DispatchEnvelope3D({
       });
     };
     requestRenderRef.current = requestRender;
+
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      document.fonts.ready.then(() => {
+        if (disposed) return;
+        letterTexApi.update(noteDataRef.current || {});
+        requestRender();
+      });
+    }
 
     const el = renderer.domElement;
     const onPointerDown = (e) => {

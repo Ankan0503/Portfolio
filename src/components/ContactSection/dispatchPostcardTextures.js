@@ -601,20 +601,20 @@ export function createLetterCardTexture(maxAnisotropy = 8) {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(56, 56, w - 112, h - 112);
 
-    // Header strip
+    // Crisp dark header strip
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.font = '500 21px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillStyle = '#8b201a';
+    ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#7e1812';
     ctx.fillText('TO ANKAN GIRI', 102, 96);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#382f26';
+    ctx.fillStyle = '#1b1713';
     const { dateStr } = getFormattedKolkataStamp();
     ctx.fillText(dateStr, w - 102, 96);
 
-    // Ruled writing lines
-    ctx.strokeStyle = 'rgba(84, 66, 44, 0.22)';
+    // Subtle ruled writing lines
+    ctx.strokeStyle = 'rgba(72, 54, 34, 0.22)';
     ctx.lineWidth = 2;
     for (let y = 264; y <= 724; y += 76) {
       ctx.beginPath();
@@ -623,18 +623,20 @@ export function createLetterCardTexture(maxAnisotropy = 8) {
       ctx.stroke();
     }
 
-    // Crisp jet-ink editorial serif message body
+    // Rich, deep fountain-pen blue-black ink — unmistakably readable from any angle
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     const hasMsg = message.trim().length > 0;
-    ctx.fillStyle = hasMsg ? '#121318' : '#3a322a';
+    ctx.fillStyle = hasMsg ? '#07080d' : '#26201a';
+    ctx.strokeStyle = hasMsg ? '#07080d' : '#26201a';
+    ctx.lineWidth = hasMsg ? 1.1 : 0.4;
     ctx.font = hasMsg
-      ? 'italic 400 56px "Instrument Serif", Georgia, serif'
-      : 'italic 400 50px "Instrument Serif", Georgia, serif';
+      ? 'italic 600 56px "Cormorant Garamond", Georgia, serif'
+      : 'italic 500 48px "Cormorant Garamond", Georgia, serif';
 
     const bodyText = hasMsg
       ? message.trim()
-      : 'Your note appears here in ink as you type below.';
+      : 'Write a note below and it will appear right here in ink.';
 
     const paragraphs = bodyText.split(/\n+/);
     let lineIdx = 0;
@@ -642,20 +644,27 @@ export function createLetterCardTexture(maxAnisotropy = 8) {
       const wrapped = wrapText(ctx, paragraphs[p], w - 216);
       for (let i = 0; i < wrapped.length; i += 1) {
         if (lineIdx > 5) break;
-        ctx.fillText(wrapped[i], 108, 250 + lineIdx * 76);
+        const tx = 108;
+        const ty = 250 + lineIdx * 76;
+        ctx.fillText(wrapped[i], tx, ty);
+        if (hasMsg) ctx.strokeText(wrapped[i], tx, ty);
         lineIdx += 1;
       }
       if (lineIdx > 5) break;
     }
 
-    // Crisp bold sign-off
-    ctx.fillStyle = '#14110e';
-    ctx.font = '400 48px "Instrument Serif", Georgia, serif';
-    ctx.fillText(name.trim() ? `— ${name.trim()}` : '— Your Name', 108, 838);
+    // Crisp pitch-dark sign-off & reply email
+    ctx.fillStyle = '#0a0807';
+    ctx.strokeStyle = '#0a0807';
+    ctx.lineWidth = 0.7;
+    ctx.font = '600 48px "Cormorant Garamond", Georgia, serif';
+    const sig = name.trim() ? `— ${name.trim()}` : '— Your Name';
+    ctx.fillText(sig, 108, 838);
+    if (name.trim()) ctx.strokeText(sig, 108, 838);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#1c2430';
-    ctx.font = '500 24px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#0f131a';
+    ctx.font = '600 26px "IBM Plex Mono", ui-monospace, monospace';
     ctx.fillText(email.trim() || 'your@email.com', w - 108, 834);
   };
 
@@ -671,7 +680,8 @@ export function createLetterCardTexture(maxAnisotropy = 8) {
 }
 
 /**
- * Rich smoked darkroom walnut desk texture (fades seamlessly into #0a0908 fog).
+ * Realistic multi-plank smoked walnut hardwood desk textures (albedo + bump + roughness)
+ * with organic wavy growth rings, wood pores, knots, and beveled plank seams.
  */
 export function createDeskWoodTextures(maxAnisotropy = 8) {
   const w = 1024;
@@ -686,37 +696,180 @@ export function createDeskWoodTextures(maxAnisotropy = 8) {
   roughCanvas.height = h;
   const rCtx = roughCanvas.getContext('2d');
 
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = w;
+  bumpCanvas.height = h;
+  const bCtx = bumpCanvas.getContext('2d');
+
   const rng = makeRng(20261220);
+  const plankCount = 4;
+  const plankH = h / plankCount;
 
-  cCtx.fillStyle = '#16110e';
-  cCtx.fillRect(0, 0, w, h);
+  for (let p = 0; p < plankCount; p += 1) {
+    const py = p * plankH;
+    const baseR = 46 + Math.floor(rng() * 14);
+    const baseG = 31 + Math.floor(rng() * 9);
+    const baseB = 20 + Math.floor(rng() * 6);
+    const knotX = (0.18 + rng() * 0.64) * w;
+    const knotY = py + (0.28 + rng() * 0.44) * plankH;
 
-  rCtx.fillStyle = '#cfcfcf';
-  rCtx.fillRect(0, 0, w, h);
+    cCtx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
+    cCtx.fillRect(0, py, w, plankH);
 
-  for (let y = 0; y < h; y += 2) {
-    const wave = Math.sin(y * 0.025) * 0.5 + 0.5;
-    const tone = Math.floor(17 + wave * 9 + rng() * 6);
-    cCtx.fillStyle = `rgb(${tone + 6}, ${tone + 1}, ${tone - 3})`;
-    cCtx.fillRect(0, y, w, 2);
+    rCtx.fillStyle = 'rgb(165, 165, 165)';
+    rCtx.fillRect(0, py, w, plankH);
 
-    const rv = Math.floor(162 + rng() * 58 - wave * 22);
-    rCtx.fillStyle = `rgb(${rv}, ${rv}, ${rv})`;
-    rCtx.fillRect(0, y, w, 2);
+    bCtx.fillStyle = 'rgb(132, 132, 132)';
+    bCtx.fillRect(0, py, w, plankH);
+
+    // Flowing organic hardwood grain curves warped naturally around a wood knot
+    for (let i = 0; i < 68; i += 1) {
+      const oy = py + (i / 68) * plankH;
+      const dark = rng() > 0.35;
+      const alpha = 0.08 + rng() * 0.16;
+      cCtx.strokeStyle = dark
+        ? `rgba(18, 10, 5, ${alpha})`
+        : `rgba(104, 72, 44, ${alpha * 0.72})`;
+      cCtx.lineWidth = 1.2 + rng() * 2.4;
+
+      rCtx.strokeStyle = dark ? 'rgba(215, 215, 215, 0.32)' : 'rgba(110, 110, 110, 0.28)';
+      rCtx.lineWidth = cCtx.lineWidth;
+
+      bCtx.strokeStyle = dark ? 'rgba(84, 84, 84, 0.38)' : 'rgba(176, 176, 176, 0.28)';
+      bCtx.lineWidth = cCtx.lineWidth;
+
+      cCtx.beginPath();
+      rCtx.beginPath();
+      bCtx.beginPath();
+      for (let x = 0; x <= w; x += 24) {
+        const dx = x - knotX;
+        const dy = oy - knotY;
+        const dist = Math.sqrt(dx * dx * 0.22 + dy * dy);
+        const knotWarp = Math.exp(-dist / 58) * (dy >= 0 ? 18 : -18);
+        const wave =
+          Math.sin(x * 0.008 + p * 1.9 + i * 0.22) * 5.5 +
+          Math.cos(x * 0.021 + i * 0.4) * 1.8;
+        const y = Math.max(py + 2, Math.min(py + plankH - 2, oy + wave + knotWarp));
+        if (x === 0) {
+          cCtx.moveTo(x, y);
+          rCtx.moveTo(x, y);
+          bCtx.moveTo(x, y);
+        } else {
+          cCtx.lineTo(x, y);
+          rCtx.lineTo(x, y);
+          bCtx.lineTo(x, y);
+        }
+      }
+      cCtx.stroke();
+      rCtx.stroke();
+      bCtx.stroke();
+    }
+
+    // Subtle darker cathedral knot center
+    const kg = cCtx.createRadialGradient(knotX, knotY, 2, knotX, knotY, 34);
+    kg.addColorStop(0, 'rgba(14, 7, 3, 0.65)');
+    kg.addColorStop(0.5, 'rgba(28, 15, 7, 0.22)');
+    kg.addColorStop(1, 'rgba(0,0,0,0)');
+    cCtx.fillStyle = kg;
+    cCtx.fillRect(knotX - 42, knotY - 42, 84, 84);
+
+    // Fine wood pores
+    for (let s = 0; s < 950; s += 1) {
+      const px = rng() * w;
+      const py2 = py + rng() * plankH;
+      const plen = 6 + rng() * 18;
+      cCtx.fillStyle = 'rgba(12, 6, 3, 0.16)';
+      cCtx.fillRect(px, py2, plen, 1.2);
+      bCtx.fillStyle = 'rgba(65, 65, 65, 0.25)';
+      bCtx.fillRect(px, py2, plen, 1.2);
+    }
+
+    // Beveled dark plank seam groove + slight warm catch-light lip
+    cCtx.fillStyle = 'rgba(7, 4, 2, 0.85)';
+    cCtx.fillRect(0, py, w, 4);
+    cCtx.fillStyle = 'rgba(116, 82, 52, 0.22)';
+    cCtx.fillRect(0, py + 4, w, 2);
+
+    bCtx.fillStyle = 'rgb(20, 20, 20)';
+    bCtx.fillRect(0, py, w, 5);
+    bCtx.fillStyle = 'rgb(185, 185, 185)';
+    bCtx.fillRect(0, py + 5, w, 2);
   }
-
-  cCtx.fillStyle = 'rgba(0,0,0,0.48)';
-  cCtx.fillRect(0, 340, w, 3);
-  cCtx.fillRect(0, 680, w, 3);
 
   const colorMap = finalizeTexture(colorCanvas, { isColor: true, maxAnisotropy });
   const roughnessMap = finalizeTexture(roughCanvas, { isColor: false, maxAnisotropy });
-  colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
-  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
-  colorMap.repeat.set(4, 4);
-  roughnessMap.repeat.set(4, 4);
+  const bumpMap = finalizeTexture(bumpCanvas, { isColor: false, maxAnisotropy });
+  [colorMap, roughnessMap, bumpMap].forEach((t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 3);
+  });
 
-  return { colorMap, roughnessMap };
+  return { colorMap, roughnessMap, bumpMap };
+}
+
+/**
+ * Stitched dark espresso-saddle leather writing blotter mat texture (albedo + bump)
+ * resting under the envelope, fountain pen, and brass hand stamp.
+ */
+export function createLeatherBlotterTextures(maxAnisotropy = 8) {
+  const w = 1024;
+  const h = 640;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = w;
+  colorCanvas.height = h;
+  const cCtx = colorCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = w;
+  bumpCanvas.height = h;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  const rng = makeRng(808421);
+
+  // Rich dark racing-espresso leather base with gentle center sheen
+  const bg = cCtx.createRadialGradient(w * 0.5, h * 0.45, 60, w * 0.5, h * 0.5, w * 0.65);
+  bg.addColorStop(0, '#2a1f19');
+  bg.addColorStop(0.65, '#1d1511');
+  bg.addColorStop(1, '#120d0a');
+  cCtx.fillStyle = bg;
+  cCtx.fillRect(0, 0, w, h);
+
+  bCtx.fillStyle = 'rgb(120, 120, 120)';
+  bCtx.fillRect(0, 0, w, h);
+
+  // Subtle pebbled leather grain
+  for (let i = 0; i < 16000; i += 1) {
+    const x = rng() * w;
+    const y = rng() * h;
+    const r = 0.8 + rng() * 1.9;
+    const bright = rng() > 0.5;
+    cCtx.fillStyle = bright ? 'rgba(110, 82, 58, 0.08)' : 'rgba(6, 4, 3, 0.16)';
+    cCtx.beginPath();
+    cCtx.arc(x, y, r, 0, Math.PI * 2);
+    cCtx.fill();
+
+    bCtx.fillStyle = bright ? 'rgba(168, 168, 168, 0.35)' : 'rgba(78, 78, 78, 0.35)';
+    bCtx.beginPath();
+    bCtx.arc(x, y, r, 0, Math.PI * 2);
+    bCtx.fill();
+  }
+
+  // Fine blind-tooled antique gold border hairline
+  cCtx.strokeStyle = 'rgba(196, 152, 82, 0.38)';
+  cCtx.lineWidth = 2;
+  cCtx.strokeRect(32, 32, w - 64, h - 64);
+
+  // Crisp perimeter saddle stitching
+  cCtx.strokeStyle = 'rgba(218, 184, 126, 0.42)';
+  cCtx.lineWidth = 2;
+  cCtx.setLineDash([8, 7]);
+  cCtx.strokeRect(20, 20, w - 40, h - 40);
+  cCtx.setLineDash([]);
+
+  const colorMap = finalizeTexture(colorCanvas, { isColor: true, maxAnisotropy });
+  const bumpMap = finalizeTexture(bumpCanvas, { isColor: false, maxAnisotropy });
+  return { colorMap, bumpMap };
 }
 
 export function createContactShadowTexture() {
