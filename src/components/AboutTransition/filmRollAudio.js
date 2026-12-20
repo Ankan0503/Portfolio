@@ -7,6 +7,19 @@
 let audioCtx = null;
 let noiseBuffer = null;
 let unlockBound = false;
+let stateListenersBound = false;
+const audioStateListeners = new Set();
+
+function notifyAudioState() {
+  const running = Boolean(audioCtx && audioCtx.state === 'running');
+  audioStateListeners.forEach((cb) => {
+    try {
+      cb(running);
+    } catch {
+      // Ignore listener errors
+    }
+  });
+}
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
@@ -15,7 +28,19 @@ function getAudioContext() {
   if (!audioCtx) {
     audioCtx = new Ctx();
   }
+  if (!stateListenersBound && typeof audioCtx.addEventListener === 'function') {
+    stateListenersBound = true;
+    audioCtx.addEventListener('statechange', notifyAudioState);
+  }
   return audioCtx;
+}
+
+export function onFilmAudioStateChange(listener) {
+  audioStateListeners.add(listener);
+  listener(Boolean(audioCtx && audioCtx.state === 'running'));
+  return () => {
+    audioStateListeners.delete(listener);
+  };
 }
 
 function getNoiseBuffer(ctx) {
@@ -34,35 +59,51 @@ function getNoiseBuffer(ctx) {
 
 /**
  * Unlock Web Audio cleanly on the user's first gesture anywhere on the page
- * so scroll-driven film clicks play seamlessly when reaching the transition.
+ * so scroll-driven film clicks and opening reel ticks play seamlessly.
  */
 export function primeFilmAudio() {
   if (typeof window === 'undefined' || unlockBound) return;
   unlockBound = true;
 
+  const cleanup = () => {
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('touchstart', unlock);
+    window.removeEventListener('keydown', unlock);
+    window.removeEventListener('click', unlock);
+  };
+
   const unlock = () => {
     const ctx = getAudioContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
     if (ctx.state === 'running') {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('touchstart', unlock);
-      window.removeEventListener('keydown', unlock);
+      notifyAudioState();
+      cleanup();
+      return;
+    }
+    if (ctx.state === 'suspended') {
+      ctx
+        .resume()
+        .then(() => {
+          notifyAudioState();
+          if (ctx.state === 'running') {
+            cleanup();
+          }
+        })
+        .catch(() => {});
     }
   };
 
   window.addEventListener('pointerdown', unlock, { passive: true });
   window.addEventListener('touchstart', unlock, { passive: true });
   window.addEventListener('keydown', unlock, { passive: true });
+  window.addEventListener('click', unlock, { passive: true });
 }
 
 function ensureRunningContext() {
   const ctx = getAudioContext();
   if (!ctx) return null;
   if (ctx.state === 'suspended') {
-    ctx.resume().catch(() => {});
+    ctx.resume().then(notifyAudioState).catch(() => {});
     return null;
   }
   return ctx;
@@ -580,57 +621,48 @@ export async function unlockFilmAudio() {
   return ctx.state === 'running';
 }
 
-/**
- * Cinematic 35mm reel-change sound for the multilingual opening preloader.
- * - slow mode (intensity ~ 0.35): stately film-gate advance thump + soft shutter sweep
- * - fast mode (intensity ~ 0.7..1.0): crisp rapid-fire celluloid snap & frame clack
- */
-export function playReelChangeSound(intensity = 0.45, muted = false) {
-  if (muted) return;
-  const ctx = ensureRunningContext();
-  if (!ctx) return;
-
+function scheduleReelChange(ctx, intensity) {
   const now = ctx.currentTime;
   const buf = getNoiseBuffer(ctx);
   const k = Math.max(0.2, Math.min(1, intensity));
   const isFast = k >= 0.65;
 
-  // 1. Crisp mechanical projector claw / frame-change click
+  // 1. Crisp mechanical projector claw / frame-change click (tight pitch variance for consistency)
   const click = ctx.createBufferSource();
   click.buffer = buf;
 
   const bp = ctx.createBiquadFilter();
   bp.type = 'bandpass';
-  bp.frequency.setValueAtTime((isFast ? 2150 : 1480) + k * 900 + (Math.random() - 0.5) * 320, now);
-  bp.Q.setValueAtTime(isFast ? 3.8 : 2.2, now);
+  bp.frequency.setValueAtTime((isFast ? 2250 : 1780) + k * 720 + (Math.random() - 0.5) * 140, now);
+  bp.Q.setValueAtTime(isFast ? 3.4 : 1.9, now);
 
   const cg = ctx.createGain();
-  const peak = isFast ? 0.14 + k * 0.06 : 0.12;
+  const peak = isFast ? 0.16 + k * 0.05 : 0.19;
   cg.gain.setValueAtTime(0.0001, now);
   cg.gain.exponentialRampToValueAtTime(peak, now + 0.002);
-  cg.gain.exponentialRampToValueAtTime(0.0001, now + (isFast ? 0.022 : 0.048));
+  cg.gain.exponentialRampToValueAtTime(0.0001, now + (isFast ? 0.024 : 0.054));
 
   click.connect(bp);
   bp.connect(cg);
   cg.connect(ctx.destination);
   click.start(now);
-  click.stop(now + (isFast ? 0.028 : 0.056));
+  click.stop(now + (isFast ? 0.03 : 0.062));
 
-  // 2. Warm analog shutter/reel advance body
+  // 2. Warm analog shutter/reel advance body audible even on small laptop/phone speakers
   const osc = ctx.createOscillator();
-  osc.type = isFast ? 'triangle' : 'sine';
-  osc.frequency.setValueAtTime(isFast ? 210 + k * 140 : 138, now);
-  osc.frequency.exponentialRampToValueAtTime(isFast ? 72 : 58, now + (isFast ? 0.024 : 0.078));
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(isFast ? 240 + k * 140 : 185, now);
+  osc.frequency.exponentialRampToValueAtTime(isFast ? 88 : 74, now + (isFast ? 0.024 : 0.082));
 
   const og = ctx.createGain();
   og.gain.setValueAtTime(0.0001, now);
-  og.gain.exponentialRampToValueAtTime(isFast ? 0.08 : 0.11, now + 0.004);
-  og.gain.exponentialRampToValueAtTime(0.0001, now + (isFast ? 0.028 : 0.095));
+  og.gain.exponentialRampToValueAtTime(isFast ? 0.09 : 0.14, now + 0.003);
+  og.gain.exponentialRampToValueAtTime(0.0001, now + (isFast ? 0.028 : 0.098));
 
   osc.connect(og);
   og.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + (isFast ? 0.032 : 0.105));
+  osc.stop(now + (isFast ? 0.034 : 0.108));
 
   // 3. Stately acetate slide tail on slow reel changes only (keeps fast sprint crisp)
   if (!isFast) {
@@ -639,19 +671,49 @@ export function playReelChangeSound(intensity = 0.45, muted = false) {
 
     const sbp = ctx.createBiquadFilter();
     sbp.type = 'bandpass';
-    sbp.frequency.setValueAtTime(680, now + 0.012);
-    sbp.frequency.exponentialRampToValueAtTime(1650, now + 0.11);
-    sbp.Q.setValueAtTime(1.1, now + 0.012);
+    sbp.frequency.setValueAtTime(840, now + 0.012);
+    sbp.frequency.exponentialRampToValueAtTime(1950, now + 0.115);
+    sbp.Q.setValueAtTime(1.0, now + 0.012);
 
     const sg = ctx.createGain();
     sg.gain.setValueAtTime(0.0001, now + 0.012);
-    sg.gain.linearRampToValueAtTime(0.038, now + 0.042);
-    sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    sg.gain.linearRampToValueAtTime(0.056, now + 0.04);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.165);
 
     slide.connect(sbp);
     sbp.connect(sg);
     sg.connect(ctx.destination);
     slide.start(now + 0.012);
-    slide.stop(now + 0.175);
+    slide.stop(now + 0.18);
+  }
+}
+
+/**
+ * Cinematic 35mm reel-change sound for the multilingual opening preloader.
+ * If AudioContext is mid-resume on the user's first gesture, fires as soon as it unlocks
+ * instead of silently dropping the tick.
+ */
+export function playReelChangeSound(intensity = 0.45, muted = false) {
+  if (muted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === 'running') {
+    scheduleReelChange(ctx, intensity);
+    return;
+  }
+
+  if (ctx.state === 'suspended') {
+    const requestedAt = performance.now();
+    ctx
+      .resume()
+      .then(() => {
+        notifyAudioState();
+        // Only play if resume resolved quickly (never emit stale delayed clicks seconds later)
+        if (ctx.state === 'running' && performance.now() - requestedAt < 180) {
+          scheduleReelChange(ctx, intensity);
+        }
+      })
+      .catch(() => {});
   }
 }

@@ -23,7 +23,7 @@
   position: absolute;
   left: 50%;
   bottom: calc(var(--char-base-bottom, 0px) - var(--char-h, 105svh) * 0.05714);
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateZ(0);
   height: var(--char-h, 105svh);
   width: auto;
   max-width: none;
@@ -33,14 +33,13 @@
   user-select: none;
   display: block;
   background: transparent;
+  backface-visibility: hidden;
   filter:
     contrast(1.06)
     brightness(0.98)
     sepia(0.08)
     saturate(0.94)
-    drop-shadow(0 -4px 18px rgba(242, 184, 114, 0.28))
-    drop-shadow(0 0 36px rgba(212, 132, 54, 0.2))
-    drop-shadow(0 12px 48px rgba(9, 8, 7, 0.55));
+    drop-shadow(0 12px 26px rgba(9, 8, 7, 0.45));
 }
 
 @media (pointer: coarse) {

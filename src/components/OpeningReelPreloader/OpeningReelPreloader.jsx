@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { OldFilmOverlay } from '../HeroBackground/OldFilmOverlay';
 import {
   isFilmAudioRunning,
+  onFilmAudioStateChange,
   playGatePop,
   playReelChangeSound,
   primeFilmAudio,
@@ -102,16 +103,12 @@ export function OpeningReelPreloader({ onComplete }) {
     greetingIdxRef.current = greetingIdx;
   }, [greetingIdx]);
 
-  // Prime Web Audio unlock listeners immediately
+  // Prime Web Audio unlock listeners and track real-time running state
   useEffect(() => {
     primeFilmAudio();
-    const sync = () => setAudioReady(isFilmAudioRunning());
-    window.addEventListener('pointerdown', sync, { passive: true });
-    window.addEventListener('keydown', sync, { passive: true });
-    return () => {
-      window.removeEventListener('pointerdown', sync);
-      window.removeEventListener('keydown', sync);
-    };
+    return onFilmAudioStateChange((running) => {
+      setAudioReady(running);
+    });
   }, []);
 
   // Lock body scroll strictly while the opening curtain is active

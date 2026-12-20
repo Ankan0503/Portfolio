@@ -296,6 +296,7 @@
   height: var(--hero-halo-size);
   border-radius: 50%;
   pointer-events: none;
+  backface-visibility: hidden;
   background: radial-gradient(
     circle at 50% 42%,
     rgba(248, 204, 142, 0.92) 0%,
@@ -306,10 +307,23 @@
   );
   border: none;
   box-shadow:
-    0 0 42px rgba(240, 178, 109, 0.22),
-    0 0 118px rgba(212, 128, 52, 0.2),
-    0 0 218px rgba(154, 78, 24, 0.14),
-    inset 0 0 54px rgba(255, 224, 178, 0.16);
+    0 0 32px rgba(240, 178, 109, 0.2),
+    inset 0 0 38px rgba(255, 224, 178, 0.14);
+}
+
+/* Soft outer ambient aura rendered as a radial gradient (no expensive 218px blur shadow on scale) */
+.hero-bg__halo::before {
+  content: '';
+  position: absolute;
+  inset: -42%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(212, 128, 52, 0.2) 0%,
+    rgba(154, 78, 24, 0.12) 48%,
+    rgba(9, 8, 7, 0) 74%
+  );
 }
 
 /* Engraved brushed-brass 35mm camera lens & aperture ring */
@@ -327,10 +341,7 @@
   height: 100%;
   overflow: visible;
   will-change: transform;
-}
-
-.hero-lens-ring__svg--outer {
-  filter: drop-shadow(0 0 10px rgba(240, 178, 109, 0.16));
+  backface-visibility: hidden;
 }
 
 .hero-lens-ring__drift {
@@ -418,14 +429,15 @@
   z-index: 16;
   pointer-events: none;
   border: 2px solid rgba(255, 168, 92, 0.72);
-  box-shadow: 0 0 36px rgba(255, 120, 31, 0.48);
+  box-shadow: 0 0 24px rgba(255, 120, 31, 0.42);
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .portal-shockwave-ring--soft {
   border-width: 1.5px;
   border-color: rgba(247, 241, 235, 0.8);
-  box-shadow: 0 0 42px rgba(243, 197, 168, 0.55);
+  box-shadow: 0 0 28px rgba(243, 197, 168, 0.48);
 }
 
 .portal-light-bloom {
@@ -457,11 +469,11 @@
   pointer-events: none;
   background: radial-gradient(
     circle at center,
-    rgba(255, 244, 230, 0.95) 0%,
-    rgba(255, 152, 72, 0.62) 45%,
+    rgba(255, 244, 230, 0.92) 0%,
+    rgba(255, 152, 72, 0.52) 38%,
+    rgba(232, 117, 36, 0.14) 68%,
     rgba(232, 117, 36, 0) 100%
   );
-  filter: blur(2px);
   will-change: transform, opacity;
 }
 

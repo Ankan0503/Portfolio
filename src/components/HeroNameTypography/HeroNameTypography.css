@@ -39,7 +39,7 @@
 
 .hero-name__slot {
   position: absolute;
-  will-change: clip-path, transform, opacity;
+  will-change: transform, opacity;
 }
 
 /* Upper-left anchor: Ankan — clears navbar, extends cleanly behind portrait */

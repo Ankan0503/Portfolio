@@ -44,6 +44,7 @@ export function Character({ className = '', alt = 'Developer portrait in frosted
           alt={alt}
           className={`hero-character ${className}`.trim()}
           draggable={false}
+          decoding="async"
         />
       </motion.div>
     </motion.div>
