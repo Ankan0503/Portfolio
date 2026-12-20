@@ -70,7 +70,7 @@ export function Navbar({ initialActive = 'HOME', onNavigate }) {
           }}
         >
           <img
-            src="/images/ag-logo.png"
+            src="/images/ag-logo.avif"
             alt="AG"
             className="portfolio-brand__logo-img"
             draggable={false}

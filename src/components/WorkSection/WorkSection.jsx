@@ -33,7 +33,7 @@ export function WorkBackground({ className = '', isActive = false }) {
       aria-hidden={!isActive}
     >
       <motion.img
-        src="/src/assets/images/editorial_ivory_background_1797528868674.jpg"
+        src="/src/assets/images/editorial_ivory_background_1797528868674.avif"
         alt="Minimalist warm ivory editorial portfolio background"
         className="work-section__bg"
         style={{

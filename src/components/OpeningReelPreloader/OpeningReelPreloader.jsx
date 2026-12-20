@@ -28,14 +28,15 @@ const GREETINGS = [
 
 // Core images preloaded & decoded before lifting the curtain so animations stay lag-free
 const CORE_IMAGES = [
-  '/images/character.png',
-  '/images/ag-logo.png',
-  '/projects/aether.png',
-  '/projects/labzero.png',
-  '/projects/mindbloom.png',
-  '/projects/orca.png',
-  '/resume/page-1.png',
-  '/resume/page-2.png',
+  '/images/character.avif',
+  '/images/ag-logo.avif',
+  '/assets/projects/aether.avif',
+  '/assets/projects/labzero.avif',
+  '/assets/projects/mindbloom.avif',
+  '/assets/projects/orca.avif',
+  '/assets/aistudio/image_843e128b.avif',
+  '/assets/resume/page-1.avif',
+  '/assets/resume/page-2.avif',
 ];
 
 const SLOW_HOLD_MS = 5500; // Shows 6 smooth greetings before sprint (~8.1s total w/ sprint & exit)
@@ -70,7 +71,7 @@ function preloadImage(src) {
   });
 }
 
-export function OpeningReelPreloader({ onComplete }) {
+export function OpeningReelPreloader({ onReveal, onComplete }) {
   const [phase, setPhase] = useState('slow'); // 'slow' | 'sprint' | 'exiting' | 'done'
   const [greetingIdx, setGreetingIdx] = useState(0);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -129,11 +130,12 @@ export function OpeningReelPreloader({ onComplete }) {
       playGatePop(true);
     }
     setPhase('exiting');
+    onReveal?.();
     setTimeout(() => {
       setPhase('done');
       onComplete?.();
     }, reducedMotionRef.current ? 320 : 620);
-  }, [onComplete]);
+  }, [onReveal, onComplete]);
 
   // Real asset + webfont preloading progress
   useEffect(() => {

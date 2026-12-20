@@ -40,7 +40,7 @@ export function Character({ className = '', alt = 'Developer portrait in frosted
         }}
       >
         <img
-          src="/images/character.png"
+          src="/images/character.avif"
           alt={alt}
           className={`hero-character ${className}`.trim()}
           draggable={false}

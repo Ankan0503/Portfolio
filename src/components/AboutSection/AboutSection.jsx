@@ -22,7 +22,7 @@ import {
 } from './roomPropsData';
 import './AboutSection.css';
 
-const ROOM_IMAGE_SRC = '/src/assets/images/darkroom_director_props_1797695799327.jpg';
+const ROOM_IMAGE_SRC = '/src/assets/images/darkroom_director_props_1797695799327.avif';
 const TEX_ASPECT = ROOM_NATURAL_WIDTH / ROOM_NATURAL_HEIGHT;
 
 /**

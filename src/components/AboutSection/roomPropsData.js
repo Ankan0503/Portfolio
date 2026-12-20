@@ -9,12 +9,12 @@ export const RESUME_PDF_URL = '/assets/aistudio/AnkanGiri-Resume1_92650b40.pdf';
 export const RESUME_DOWNLOAD_NAME = 'Ankan_Giri_Resume.pdf';
 export const RESUME_PAGE_IMAGES = [
   {
-    src: '/assets/resume/page-1.png',
+    src: '/assets/resume/page-1.avif',
     alt: 'Ankan Giri resume page 1 — summary, expertise, education, scholarship, and project highlights',
     label: 'Page 1',
   },
   {
-    src: '/assets/resume/page-2.png',
+    src: '/assets/resume/page-2.avif',
     alt: 'Ankan Giri resume page 2 — achievements, co-curricular activities, interests, and links',
     label: 'Page 2',
   },
@@ -72,7 +72,7 @@ export const ROOM_PROPS = [
  * Overhead top-down Director's Desk photograph (desk_topdown_view_1797706239963.jpg)
  * and exact normalized (u, v) coordinates of the two physical objects placed on it.
  */
-export const DESK_IMAGE_SRC = '/src/assets/images/desk_topdown_view_1797706239963.jpg';
+export const DESK_IMAGE_SRC = '/src/assets/images/desk_topdown_view_1797706239963.avif';
 export const DESK_NATURAL_WIDTH = 1408;
 export const DESK_NATURAL_HEIGHT = 768;
 
@@ -97,7 +97,7 @@ export const DESK_ITEMS = [
   },
 ];
 
-export const UNEXPOSED_REEL_IMAGE_SRC = '/src/assets/images/unexposed_reel_macro_1797706239128.jpg';
+export const UNEXPOSED_REEL_IMAGE_SRC = '/src/assets/images/unexposed_reel_macro_1797706239128.avif';
 
 export const DIRECTOR_SLATE_DATA = {
   production: 'AG STUDIO',
@@ -167,7 +167,7 @@ export const PHOTO_ALBUM_SPREADS = [
       description: 'First hackathon in August 2025 — internal college rounds at Heritage for Smart India Hackathon.',
       photos: [
         {
-          src: '/src/assets/images/album_hackathon_bench_1797705403282.jpg',
+          src: '/src/assets/images/album_hackathon_bench_1797705403282.avif',
           alt: 'Late-night hackathon desk with glowing laptop, brass trophy cup, breadboard wires, and coffee mug',
           tilt: -2.2,
           objectPosition: '46% 78%',
@@ -175,7 +175,7 @@ export const PHOTO_ALBUM_SPREADS = [
           tapeVariant: 'diagonal-a',
         },
         {
-          src: '/src/assets/images/album_midnight_desk_1797705404067.jpg',
+          src: '/src/assets/images/album_midnight_desk_1797705404067.avif',
           alt: 'Late-night wooden desk with analog camera, steaming chai, headphones, and open sketchbook',
           tilt: 2.0,
           objectPosition: '50% 56%',
@@ -196,7 +196,7 @@ export const PHOTO_ALBUM_SPREADS = [
       description: 'Wet tram rails and amber lamps rolling past after evening rain.',
       photos: [
         {
-          src: '/src/assets/images/album_kolkata_dusk_1797705401943.jpg',
+          src: '/src/assets/images/album_kolkata_dusk_1797705401943.avif',
           alt: 'Vintage yellow taxi crossing wet tram tracks in Kolkata at golden dusk',
           tilt: 1.6,
           objectPosition: '50% 50%',
@@ -221,7 +221,7 @@ export const PHOTO_ALBUM_SPREADS = [
       description: 'Volcanic rocks, a distant lighthouse, and a quiet reset between semesters.',
       photos: [
         {
-          src: '/src/assets/images/album_coastal_horizon_1797705403851.jpg',
+          src: '/src/assets/images/album_coastal_horizon_1797705403851.avif',
           alt: 'Moody blue-hour coastline in Goa with dark volcanic rocks and a distant lit lighthouse',
           tilt: -1.8,
           objectPosition: '50% 54%',
@@ -247,7 +247,7 @@ export const PHOTO_ALBUM_SPREADS = [
       description: 'First light breaking over the misty foothills before the mountain road woke up.',
       photos: [
         {
-          src: '/src/assets/images/album_himalayan_dawn_1797705404070.jpg',
+          src: '/src/assets/images/album_himalayan_dawn_1797705404070.avif',
           alt: 'Misty winding mountain road in the Darjeeling foothills at sunrise',
           tilt: 1.7,
           objectPosition: '50% 50%',
@@ -272,7 +272,7 @@ export const PHOTO_ALBUM_SPREADS = [
       description: 'No deadlines — just warm chai, film grain, and loose hardware sketches.',
       photos: [
         {
-          src: '/src/assets/images/album_midnight_desk_1797705404067.jpg',
+          src: '/src/assets/images/album_midnight_desk_1797705404067.avif',
           alt: 'Late-night wooden desk with analog camera, steaming chai, headphones, and open sketchbook',
           tilt: -1.6,
           objectPosition: '50% 56%',
@@ -280,7 +280,7 @@ export const PHOTO_ALBUM_SPREADS = [
           tapeVariant: 'top-center',
         },
         {
-          src: '/src/assets/images/album_hackathon_bench_1797705403282.jpg',
+          src: '/src/assets/images/album_hackathon_bench_1797705403282.avif',
           alt: 'Hardware bench with microcontroller wiring and glowing monitor',
           tilt: 2.2,
           objectPosition: '50% 60%',
@@ -315,7 +315,7 @@ export const PHOTO_ALBUM_SPREADS = [
   },
 ];
 
-export const ENLARGER_EASEL_IMAGE_SRC = '/src/assets/images/enlarger_easel_topdown_1797750662367.jpg';
+export const ENLARGER_EASEL_IMAGE_SRC = '/src/assets/images/enlarger_easel_topdown_1797750662367.avif';
 
 /**
  * Pure craft & discipline plates exposed directly onto the photographic fiber

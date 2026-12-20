@@ -1,7 +1,5 @@
-export { AudioPlayer } from './AudioPlayer/AudioPlayer';
 export { AvailabilityStatus } from './AvailabilityStatus/AvailabilityStatus';
 export { Character } from './Character/Character';
-export { EnergyRing } from './EnergyRing/EnergyRing';
 export { HeroBackground } from './HeroBackground/HeroBackground';
 export { HeroIntro } from './HeroIntro/HeroIntro';
 export { HeroNameTypography } from './HeroNameTypography/HeroNameTypography';
@@ -14,3 +12,4 @@ export { AboutSection } from './AboutSection/AboutSection';
 export { ContactTransition } from './ContactSection/ContactTransition';
 export { ContactSection } from './ContactSection/ContactSection';
 export { OpeningReelPreloader } from './OpeningReelPreloader/OpeningReelPreloader';
+export { AmbientSoundtrack } from './AmbientSoundtrack/AmbientSoundtrack';

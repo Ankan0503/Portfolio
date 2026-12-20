@@ -15,6 +15,7 @@ import {
 } from 'framer-motion';
 import { HeroScrollProvider } from './context/HeroScrollContext';
 import {
+  AmbientSoundtrack,
   AvailabilityStatus,
   Character,
   HeroBackground,
@@ -70,6 +71,7 @@ function PortalMote({ mote, progress }) {
 export default function App() {
   const [activeSection, setActiveSection] = useState('HOME');
   const [isWorkActive, setIsWorkActive] = useState(false);
+  const [homeReady, setHomeReady] = useState(false);
 
   const stageRef = useRef(null);
   const heroMorphRef = useRef(null);
@@ -216,7 +218,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <OpeningReelPreloader />
+      <OpeningReelPreloader onReveal={() => setHomeReady(true)} />
+      <AmbientSoundtrack isActive={homeReady} />
       <div ref={stageRef} className="portfolio-cinema-stage">
         <div ref={heroMorphRef} className="portfolio-morph-sentinel" aria-hidden="true" />
         <div id="home" className="portfolio-cinema-anchor portfolio-cinema-anchor--home" />
