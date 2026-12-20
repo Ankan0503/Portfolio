@@ -9,7 +9,6 @@ import {
   Send,
 } from 'lucide-react';
 import {
-  CONTACT_EMAIL,
   EMAIL_URL,
   GITHUB_URL,
   GMAIL_COMPOSE_URL,
@@ -72,6 +71,9 @@ export function ContactSection({ sectionRef, onBackToTop }) {
   const [name, setName] = useState('');
   const [replyEmail, setReplyEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [sendStatus, setSendStatus] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
+  const [statusMessage, setStatusMessage] = useState('');
 
   useEffect(() => {
     const id = window.setInterval(() => setClock(formatKolkataClock()), 30000);
@@ -110,24 +112,6 @@ export function ContactSection({ sectionRef, onBackToTop }) {
     }
   }, [isFlipped, isOpen]);
 
-  const buildMailtoHref = useCallback(() => {
-    const subject = name.trim()
-      ? `Note from ${name.trim()}`
-      : 'Hello Ankan';
-    const bodyParts = [];
-    if (message.trim()) bodyParts.push(message.trim());
-    if (name.trim() || replyEmail.trim()) {
-      bodyParts.push(
-        `\n— ${name.trim() || 'Visitor'}${replyEmail.trim() ? ` (${replyEmail.trim()})` : ''}`,
-      );
-    }
-    const qs = new URLSearchParams({
-      subject,
-      body: bodyParts.join('\n'),
-    });
-    return `mailto:${CONTACT_EMAIL}?${qs.toString()}`;
-  }, [message, name, replyEmail]);
-
   const buildGmailHref = useCallback(() => {
     const subject = name.trim()
       ? `Note from ${name.trim()}`
@@ -143,23 +127,68 @@ export function ContactSection({ sectionRef, onBackToTop }) {
     return `${GMAIL_COMPOSE_URL}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }, [message, name, replyEmail]);
 
-  const handleStampAndSend = useCallback(
-    (e) => {
-      e.preventDefault();
-      playEnlargerShutter();
-      setIsOpen(false);
-      setIsFlipped(false);
-      setIsDispatched(true);
-      setStampSignal((n) => n + 1);
+  const clearFeedback = useCallback(() => {
+    if (sendStatus !== 'idle') {
+      setSendStatus('idle');
+      setStatusMessage('');
+    }
+  }, [sendStatus]);
 
-      const href = buildMailtoHref();
-      window.setTimeout(() => {
-        const a = document.createElement('a');
-        a.href = href;
-        a.click();
-      }, 620);
+  const handleStampAndSend = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (sendStatus === 'sending') return;
+
+      const trimmedEmail = replyEmail.trim();
+      const trimmedMsg = message.trim();
+      if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        setSendStatus('error');
+        setStatusMessage('Please enter a valid reply email address.');
+        return;
+      }
+      if (trimmedMsg.length < 2) {
+        setSendStatus('error');
+        setStatusMessage('Please write a short message before sending.');
+        return;
+      }
+
+      setSendStatus('sending');
+      setStatusMessage('');
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: trimmedEmail,
+            message: trimmedMsg,
+            website,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          setSendStatus('error');
+          setStatusMessage(
+            data?.error || 'Could not send right now. Please try Open in Gmail beside this button.',
+          );
+          return;
+        }
+
+        playEnlargerShutter();
+        setIsOpen(false);
+        setIsFlipped(false);
+        setIsDispatched(true);
+        setStampSignal((n) => n + 1);
+        setSendStatus('sent');
+        setStatusMessage('Delivered straight to Ankan’s inbox. Thanks for writing.');
+      } catch {
+        setSendStatus('error');
+        setStatusMessage('Network error while sending. Please try Open in Gmail beside this button.');
+      }
     },
-    [buildMailtoHref],
+    [message, name, replyEmail, sendStatus, website],
   );
 
   return (
@@ -233,16 +262,30 @@ export function ContactSection({ sectionRef, onBackToTop }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            className="contact-honeypot"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
+
           <div className="contact-note-strip__row">
             <label className="contact-field">
               <span>Your name</span>
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearFeedback();
+                }}
                 placeholder="Jane Doe"
                 autoComplete="name"
-                maxLength={60}
+                maxLength={80}
               />
             </label>
 
@@ -251,10 +294,14 @@ export function ContactSection({ sectionRef, onBackToTop }) {
               <input
                 type="email"
                 value={replyEmail}
-                onChange={(e) => setReplyEmail(e.target.value)}
+                onChange={(e) => {
+                  setReplyEmail(e.target.value);
+                  clearFeedback();
+                }}
                 placeholder="you@company.com"
                 autoComplete="email"
-                maxLength={90}
+                maxLength={120}
+                required
               />
             </label>
           </div>
@@ -264,16 +311,30 @@ export function ContactSection({ sectionRef, onBackToTop }) {
             <textarea
               rows={2}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                clearFeedback();
+              }}
               placeholder="Hi Ankan, wanted to reach out about…"
-              maxLength={420}
+              maxLength={2000}
+              required
             />
           </label>
 
           <div className="contact-note-strip__actions">
-            <button type="submit" className="contact-send-btn">
+            <button
+              type="submit"
+              className="contact-send-btn"
+              disabled={sendStatus === 'sending'}
+            >
               <Send size={14} strokeWidth={1.9} />
-              <span>{isDispatched ? 'Stamp & resend' : 'Stamp & open email'}</span>
+              <span>
+                {sendStatus === 'sending'
+                  ? 'Sending…'
+                  : sendStatus === 'sent'
+                    ? 'Sent — send another'
+                    : 'Stamp & send'}
+              </span>
             </button>
             <a
               href={buildGmailHref()}
@@ -293,6 +354,16 @@ export function ContactSection({ sectionRef, onBackToTop }) {
               <ArrowUpRight size={13} strokeWidth={1.8} />
             </a>
           </div>
+
+          {statusMessage && (
+            <p
+              className={`contact-send-status contact-send-status--${sendStatus}`}
+              role="status"
+              aria-live="polite"
+            >
+              {statusMessage}
+            </p>
+          )}
         </motion.form>
       )}
 
