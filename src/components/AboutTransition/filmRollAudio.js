@@ -556,3 +556,102 @@ export function playRelayTripClick(isTripped = true) {
   osc.stop(now + 0.064);
 }
 
+/**
+ * Returns whether the Web Audio context is currently running (unlocked by gesture).
+ */
+export function isFilmAudioRunning() {
+  return Boolean(audioCtx && audioCtx.state === 'running');
+}
+
+/**
+ * Explicitly unlock Web Audio from a user click/tap (e.g. "Tap for reel sound").
+ * Resolves to true when audio is live.
+ */
+export async function unlockFilmAudio() {
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+  if (ctx.state === 'suspended') {
+    try {
+      await ctx.resume();
+    } catch {
+      return false;
+    }
+  }
+  return ctx.state === 'running';
+}
+
+/**
+ * Cinematic 35mm reel-change sound for the multilingual opening preloader.
+ * - slow mode (intensity ~ 0.35): stately film-gate advance thump + soft shutter sweep
+ * - fast mode (intensity ~ 0.7..1.0): crisp rapid-fire celluloid snap & frame clack
+ */
+export function playReelChangeSound(intensity = 0.45, muted = false) {
+  if (muted) return;
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const buf = getNoiseBuffer(ctx);
+  const k = Math.max(0.2, Math.min(1, intensity));
+  const isFast = k >= 0.65;
+
+  // 1. Crisp mechanical projector claw / frame-change click
+  const click = ctx.createBufferSource();
+  click.buffer = buf;
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime((isFast ? 2150 : 1480) + k * 900 + (Math.random() - 0.5) * 320, now);
+  bp.Q.setValueAtTime(isFast ? 3.8 : 2.2, now);
+
+  const cg = ctx.createGain();
+  const peak = isFast ? 0.14 + k * 0.06 : 0.12;
+  cg.gain.setValueAtTime(0.0001, now);
+  cg.gain.exponentialRampToValueAtTime(peak, now + 0.002);
+  cg.gain.exponentialRampToValueAtTime(0.0001, now + (isFast ? 0.022 : 0.048));
+
+  click.connect(bp);
+  bp.connect(cg);
+  cg.connect(ctx.destination);
+  click.start(now);
+  click.stop(now + (isFast ? 0.028 : 0.056));
+
+  // 2. Warm analog shutter/reel advance body
+  const osc = ctx.createOscillator();
+  osc.type = isFast ? 'triangle' : 'sine';
+  osc.frequency.setValueAtTime(isFast ? 210 + k * 140 : 138, now);
+  osc.frequency.exponentialRampToValueAtTime(isFast ? 72 : 58, now + (isFast ? 0.024 : 0.078));
+
+  const og = ctx.createGain();
+  og.gain.setValueAtTime(0.0001, now);
+  og.gain.exponentialRampToValueAtTime(isFast ? 0.08 : 0.11, now + 0.004);
+  og.gain.exponentialRampToValueAtTime(0.0001, now + (isFast ? 0.028 : 0.095));
+
+  osc.connect(og);
+  og.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + (isFast ? 0.032 : 0.105));
+
+  // 3. Stately acetate slide tail on slow reel changes only (keeps fast sprint crisp)
+  if (!isFast) {
+    const slide = ctx.createBufferSource();
+    slide.buffer = buf;
+
+    const sbp = ctx.createBiquadFilter();
+    sbp.type = 'bandpass';
+    sbp.frequency.setValueAtTime(680, now + 0.012);
+    sbp.frequency.exponentialRampToValueAtTime(1650, now + 0.11);
+    sbp.Q.setValueAtTime(1.1, now + 0.012);
+
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.0001, now + 0.012);
+    sg.gain.linearRampToValueAtTime(0.038, now + 0.042);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+    slide.connect(sbp);
+    sbp.connect(sg);
+    sg.connect(ctx.destination);
+    slide.start(now + 0.012);
+    slide.stop(now + 0.175);
+  }
+}

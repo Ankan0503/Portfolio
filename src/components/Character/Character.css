@@ -11,6 +11,14 @@
   will-change: transform, opacity;
 }
 
+.hero-character-depth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
+
 .hero-character {
   position: absolute;
   left: 50%;
@@ -33,4 +41,25 @@
     drop-shadow(0 -4px 18px rgba(242, 184, 114, 0.28))
     drop-shadow(0 0 36px rgba(212, 132, 54, 0.2))
     drop-shadow(0 12px 48px rgba(9, 8, 7, 0.55));
+}
+
+@media (pointer: coarse) {
+  .hero-character-depth {
+    animation: heroPortraitBreath 7.5s ease-in-out infinite;
+  }
+}
+
+@keyframes heroPortraitBreath {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) scale(1.008);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-character-depth {
+    animation: none;
+  }
 }

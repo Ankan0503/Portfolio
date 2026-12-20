@@ -1,16 +1,17 @@
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
+import { useHeroParallax } from '../../context/HeroParallaxContext';
 import './HeroNameTypography.css';
 
 function EditorialWord({ text, variant }) {
   return (
     <div className={`hero-name__word hero-name__word--${variant}`}>
-      {/* Subtle 4–6px extrusion (#29202E) & restrained violet depth shadow */}
+      {/* Soft grounded warm-obsidian depth shadow */}
       <span className="hero-name__extrusion" aria-hidden="true">
         {text}
       </span>
 
-      {/* Clean, bright warm ivory front surface (#F5F1E8 -> #DCD2C5) */}
+      {/* Warm ivory / italic amber title face */}
       <span className="hero-name__face" aria-hidden="true">
         {text}
       </span>
@@ -20,9 +21,9 @@ function EditorialWord({ text, variant }) {
 
 /**
  * Reusable HeroNameTypography component.
- * Renders "ANKAN" (upper-left, layered behind character) and "GIRI" (lower-right,
- * layered in the foreground across the character's T-shirt) with smooth upward
- * parallax during scroll transition.
+ * Renders "Ankan" (upper-left, layered behind character) and "Giri" (lower-right,
+ * layered in the foreground across the character) with multi-plane 2.5D pointer
+ * parallax and smooth scroll exit.
  */
 export function HeroNameTypography({
   firstName = 'Ankan',
@@ -35,6 +36,7 @@ export function HeroNameTypography({
   const layerClass = part === 'last' ? 'hero-name--foreground' : '';
 
   const heroScroll = useHeroScroll();
+  const { px, py } = useHeroParallax();
   const fallback = useMotionValue(0);
   const progress = heroScroll ?? fallback;
 
@@ -43,6 +45,10 @@ export function HeroNameTypography({
   const scale = useTransform(progress, [0, 0.52], [1, isForeground ? 1.04 : 0.96]);
   const opacity = useTransform(progress, [0.06, isForeground ? 0.48 : 0.42], [1, 0]);
 
+  // Distinct plane separation: Ankan sits behind portrait, Giri floats ahead
+  const depthX = useTransform(px, [-1, 1], isForeground ? [-22, 22] : [11, -11]);
+  const depthY = useTransform(py, [-1, 1], isForeground ? [-10, 10] : [7, -7]);
+
   return (
     <motion.section
       className={`hero-name ${layerClass} ${className}`.trim()}
@@ -50,26 +56,31 @@ export function HeroNameTypography({
       aria-label={showFirst ? `${firstName} ${lastName}` : undefined}
       aria-hidden={!showFirst ? true : undefined}
     >
-      {showFirst && (
-        <h1 className="hero-name__sr-only">
-          {firstName} {lastName}
-        </h1>
-      )}
+      <motion.div
+        className="hero-name__depth"
+        style={{ x: depthX, y: depthY }}
+      >
+        {showFirst && (
+          <h1 className="hero-name__sr-only">
+            {firstName} {lastName}
+          </h1>
+        )}
 
-      {showFirst && (
-        <div className="hero-name__slot hero-name__slot--first">
-          <EditorialWord text={firstName} variant="first" />
-        </div>
-      )}
+        {showFirst && (
+          <div className="hero-name__slot hero-name__slot--first">
+            <EditorialWord text={firstName} variant="first" />
+          </div>
+        )}
 
-      {showLast && (
-        <div className="hero-name__slot hero-name__slot--last">
-          <span className="hero-name__mobile-spacer" aria-hidden="true">
-            {firstName}
-          </span>
-          <EditorialWord text={lastName} variant="last" />
-        </div>
-      )}
+        {showLast && (
+          <div className="hero-name__slot hero-name__slot--last">
+            <span className="hero-name__mobile-spacer" aria-hidden="true">
+              {firstName}
+            </span>
+            <EditorialWord text={lastName} variant="last" />
+          </div>
+        )}
+      </motion.div>
     </motion.section>
   );
 }

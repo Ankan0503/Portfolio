@@ -1,4 +1,5 @@
 import { motion, useTransform } from 'framer-motion';
+import { useHeroParallax } from '../../context/HeroParallaxContext';
 
 const CX = 500;
 const CY = 500;
@@ -77,9 +78,16 @@ const IRIS_BLADES = Array.from({ length: 8 }, (_, i) => {
  * Anchors the hero portrait in the portfolio's analog 35mm cinema aesthetic.
  */
 export function ApertureLensRing({ scrollProgress }) {
-  // Subtle optical focus-pull rotation tied directly to scroll
-  const dialRotate = useTransform(scrollProgress, [0, 0.72], [0, 34]);
-  const irisRotate = useTransform(scrollProgress, [0, 0.72], [0, -22]);
+  const { px } = useHeroParallax();
+  // Subtle optical focus-pull rotation combining scroll and pointer gaze
+  const dialRotate = useTransform(
+    [scrollProgress, px],
+    ([s, x]) => s * 47 + x * 4.5
+  );
+  const irisRotate = useTransform(
+    [scrollProgress, px],
+    ([s, x]) => s * -30 - x * 7.5
+  );
 
   return (
     <div className="hero-lens-ring" aria-hidden="true">

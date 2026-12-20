@@ -18,6 +18,13 @@
   z-index: 13;
 }
 
+.hero-name__depth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .hero-name__sr-only {
   position: absolute;
   width: 1px;

@@ -1,7 +1,23 @@
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
+import { HeroParallaxProvider, useHeroParallax } from '../../context/HeroParallaxContext';
 import { ApertureLensRing } from './ApertureLensRing';
 import { OldFilmOverlay } from './OldFilmOverlay';
+
+function HaloDepthLayer({ scrollProgress }) {
+  const { px, py } = useHeroParallax();
+  const x = useTransform(px, [-1, 1], [18, -18]);
+  const y = useTransform(py, [-1, 1], [12, -12]);
+
+  return (
+    <motion.div
+      className="hero-bg__halo"
+      style={{ x, y }}
+    >
+      <ApertureLensRing scrollProgress={scrollProgress} />
+    </motion.div>
+  );
+}
 
 /**
  * Reusable Phase 1 HeroBackground component.
@@ -28,6 +44,7 @@ export function HeroBackground({ children, className = '' }) {
   const cornerScale = useTransform(progress, [0, 0.2], [1, 1.15]);
 
   return (
+    <HeroParallaxProvider>
     <main className={`hero-bg ${className}`.trim()} aria-label="Hero atmospheric canvas">
       {/* Layer 1: Near-black upper-dominant base */}
       <motion.div
@@ -66,9 +83,7 @@ export function HeroBackground({ children, className = '' }) {
         }}
         aria-hidden="true"
       >
-        <div className="hero-bg__halo">
-          <ApertureLensRing scrollProgress={progress} />
-        </div>
+        <HaloDepthLayer scrollProgress={progress} />
       </motion.div>
 
       {/* Subtle 35mm film grain matching Work, About & Contact */}
@@ -127,6 +142,7 @@ export function HeroBackground({ children, className = '' }) {
 
       {children}
     </main>
+    </HeroParallaxProvider>
   );
 }
 

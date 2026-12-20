@@ -13,3 +13,4 @@ export { AboutTransition } from './AboutTransition/AboutTransition';
 export { AboutSection } from './AboutSection/AboutSection';
 export { ContactTransition } from './ContactSection/ContactTransition';
 export { ContactSection } from './ContactSection/ContactSection';
+export { OpeningReelPreloader } from './OpeningReelPreloader/OpeningReelPreloader';

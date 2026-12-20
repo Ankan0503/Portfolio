@@ -21,6 +21,7 @@ import {
   HeroIntro,
   HeroNameTypography,
   Navbar,
+  OpeningReelPreloader,
   ScrollIndicator,
   SocialLinks,
   AboutSection,
@@ -215,6 +216,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <OpeningReelPreloader />
       <div ref={stageRef} className="portfolio-cinema-stage">
         <div ref={heroMorphRef} className="portfolio-morph-sentinel" aria-hidden="true" />
         <div id="home" className="portfolio-cinema-anchor portfolio-cinema-anchor--home" />
