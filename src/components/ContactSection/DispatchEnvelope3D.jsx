@@ -273,6 +273,7 @@ export function DispatchEnvelope3D({
   hasEntered = true,
   noteData,
   onToggleInteract,
+  onStampImpact,
   prefersReduced = false,
 }) {
   const mountRef = useRef(null);
@@ -285,13 +286,14 @@ export function DispatchEnvelope3D({
     prefersReduced,
   });
   const onToggleRef = useRef(onToggleInteract);
+  const onStampImpactRef = useRef(onStampImpact);
   const requestRenderRef = useRef(() => {});
   const textureApiRef = useRef({
     setDispatched: () => {},
     updateLetter: () => {},
   });
   const noteDataRef = useRef(noteData);
-  const stampAnimRef = useRef({ active: false, t: 0 });
+  const stampAnimRef = useRef({ pending: false, active: false, inked: false, t: 0 });
   const lastStampSignalRef = useRef(stampSignal);
 
   useEffect(() => {
@@ -299,16 +301,26 @@ export function DispatchEnvelope3D({
   }, [onToggleInteract]);
 
   useEffect(() => {
+    onStampImpactRef.current = onStampImpact;
+  }, [onStampImpact]);
+
+  useEffect(() => {
     stateRef.current.isOpen = isOpen;
     stateRef.current.isFlipped = isFlipped;
     stateRef.current.hasEntered = hasEntered;
     stateRef.current.prefersReduced = prefersReduced;
+    if (isOpen || isFlipped) {
+      stampAnimRef.current.pending = false;
+    }
     requestRenderRef.current();
   }, [hasEntered, isFlipped, isOpen, prefersReduced]);
 
   useEffect(() => {
     stateRef.current.isDispatched = isDispatched;
-    textureApiRef.current.setDispatched(isDispatched);
+    // Wait to reveal the DISPATCHED ink mark until the hand stamp physically presses down
+    if (!stampAnimRef.current.pending && !stampAnimRef.current.active) {
+      textureApiRef.current.setDispatched(isDispatched);
+    }
     requestRenderRef.current();
   }, [isDispatched]);
 
@@ -321,7 +333,8 @@ export function DispatchEnvelope3D({
   useEffect(() => {
     if (stampSignal !== lastStampSignalRef.current) {
       lastStampSignalRef.current = stampSignal;
-      stampAnimRef.current = { active: true, t: 0 };
+      stampAnimRef.current = { pending: true, active: false, inked: false, t: 0 };
+      textureApiRef.current.setDispatched(false);
       requestRenderRef.current();
     }
   }, [stampSignal]);
@@ -859,13 +872,27 @@ export function DispatchEnvelope3D({
 
         // Current physical completion gates for strict zero-collision choreography
         const flapFullyOpen = anim.flapAngle >= Math.PI * 0.96;
-        const flapFullyClosed = anim.flapAngle <= 0.16;
-        const cardFullyInside = anim.cardLift <= 0.08;
+        const flapFullyClosed = anim.flapAngle <= 0.1;
+        const cardFullyInside = anim.cardLift <= 0.05;
         const yawOffset = anim.dragYaw + anim.hoverX * 0.16;
         const turnedToBack = Math.abs(anim.yaw - (Math.PI + yawOffset)) < 0.34;
+        const frontTargetYaw = -0.08 + yawOffset;
+        const frontTargetPitch = Math.max(
+          -0.55,
+          Math.min(0.45, -0.08 + anim.dragPitch + anim.hoverY * 0.1),
+        );
+        const envelopeFullyFront =
+          !st.isOpen &&
+          !st.isFlipped &&
+          cardFullyInside &&
+          flapFullyClosed &&
+          Math.abs(anim.yaw - frontTargetYaw) < 0.045 &&
+          Math.abs(anim.pitch - frontTargetPitch) < 0.045 &&
+          Math.abs(anim.heroY - 0.14) < 0.03 &&
+          Math.abs(anim.arrivalRoll) < 0.02;
 
         // Step order when opening:  turn to back  ->  open flap fully  ->  slide letter card out
-        // Step order when closing:  tuck card inside  ->  fold flap shut  ->  turn back to front
+        // Step order when closing:  tuck card inside  ->  fold flap shut  ->  turn back to front  ->  hand stamp!
         const canFlipBack = st.isFlipped || st.isOpen;
         const desiredBaseYaw = canFlipBack
           ? Math.PI
@@ -944,6 +971,13 @@ export function DispatchEnvelope3D({
         waxSeal.visible = sealScale > 0.02;
         waxSeal.scale.setScalar(sealScale);
 
+        // Begin the hand stamp ONLY after the envelope is closed & fully rotated to the front
+        if (stampAnimRef.current.pending && envelopeFullyFront) {
+          stampAnimRef.current.pending = false;
+          stampAnimRef.current.active = true;
+          stampAnimRef.current.t = 0;
+        }
+
         // Brass & walnut hand postmark stamp press animation on the exact DISPATCHED spot
         let stampMoving = false;
         if (stampAnimRef.current.active) {
@@ -964,6 +998,11 @@ export function DispatchEnvelope3D({
             const press = Math.sin(k * Math.PI);
             handStamp.position.set(-1.04, 0.02 - press * 0.14, 0.52 - press * 0.3);
             handStamp.rotation.x = 1.15 * press;
+            if (!stampAnimRef.current.inked && p >= 0.46) {
+              stampAnimRef.current.inked = true;
+              textureApiRef.current.setDispatched(true);
+              onStampImpactRef.current?.();
+            }
           } else {
             const k = (p - 0.56) / 0.44;
             const e = k * k * (3 - 2 * k);
@@ -984,6 +1023,7 @@ export function DispatchEnvelope3D({
         renderer.render(scene, camera);
 
         const pendingGate =
+          stampAnimRef.current.pending ||
           (st.isOpen && (!turnedToBack || !flapFullyOpen || anim.cardLift < 1.87)) ||
           (!st.isOpen && (!cardFullyInside || !flapFullyClosed));
 

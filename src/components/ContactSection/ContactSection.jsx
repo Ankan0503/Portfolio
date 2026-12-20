@@ -176,7 +176,7 @@ export function ContactSection({ sectionRef, onBackToTop }) {
           return;
         }
 
-        playEnlargerShutter();
+        playFilmStripRustle();
         setIsOpen(false);
         setIsFlipped(false);
         setIsDispatched(true);
@@ -229,6 +229,7 @@ export function ContactSection({ sectionRef, onBackToTop }) {
           hasEntered={hasEntered}
           noteData={{ name, email: replyEmail, message }}
           onToggleInteract={handleEnvelopeClick}
+          onStampImpact={playEnlargerShutter}
           prefersReduced={Boolean(prefersReduced)}
         />
       </div>
@@ -342,7 +343,7 @@ export function ContactSection({ sectionRef, onBackToTop }) {
               rel="noreferrer"
               className="contact-gmail-link"
               onClick={() => {
-                playEnlargerShutter();
+                playFilmStripRustle();
                 setIsOpen(false);
                 setIsFlipped(false);
                 setIsDispatched(true);
