@@ -14,7 +14,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(56px, 7vh, 84px) clamp(18px, 4vw, 48px) clamp(24px, 4vh, 38px);
+  gap: clamp(8px, 1.8svh, 16px);
+  padding:
+    clamp(68px, 8svh, 92px)
+    max(clamp(16px, 4vw, 48px), env(safe-area-inset-right))
+    max(clamp(22px, 3.6svh, 38px), env(safe-area-inset-bottom))
+    max(clamp(16px, 4vw, 48px), env(safe-area-inset-left));
   background: #090807;
   color: #f4ebe0;
   font-family: 'DM Sans', sans-serif;
@@ -73,7 +78,7 @@
   margin: 8px 0 6px;
   font-family: 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(2.85rem, 6.2vw, 4.9rem);
+  font-size: clamp(2.35rem, 6.4vw, 4.9rem);
   line-height: 0.96;
   letter-spacing: -0.02em;
   color: #faf3e8;
@@ -88,10 +93,12 @@
 }
 
 .contact-masthead__sub {
-  margin: 0;
-  font-size: clamp(13px, 1.35vw, 15px);
+  margin: 0 auto;
+  max-width: 44ch;
+  font-size: clamp(13px, 1.4vw, 15px);
   color: rgba(244, 235, 224, 0.68);
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 /* Unobstructed central 3D canvas stage */
@@ -100,8 +107,8 @@
   z-index: 2;
   width: 100%;
   max-width: 1180px;
-  height: clamp(360px, 56vh, 560px);
-  margin: 4px auto 8px;
+  height: clamp(320px, 52svh, 540px);
+  margin: 2px auto 6px;
 }
 
 .dispatch-3d {
@@ -364,16 +371,110 @@
   text-align: center;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .contact-stage {
-    height: clamp(270px, 40vh, 360px);
+    height: clamp(290px, 46svh, 430px);
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-reel {
+    padding-top: max(66px, env(safe-area-inset-top));
+    gap: 12px;
+  }
+
+  .contact-masthead {
+    max-width: 100%;
+    padding: 0 4px;
+  }
+
+  .contact-stage {
+    height: clamp(260px, 40svh, 360px);
+    width: calc(100% + 24px);
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+
+  .contact-note-strip {
+    padding: 16px;
+    margin-top: 8px;
   }
 
   .contact-note-strip__row {
     grid-template-columns: 1fr;
   }
 
+  /* 16px prevents automatic iOS Safari viewport zoom on input focus */
+  .contact-field input,
+  .contact-field textarea {
+    font-size: 16px;
+    padding: 11px 12px;
+  }
+
+  .contact-note-strip__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .contact-send-btn,
+  .contact-gmail-link {
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .contact-credits {
+    margin-top: 14px;
+    padding-top: 16px;
+  }
+
   .contact-credits__links {
-    gap: 8px 16px;
+    gap: 4px 14px;
+  }
+
+  .contact-credits__links a,
+  .contact-credits__top {
+    min-height: 36px;
+    font-size: 13px;
+  }
+
+  .contact-credits__reel-line {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 400px) {
+  .contact-stage {
+    height: clamp(235px, 36svh, 300px);
+  }
+
+  .contact-dock__btn {
+    width: 100%;
+    max-width: 240px;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 600px) {
+  .contact-reel {
+    padding-top: 60px;
+    padding-bottom: 18px;
+    gap: 6px;
+  }
+
+  .contact-masthead__title {
+    font-size: clamp(2.15rem, 4.6vw, 3.2rem);
+    margin: 4px 0 4px;
+  }
+
+  .contact-stage {
+    height: clamp(245px, 48svh, 350px);
+  }
+
+  .contact-credits {
+    margin-top: 10px;
+    padding-top: 12px;
+    gap: 8px;
   }
 }

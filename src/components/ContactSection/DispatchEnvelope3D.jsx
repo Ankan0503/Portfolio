@@ -800,6 +800,9 @@ export function DispatchEnvelope3D({
       arrivalPitch: stateRef.current.hasEntered || stateRef.current.prefersReduced ? 0 : -0.16,
       baseCamZ: 6.45,
       baseCamY: 2.25,
+      openCamZ: 9.9,
+      openCamY: 2.67,
+      sizedOnce: false,
       dragging: false,
       moved: false,
       downX: 0,
@@ -897,9 +900,9 @@ export function DispatchEnvelope3D({
 
         // Camera glides smoothly upward & out once the letter actually starts rising
         const showOpenFrame = st.isOpen && (flapFullyOpen || anim.cardLift > 0.05);
-        const targetCamZ = showOpenFrame ? anim.baseCamZ + 3.45 : anim.baseCamZ;
-        const targetCamY = showOpenFrame ? anim.baseCamY + 0.42 : anim.baseCamY;
-        const targetLookY = showOpenFrame ? 0.62 : 0.08;
+        const targetCamZ = showOpenFrame ? anim.openCamZ : anim.baseCamZ;
+        const targetCamY = showOpenFrame ? anim.openCamY : anim.baseCamY;
+        const targetLookY = showOpenFrame ? 0.68 : 0.08;
         // Smoothly glide down & settle onto the leather blotter when Contact enters view
         const settledIn = st.hasEntered || st.prefersReduced;
         const targetHeroY = !settledIn ? 0.92 : showOpenFrame ? -0.22 : 0.14;
@@ -1029,7 +1032,9 @@ export function DispatchEnvelope3D({
       anim.downY = e.clientY;
       anim.startDragYaw = anim.dragYaw;
       anim.startDragPitch = anim.dragPitch;
-      el.setPointerCapture?.(e.pointerId);
+      if (e.pointerType === 'mouse') {
+        el.setPointerCapture?.(e.pointerId);
+      }
     };
 
     const onPointerMove = (e) => {
@@ -1041,6 +1046,11 @@ export function DispatchEnvelope3D({
       if (anim.dragging) {
         const dx = e.clientX - anim.downX;
         const dy = e.clientY - anim.downY;
+        // Let vertical touch swipes scroll the page naturally
+        if (e.pointerType !== 'mouse' && !anim.moved && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          anim.dragging = false;
+          return;
+        }
         if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
           anim.moved = true;
         }
@@ -1053,7 +1063,9 @@ export function DispatchEnvelope3D({
     const onPointerUp = (e) => {
       if (!anim.dragging) return;
       anim.dragging = false;
-      el.releasePointerCapture?.(e.pointerId);
+      if (e.pointerType === 'mouse') {
+        el.releasePointerCapture?.(e.pointerId);
+      }
 
       if (!anim.moved) {
         const rect = el.getBoundingClientRect();
@@ -1085,11 +1097,29 @@ export function DispatchEnvelope3D({
 
     const handleResize = () => {
       if (disposed || !mount) return;
-      const w = Math.max(260, mount.clientWidth || 720);
-      const h = Math.max(240, mount.clientHeight || 420);
-      camera.aspect = w / h;
-      anim.baseCamZ = w < 520 ? 8.8 : w < 820 ? 7.4 : 6.45;
-      anim.baseCamY = w < 520 ? 2.55 : 2.25;
+      const w = Math.max(240, mount.clientWidth || 720);
+      const h = Math.max(220, mount.clientHeight || 420);
+      const aspect = w / h;
+      camera.aspect = aspect;
+
+      // Exact FOV framing so the envelope + pen + stamp AND lifted letter fit cleanly on every screen
+      const halfTanV = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const closedNeedW = (w < 540 ? 4.95 : 5.75) * 0.5 / (halfTanV * aspect);
+      const closedNeedH = 3.15 * 0.5 / halfTanV;
+      anim.baseCamZ = Math.max(6.45, Math.min(13.8, Math.max(closedNeedW, closedNeedH) * 1.06));
+      anim.baseCamY = anim.baseCamZ * 0.34;
+
+      const openNeedW = 4.45 * 0.5 / (halfTanV * aspect);
+      const openNeedH = 5.15 * 0.5 / halfTanV;
+      anim.openCamZ = Math.max(anim.baseCamZ + 2.4, Math.min(16.2, Math.max(openNeedW, openNeedH) * 1.05));
+      anim.openCamY = anim.baseCamY + 0.48;
+
+      if (!anim.sizedOnce) {
+        anim.sizedOnce = true;
+        anim.camZ = stateRef.current.isOpen ? anim.openCamZ : anim.baseCamZ;
+        anim.camY = stateRef.current.isOpen ? anim.openCamY : anim.baseCamY;
+      }
+
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
       requestRender();

@@ -227,3 +227,54 @@
   font-style: italic;
   color: #f2b46d;
 }
+
+@media (max-width: 640px) {
+  .contact-trans__cone {
+    width: min(124vw, 680px);
+    margin-left: calc(min(124vw, 680px) * -0.5);
+  }
+
+  .contact-trans__pool {
+    width: min(104vw, 520px);
+    margin-left: calc(min(104vw, 520px) * -0.5);
+  }
+
+  .contact-trans__ring {
+    width: min(76vw, 340px);
+    height: min(76vw, 340px);
+    margin-left: calc(min(76vw, 340px) * -0.5);
+    margin-top: calc(min(76vw, 340px) * -0.5);
+  }
+
+  .contact-trans__eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .contact-trans__headline {
+    font-size: clamp(2.5rem, 11vw, 3.6rem);
+  }
+
+  .contact-trans__lamp {
+    transform-origin: top center;
+  }
+
+  .contact-trans__shade {
+    width: 82px;
+    height: 19px;
+  }
+}
+
+@media (max-height: 680px) {
+  .contact-trans__title {
+    top: 55%;
+  }
+
+  .contact-trans__cord {
+    height: 36px;
+  }
+
+  .contact-trans__cone {
+    top: 60px;
+  }
+}
