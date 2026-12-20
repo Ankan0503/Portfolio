@@ -15,6 +15,7 @@ const NAV_ITEMS = ['HOME', 'WORK', 'ABOUT', 'CONTACT'];
 export function Navbar({ initialActive = 'HOME', onNavigate }) {
   const [activeItem, setActiveItem] = useState(initialActive);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoSrc, setLogoSrc] = useState('/images/ag-logo.avif');
 
   useEffect(() => {
     setActiveItem(initialActive);
@@ -70,10 +71,13 @@ export function Navbar({ initialActive = 'HOME', onNavigate }) {
           }}
         >
           <img
-            src="/images/ag-logo.avif"
+            src={logoSrc}
             alt="AG"
             className="portfolio-brand__logo-img"
             draggable={false}
+            onError={() =>
+              setLogoSrc((prev) => (prev === '/images/ag-logo.avif' ? '/images/ag-logo.webp' : prev))
+            }
           />
         </a>
         <span className="portfolio-brand__line" aria-hidden="true" />

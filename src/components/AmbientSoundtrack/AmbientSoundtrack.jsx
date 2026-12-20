@@ -1,17 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { VolumeX } from 'lucide-react';
+import { Play, Volume2, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import './AmbientSoundtrack.css';
 
 const TRACK_SRC = '/assets/audio/yeh-raaten-ambient.m4a';
+const TRACK_TITLE = 'Yeh Raaten Yeh Mausam';
 
-// Fixed gentle cinema background gain. Track is already mastered to -20.5 LUFS
-// with a tight 2.1 LU range so soft and full phrases sound remarkably even.
-const TARGET_VOLUME = 0.36;
+// Fixed gentle cinema background gain (0–100 via VITE_BG_MUSIC_VOLUME, default 36).
+// Track is already loudness-leveled to ~-20 LUFS with a tight 2.1 LU range.
+const DEFAULT_VOLUME_PCT = 36;
+const rawEnvVolume = import.meta.env.VITE_BG_MUSIC_VOLUME;
+const parsedVolumePct =
+  rawEnvVolume !== undefined && String(rawEnvVolume).trim() !== ''
+    ? Number(rawEnvVolume)
+    : DEFAULT_VOLUME_PCT;
+const TARGET_VOLUME = Number.isFinite(parsedVolumePct)
+  ? Math.max(0, Math.min(100, parsedVolumePct)) / 100
+  : DEFAULT_VOLUME_PCT / 100;
 const FADE_IN_MS = 1800;
 const FADE_OUT_MS = 420;
 
-export function AmbientSoundtrack({ isActive = false }) {
+export function AmbientSoundtrack({ isActive = false, isLightSurface = false }) {
   const [muted, setMuted] = useState(false); // ON by default as requested
   const [isPlaying, setIsPlaying] = useState(false);
   const [awaitingGesture, setAwaitingGesture] = useState(false);
@@ -20,6 +29,7 @@ export function AmbientSoundtrack({ isActive = false }) {
   const fadeRafRef = useRef(null);
   const mutedRef = useRef(false);
   const activeRef = useRef(isActive);
+  const preUnlockedRef = useRef(false);
 
   useEffect(() => {
     mutedRef.current = muted;
@@ -44,10 +54,9 @@ export function AmbientSoundtrack({ isActive = false }) {
 
       const step = (now) => {
         const t = Math.min(1, (now - startTime) / durationMs);
-        // Gentle cubic ease-out for velvety cinema fade
+        // Smooth cubic ease-out cinema fade
         const eased = 1 - Math.pow(1 - t, 3);
-        const nextVol = startVol + (target - startVol) * eased;
-        audio.volume = Math.max(0, Math.min(1, nextVol));
+        audio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * eased));
 
         if (t < 1) {
           fadeRafRef.current = requestAnimationFrame(step);
@@ -94,7 +103,42 @@ export function AmbientSoundtrack({ isActive = false }) {
       });
   }, [fadeTo]);
 
-  // Start playing softly once the home screen becomes active (after the opening reel)
+  // Silently prime/unlock HTMLMediaElement on the first interaction even during the
+  // opening preloader (e.g., clicking Skip / Sound on) so the song begins immediately
+  // without needing a second click once the Home screen opens.
+  useEffect(() => {
+    if (isActive || preUnlockedRef.current) return undefined;
+
+    const unlockSilently = () => {
+      if (preUnlockedRef.current || activeRef.current) return;
+      const audio = audioRef.current;
+      if (!audio) return;
+      preUnlockedRef.current = true;
+      audio.volume = 0;
+      const p = audio.play();
+      if (p?.then) {
+        p.then(() => {
+          if (!activeRef.current) {
+            audio.pause();
+            audio.currentTime = 0;
+          }
+        }).catch(() => {
+          preUnlockedRef.current = false;
+        });
+      }
+    };
+
+    window.addEventListener('pointerdown', unlockSilently, { passive: true, once: true });
+    window.addEventListener('keydown', unlockSilently, { passive: true, once: true });
+    window.addEventListener('touchstart', unlockSilently, { passive: true, once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockSilently);
+      window.removeEventListener('keydown', unlockSilently);
+      window.removeEventListener('touchstart', unlockSilently);
+    };
+  }, [isActive]);
+
+  // Start playing softly once the Home screen reveals
   useEffect(() => {
     if (!isActive || muted) return undefined;
 
@@ -110,7 +154,6 @@ export function AmbientSoundtrack({ isActive = false }) {
     };
 
     const handleFirstGesture = (event) => {
-      // Ignore clicks directly on the soundtrack toggle itself — its onClick handles it
       if (event.target?.closest?.('.ambient-sound')) return;
       if (cancelled || mutedRef.current) {
         removeGestureListeners();
@@ -135,7 +178,6 @@ export function AmbientSoundtrack({ isActive = false }) {
     };
   }, [isActive, muted, attemptPlay]);
 
-  // Keep local playing indicator synced with native audio events
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return undefined;
@@ -156,7 +198,6 @@ export function AmbientSoundtrack({ isActive = false }) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // If browser autoplay paused it while default-ON, clicking starts it immediately
     if (!muted && awaitingGesture) {
       attemptPlay();
       return;
@@ -189,19 +230,28 @@ export function AmbientSoundtrack({ isActive = false }) {
     }
   };
 
-  const label = muted ? 'Muted' : awaitingGesture ? 'Sound on' : isPlaying ? 'Mute' : 'Sound';
-  const ariaLabel = muted
-    ? 'Unmute background music: Yeh Raaten Yeh Mausam'
+  const stateClass = muted
+    ? 'ambient-sound--muted'
     : awaitingGesture
-      ? 'Play background music: Yeh Raaten Yeh Mausam'
-      : 'Mute background music: Yeh Raaten Yeh Mausam';
+      ? 'ambient-sound--waiting'
+      : isPlaying
+        ? 'ambient-sound--playing'
+        : '';
+
+  const restLabel = muted ? 'Muted' : awaitingGesture ? 'Tap to play' : 'Now playing';
+  const hoverLabel = muted ? 'Unmute' : awaitingGesture ? 'Play track' : 'Mute track';
+  const ariaLabel = muted
+    ? `Unmute background song: ${TRACK_TITLE}`
+    : awaitingGesture
+      ? `Play background song: ${TRACK_TITLE}`
+      : `Mute background song: ${TRACK_TITLE}`;
 
   return (
     <>
       <audio
         ref={audioRef}
         src={TRACK_SRC}
-        preload="metadata"
+        preload={isActive ? 'auto' : 'metadata'}
         loop
         playsInline
         aria-hidden="true"
@@ -211,33 +261,50 @@ export function AmbientSoundtrack({ isActive = false }) {
         {isActive && (
           <motion.button
             type="button"
-            className={`ambient-sound ${
-              muted
-                ? 'ambient-sound--muted'
-                : awaitingGesture
-                  ? 'ambient-sound--waiting'
-                  : ''
-            }`.trim()}
+            className={`ambient-sound ${stateClass} ${isLightSurface ? 'ambient-sound--light' : ''}`.trim()}
             onClick={handleToggle}
             aria-label={ariaLabel}
             aria-pressed={!muted && isPlaying}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+            transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
           >
-            {muted ? (
-              <VolumeX size={12} strokeWidth={1.9} className="ambient-sound__icon" aria-hidden="true" />
-            ) : awaitingGesture ? (
-              <span className="ambient-sound__dot" aria-hidden="true" />
-            ) : (
-              <span className="ambient-sound__eq" aria-hidden="true">
-                <span className="ambient-sound__bar" />
-                <span className="ambient-sound__bar" />
-                <span className="ambient-sound__bar" />
+            <span className="ambient-sound__disc-wrap" aria-hidden="true">
+              {awaitingGesture && !muted && <span className="ambient-sound__pulse-ring" />}
+              <span className="ambient-sound__disc">
+                <svg className="ambient-sound__grooves" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="14.5" stroke="var(--as-groove)" strokeWidth="0.6" />
+                  <circle cx="18" cy="18" r="11.5" stroke="var(--as-groove)" strokeWidth="0.5" strokeDasharray="18 8" />
+                  <circle cx="18" cy="18" r="8.5" stroke="var(--as-groove)" strokeWidth="0.5" />
+                  <circle cx="18" cy="18" r="5" fill="#d99a54" fillOpacity="0.9" />
+                  <circle cx="18" cy="18" r="1.4" fill="#17120e" />
+                </svg>
               </span>
-            )}
-            <span className="ambient-sound__label">{label}</span>
+              <span className="ambient-sound__icon-overlay">
+                {muted ? (
+                  <VolumeX size={13} strokeWidth={2} />
+                ) : awaitingGesture ? (
+                  <Play size={12} strokeWidth={2.2} fill="currentColor" style={{ marginLeft: 1 }} />
+                ) : (
+                  <Volume2 size={13} strokeWidth={2} />
+                )}
+              </span>
+            </span>
+
+            <span className="ambient-sound__meta">
+              <span className="ambient-sound__status">
+                <span className="ambient-sound__status-rest">{restLabel}</span>
+                <span className="ambient-sound__status-hover">{hoverLabel}</span>
+              </span>
+              <span className="ambient-sound__title">{TRACK_TITLE}</span>
+            </span>
+
+            <span className="ambient-sound__eq" aria-hidden="true">
+              <span className="ambient-sound__bar" />
+              <span className="ambient-sound__bar" />
+              <span className="ambient-sound__bar" />
+            </span>
           </motion.button>
         )}
       </AnimatePresence>

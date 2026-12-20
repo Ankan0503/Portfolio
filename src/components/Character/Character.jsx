@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
 import { useHeroParallax } from '../../context/HeroParallaxContext';
@@ -5,11 +6,12 @@ import './Character.css';
 
 /**
  * Reusable Phase 2 Character component.
- * Renders the isolated transparent character PNG positioned centrally in front
+ * Renders the isolated transparent character portrait centrally in front
  * of the Phase 1 tungsten halo and brass lens ring, with subtle 2.5D pointer
- * parallax and smooth scroll fade.
+ * parallax, smooth scroll fade, and automatic WebP fallback.
  */
 export function Character({ className = '', alt = 'Developer portrait in frosted visor and graphic tee' }) {
+  const [imgSrc, setImgSrc] = useState('/images/character.avif');
   const heroScroll = useHeroScroll();
   const { px, py } = useHeroParallax();
   const fallback = useMotionValue(0);
@@ -24,6 +26,10 @@ export function Character({ className = '', alt = 'Developer portrait in frosted
   const parallaxY = useTransform(py, [-1, 1], [-6, 6]);
   const tiltY = useTransform(px, [-1, 1], [-2.2, 2.2]);
   const tiltX = useTransform(py, [-1, 1], [1.4, -1.4]);
+
+  const handleImgError = () => {
+    setImgSrc((prev) => (prev === '/images/character.avif' ? '/images/character.webp' : prev));
+  };
 
   return (
     <motion.div
@@ -40,11 +46,13 @@ export function Character({ className = '', alt = 'Developer portrait in frosted
         }}
       >
         <img
-          src="/images/character.avif"
+          src={imgSrc}
           alt={alt}
           className={`hero-character ${className}`.trim()}
           draggable={false}
-          decoding="async"
+          decoding="sync"
+          fetchPriority="high"
+          onError={handleImgError}
         />
       </motion.div>
     </motion.div>

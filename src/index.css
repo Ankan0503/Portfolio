@@ -533,7 +533,7 @@
 }
 
 .hero-bg__frame-tag--bl {
-  left: calc(var(--safe-left) + clamp(18px, 3.2vw, 72px) + 104px);
+  left: calc(var(--safe-left) + clamp(38px, 3.2vw, 72px));
 }
 
 .hero-bg__frame-tag--br {
