@@ -188,12 +188,12 @@ export function OldFilmOverlay({ className = '', scrollProgress = null }) {
         }
       }
 
-      // 4. Moving tiled silver-halide grain
+      // 4. Moving tiled silver-halide grain (subtle so portrait stays sharp)
       if (grainTile) {
         const ox = Math.floor(Math.random() * GRAIN_TILE_SIZE);
         const oy = Math.floor(Math.random() * GRAIN_TILE_SIZE);
         ctx.save();
-        ctx.globalAlpha = 0.28 + Math.random() * 0.12;
+        ctx.globalAlpha = 0.11 + Math.random() * 0.06;
         for (let y = -oy; y < height; y += GRAIN_TILE_SIZE) {
           for (let x = -ox; x < width; x += GRAIN_TILE_SIZE) {
             ctx.drawImage(grainTile, x, y);

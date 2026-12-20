@@ -280,6 +280,13 @@
   will-change: transform, opacity;
 }
 
+.hero-bg__halo-parallax {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .hero-bg__halo {
   position: absolute;
   left: 49.5%;
@@ -373,17 +380,6 @@
   .hero-lens-ring__drift {
     animation: none;
   }
-}
-
-/* Fine 35mm cinema grain uniting Hero with Work, About & Contact */
-.hero-bg__grain {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  opacity: 0.055;
-  background-image: radial-gradient(rgba(255, 244, 224, 0.8) 0.5px, transparent 0.5px);
-  background-size: 4px 4px;
 }
 
 /* Authentic 16fps 35mm old-film overlay canvas over the hero opening title card */

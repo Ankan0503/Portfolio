@@ -10,11 +10,10 @@ function HaloDepthLayer({ scrollProgress }) {
   const y = useTransform(py, [-1, 1], [12, -12]);
 
   return (
-    <motion.div
-      className="hero-bg__halo"
-      style={{ x, y }}
-    >
-      <ApertureLensRing scrollProgress={scrollProgress} />
+    <motion.div className="hero-bg__halo-parallax" style={{ x, y }}>
+      <div className="hero-bg__halo">
+        <ApertureLensRing scrollProgress={scrollProgress} />
+      </div>
     </motion.div>
   );
 }
@@ -85,13 +84,6 @@ export function HeroBackground({ children, className = '' }) {
       >
         <HaloDepthLayer scrollProgress={progress} />
       </motion.div>
-
-      {/* Subtle 35mm film grain matching Work, About & Contact */}
-      <motion.div
-        className="hero-bg__grain"
-        style={{ opacity: baseLayersOpacity }}
-        aria-hidden="true"
-      />
 
       {/* Four minimal brushed-brass cinema viewfinder corner brackets */}
       <motion.div
