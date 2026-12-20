@@ -85,6 +85,7 @@ export function OpeningReelPreloader({ onComplete }) {
   const mutedRef = useRef(false);
   const phaseRef = useRef('slow');
   const greetingIdxRef = useRef(0);
+  const hasAdvancedRef = useRef(false);
   const finishedRef = useRef(false);
   const reducedMotionRef = useRef(
     typeof window !== 'undefined' &&
@@ -229,8 +230,8 @@ export function OpeningReelPreloader({ onComplete }) {
           return;
         }
 
+        hasAdvancedRef.current = true;
         setGreetingIdx((prev) => (prev + 1) % GREETINGS.length);
-        playReelChangeSound(0.36, mutedRef.current);
         scheduleNext();
       }, SLOW_STEP_MS);
     };
@@ -385,10 +386,25 @@ export function OpeningReelPreloader({ onComplete }) {
             <motion.div
               key={current.script}
               className="reel-loader__word-wrap"
-              initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -16, filter: 'blur(5px)' }}
-              transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
+              }}
+              exit={{
+                opacity: 0,
+                y: -14,
+                filter: 'blur(4px)',
+                transition: { duration: 0.22, ease: [0.4, 0, 1, 1] },
+              }}
+              onAnimationStart={(definition) => {
+                // Only fire the reel click when the NEW incoming word actually appears (never on exit)
+                if (definition && typeof definition === 'object' && definition.opacity === 1 && hasAdvancedRef.current) {
+                  playReelChangeSound(0.42, mutedRef.current);
+                }
+              }}
             >
               <span
                 className={`reel-loader__word reel-loader__word--${current.script}`}
