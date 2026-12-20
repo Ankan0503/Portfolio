@@ -190,7 +190,6 @@ export function DarkroomRoomSurface({
       if (!imgLoaded || destroyed) return;
       const elapsed = (now - startTime) * 0.001;
       const wState = windStateRef?.current || { windGust: 0.3, pendAngle: 0, intensity: 0.94 };
-      const isMobile = window.innerWidth <= 640;
 
       gl.useProgram(program);
       gl.activeTexture(gl.TEXTURE0);
@@ -198,7 +197,7 @@ export function DarkroomRoomSurface({
       gl.uniform1i(uTex, 0);
       gl.uniform2f(uCanvasSize, canvas.width, canvas.height);
       gl.uniform2f(uTexSize, texW, texH);
-      gl.uniform2f(uObjPos, isMobile ? 0.46 : 0.5, 0.54);
+      gl.uniform2f(uObjPos, 0.5, 0.54);
       gl.uniform1f(uTime, elapsed);
       gl.uniform1f(uWind, wState.windGust);
       gl.uniform1f(uPend, wState.pendAngle);

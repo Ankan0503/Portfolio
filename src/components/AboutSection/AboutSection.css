@@ -15,6 +15,8 @@
   --cam-x: 0;
   --cam-y: 0;
   --chain-rel-deg: 0deg;
+  --room-stage-w: 100%;
+  --room-pan-x: 0px;
 
   position: relative;
   z-index: 31;
@@ -32,16 +34,36 @@
   box-sizing: border-box;
 }
 
+.about-darkroom.is-pannable {
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.about-darkroom.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.about-darkroom.is-panning .room-hotspot,
+.about-darkroom.is-panning .darkroom-pullchain {
+  cursor: grabbing;
+}
+
 /* Raw 35mm documentary room backdrop — 3D parallax + cinema prime-lens focus breathing */
 .darkroom-photo-layer {
   position: absolute;
-  inset: -3.2%;
+  left: 50%;
+  top: -3.2%;
+  bottom: -3.2%;
+  right: auto;
+  width: calc(var(--room-stage-w, 100%) * 1.064);
+  margin-left: calc(var(--room-stage-w, 100%) * -0.532);
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   transform-style: preserve-3d;
   transform:
-    translate3d(calc(var(--cam-x) * -12px), calc(var(--cam-y) * -7px), 0)
+    translate3d(calc(var(--room-pan-x, 0px) + var(--cam-x) * -12px), calc(var(--cam-y) * -7px), 0)
     rotateY(calc(var(--cam-x) * 1.45deg))
     rotateX(calc(var(--cam-y) * -1.05deg))
     scale(calc(1.03 * var(--room-breathe)));
@@ -94,7 +116,7 @@
     );
   mix-blend-mode: screen;
   opacity: calc(var(--lamp-i) * 0.98);
-  transform: translate3d(var(--lamp-pool-x), 0, 0) rotate(calc(var(--lamp-css-deg) * 0.45));
+  transform: translate3d(calc(var(--room-pan-x, 0px) + var(--lamp-pool-x)), 0, 0) rotate(calc(var(--lamp-css-deg) * 0.45));
   transform-origin: 50% 12%;
   will-change: transform, opacity;
 }
@@ -362,16 +384,78 @@
    ========================================================================== */
 .darkroom-hotspots-layer {
   position: absolute;
-  inset: -3.2%;
+  left: 50%;
+  top: -3.2%;
+  bottom: -3.2%;
+  right: auto;
+  width: calc(var(--room-stage-w, 100%) * 1.064);
+  margin-left: calc(var(--room-stage-w, 100%) * -0.532);
   z-index: 9;
   pointer-events: none;
   transform-style: preserve-3d;
   transform:
-    translate3d(calc(var(--cam-x) * -12px), calc(var(--cam-y) * -7px), 0)
+    translate3d(calc(var(--room-pan-x, 0px) + var(--cam-x) * -12px), calc(var(--cam-y) * -7px), 0)
     rotateY(calc(var(--cam-x) * 1.45deg))
     rotateX(calc(var(--cam-y) * -1.05deg))
     scale(calc(1.03 * var(--room-breathe)));
   will-change: transform;
+}
+
+/* Subtle horizontal pan hint & hairline track shown only when room is wider than viewport */
+.darkroom-pan-guide {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 3vh, 28px);
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.88;
+  transition: opacity 420ms ease;
+}
+
+.darkroom-pan-guide.is-quiet {
+  opacity: 0.42;
+}
+
+.darkroom-pan-guide__text {
+  font-family: 'Space Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 235, 224, 0.82);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  transition: opacity 380ms ease;
+}
+
+.darkroom-pan-guide.is-quiet .darkroom-pan-guide__text {
+  opacity: 0;
+}
+
+.darkroom-pan-guide__rail {
+  position: relative;
+  width: clamp(92px, 24vw, 138px);
+  height: 1.5px;
+  border-radius: 999px;
+  background: rgba(244, 235, 224, 0.24);
+  overflow: hidden;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+}
+
+.darkroom-pan-guide__thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36%;
+  width: 28%;
+  border-radius: 999px;
+  background: rgba(255, 232, 198, 0.92);
+  will-change: left;
 }
 
 .room-hotspot {
@@ -1424,9 +1508,757 @@
 }
 
 /* ==========================================================================
+   Artifact 5: Full-Bleed Darkroom Enlarger Easel View (Overhead Camera)
+   ========================================================================== */
+.enlarger-view {
+  --gel-rgb: 56, 134, 174;
+  --safelight: rgba(56, 152, 198, 0.24);
+
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #070605;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Aspect-locked 16:9 stage guarantees the silver-gelatin print stays locked
+   precisely inside the black steel & brass easel masking blades */
+.enlarger-view__stage {
+  position: relative;
+  flex-shrink: 0;
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  transform-origin: 50% 54%;
+}
+
+.enlarger-view__photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  opacity: 0;
+  filter: brightness(0.96) contrast(1.04);
+  transition: opacity 260ms ease;
+}
+
+.enlarger-view__photo.is-loaded {
+  opacity: 1;
+}
+
+.enlarger-view__safelight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    ellipse 34% 38% at 50% 54%,
+    var(--safelight) 0%,
+    rgba(0, 0, 0, 0) 74%
+  );
+  transition: background 180ms ease;
+}
+
+.enlarger-view__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 70% at 50% 54%,
+    rgba(0, 0, 0, 0) 36%,
+    rgba(4, 3, 2, 0.62) 100%
+  );
+}
+
+/* Blank cream photographic fiber paper aperture inside the real easel blades */
+.easel-sheet {
+  position: absolute;
+  left: 31.8%;
+  top: 28.8%;
+  width: 36.4%;
+  height: 51.4%;
+  display: flex;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.easel-sheet__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(var(--gel-rgb), 0.34);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Darkroom ink printed directly INTO the photographic paper grain */
+.easel-print {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: clamp(14px, 2.2vw, 28px) clamp(14px, 2.4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(8px, 1vw, 14px);
+  mix-blend-mode: multiply;
+  color: #191410;
+  font-family: 'DM Sans', sans-serif;
+  transition: opacity 160ms ease;
+  will-change: filter, opacity;
+}
+
+.easel-print__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(25, 20, 16, 0.24);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9.5px, 0.72vw, 11.5px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(25, 20, 16, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.easel-print__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.easel-print__title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 2.35vw, 2.15rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #120e0b;
+}
+
+.easel-print__note {
+  margin: 0;
+  font-size: clamp(11px, 0.86vw, 13px);
+  line-height: 1.45;
+  color: rgba(25, 20, 16, 0.78);
+  max-width: 44ch;
+}
+
+.easel-print__visual {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.easel-print__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.easel-circuit-btn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.easel-circuit-btn:focus-visible {
+  outline: 1.5px dashed rgba(25, 20, 16, 0.65);
+  outline-offset: 2px;
+}
+
+.easel-print__svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+/* Typographic Swiss contact specimen inked directly on fiber paper */
+.easel-type-study {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.easel-type-study__cols {
+  position: absolute;
+  inset: 4% 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8%;
+  pointer-events: none;
+}
+
+.easel-type-study__cols span {
+  border-left: 1px dashed rgba(25, 20, 16, 0.22);
+  border-right: 1px dashed rgba(25, 20, 16, 0.22);
+}
+
+.easel-type-study__glyph {
+  position: relative;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(3.6rem, 7.6vw, 6.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: rgba(18, 14, 11, 0.86);
+}
+
+.easel-type-study__rules {
+  position: relative;
+  margin-top: 8px;
+  display: flex;
+  gap: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(8.5px, 0.68vw, 10.5px);
+  color: rgba(25, 20, 16, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+.easel-print__tools {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid rgba(25, 20, 16, 0.22);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9.5px, 0.72vw, 11.5px);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: rgba(18, 14, 11, 0.84);
+}
+
+/* Minimal physical bench-edge optical controls (no dialog card) */
+.enlarger-dock {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 3vh, 28px);
+  z-index: 4;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 218, 0.16);
+  background: rgba(10, 9, 8, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  max-width: calc(100vw - 24px);
+}
+
+.enlarger-dock__filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.enlarger-dock__tab {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(244, 235, 224, 0.66);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.enlarger-dock__tab:hover {
+  color: #f9f2e9;
+}
+
+.enlarger-dock__tab.is-active {
+  background: rgba(var(--gel-rgb), 0.28);
+  color: #ffffff;
+}
+
+.enlarger-dock__tab:focus-visible,
+.enlarger-dock__focus input:focus-visible {
+  outline: 1.5px solid rgba(246, 200, 142, 0.88);
+  outline-offset: 2px;
+}
+
+.enlarger-dock__focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 240, 218, 0.16);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(244, 235, 224, 0.72);
+  white-space: nowrap;
+}
+
+.enlarger-dock__focus input[type='range'] {
+  width: 78px;
+  accent-color: #d8a567;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Artifact 6: Director's Chair — Physical Walnut Clipboard & Brass Clip
+   ========================================================================== */
+.clipboard-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(14px, 2.2vh, 22px) clamp(16px, 3vw, 36px) clamp(14px, 2.4vh, 24px);
+  background:
+    radial-gradient(ellipse 68% 66% at 50% 44%, #251d16 0%, #110e0b 58%, #070605 100%);
+  color: #f4ebe0;
+  font-family: 'DM Sans', sans-serif;
+  overflow-y: auto;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+.clipboard-scene__pool {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 46% 58% at 50% 42%,
+    rgba(255, 202, 132, 0.14) 0%,
+    rgba(255, 176, 86, 0.04) 48%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  mix-blend-mode: screen;
+}
+
+.clipboard-scene__vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 76% at 50% 48%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, 0.68) 100%
+  );
+}
+
+.clipboard-topbar {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.clipboard-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.clipboard-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: rgba(244, 235, 224, 0.78);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 6px 2px;
+  transition: color 160ms ease;
+}
+
+.clipboard-text-action:hover {
+  color: #f4be7a;
+}
+
+.clipboard-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 176, 98, 0.56);
+  background: rgba(232, 176, 98, 0.14);
+  color: #fff6ea;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.clipboard-download-btn:hover {
+  background: rgba(232, 176, 98, 0.25);
+  border-color: rgba(232, 176, 98, 0.8);
+}
+
+.clipboard-text-action:focus-visible,
+.clipboard-download-btn:focus-visible,
+.clipboard-page-btn:focus-visible,
+.clipboard-loupe-btn:focus-visible,
+.clipboard-sheet:focus-visible,
+.clipboard-social a:focus-visible {
+  outline: 1.5px solid #e8b062;
+  outline-offset: 2px;
+}
+
+/* Physical weathered walnut hardboard resting on the studio table */
+.clipboard-stage {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 0 14px;
+  width: 100%;
+  min-height: 0;
+}
+
+.clipboard-board {
+  position: relative;
+  width: min(86vw, 540px, calc((100vh - 180px) * 0.72));
+  aspect-ratio: 0.72;
+  padding: 36px 20px 22px;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 224, 178, 0.025) 0px,
+      rgba(255, 224, 178, 0.025) 2px,
+      rgba(0, 0, 0, 0.06) 2px,
+      rgba(0, 0, 0, 0.06) 7px
+    ),
+    linear-gradient(155deg, #4b3322 0%, #312014 48%, #22150d 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 224, 176, 0.24),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.55),
+    0 42px 86px -14px rgba(0, 0, 0, 0.92),
+    0 12px 26px rgba(0, 0, 0, 0.65);
+}
+
+/* Stamped aged-brass bulldog clip clamped firmly over the paper */
+.brass-clip {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.brass-clip__loop {
+  width: 58px;
+  height: 18px;
+  border: 3px solid #a8874e;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 182, 0.55);
+}
+
+.brass-clip__plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 174px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #cfb076 0%, #9b7a42 48%, #6d5228 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.68),
+    inset 0 -1px 0 rgba(36, 24, 8, 0.65),
+    0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.brass-clip__rivet {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, #efe0b4 0%, #7f6232 62%, #3a2a12 100%);
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.5);
+}
+
+.brass-clip__engraving {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(34, 22, 8, 0.78);
+  text-shadow: 0 1px 0 rgba(255, 236, 188, 0.45);
+  white-space: nowrap;
+}
+
+.brass-clip__hinge {
+  width: 194px;
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #8b6c39 0%, #dec084 36%, #59411f 100%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+
+.brass-clip__shadow {
+  width: 186px;
+  height: 14px;
+  background: linear-gradient(180deg, rgba(16, 10, 4, 0.46) 0%, rgba(16, 10, 4, 0) 100%);
+}
+
+/* Fanned underneath resume sheet showing real paper stack depth */
+.clipboard-stack {
+  position: absolute;
+  inset: 34px 20px 22px;
+  border-radius: 2px;
+  background: #ede6d6;
+  transform: rotate(-2.1deg) translate(-5px, 3px);
+  overflow: hidden;
+  opacity: 0.88;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.clipboard-stack__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0.55;
+  filter: sepia(0.18) brightness(0.94);
+}
+
+/* Active printed cotton resume sheet */
+.clipboard-sheet {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: #faf6ec;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 14px 28px rgba(0, 0, 0, 0.48);
+}
+
+.clipboard-sheet.is-loupe-active {
+  cursor: none;
+}
+
+.clipboard-sheet__page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.clipboard-sheet__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+/* Warm tungsten cotton-paper wash so the sheet sits naturally in the room light */
+.clipboard-sheet__paper-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 232, 206, 0.24) 0%,
+    rgba(255, 248, 232, 0.08) 42%,
+    rgba(218, 198, 162, 0.2) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+/* Subtle curled corner invitation to flip between Page 1 & Page 2 */
+.clipboard-sheet__corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0) 48%,
+    rgba(64, 44, 24, 0.2) 50%,
+    #e6ddc8 52%,
+    #f6f0e2 100%
+  );
+  box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.14);
+  transition: width 180ms ease, height 180ms ease;
+}
+
+.clipboard-sheet:hover .clipboard-sheet__corner {
+  width: 44px;
+  height: 44px;
+}
+
+/* Real circular brass-rimmed optical magnifying loupe */
+.clipboard-loupe {
+  position: absolute;
+  z-index: 12;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  background-color: #fbf7ee;
+  border: 4px solid #b89456;
+  box-shadow:
+    inset 0 0 18px rgba(24, 16, 8, 0.18),
+    inset 0 6px 14px rgba(255, 250, 238, 0.38),
+    0 0 0 1px rgba(42, 28, 12, 0.85),
+    0 18px 34px rgba(0, 0, 0, 0.58);
+  pointer-events: none;
+}
+
+/* Quiet unboxed bottom bench strip */
+.clipboard-footer {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: rgba(244, 235, 224, 0.72);
+}
+
+.clipboard-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.clipboard-page-btn {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(244, 235, 224, 0.62);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.clipboard-page-btn:hover {
+  color: #f8f1e8;
+}
+
+.clipboard-page-btn.is-active {
+  color: #fff6ea;
+  background: rgba(232, 176, 98, 0.22);
+}
+
+.clipboard-loupe-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 240, 218, 0.16);
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(244, 235, 224, 0.78);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.clipboard-loupe-btn:hover {
+  border-color: rgba(232, 176, 98, 0.56);
+  color: #fff6ea;
+}
+
+.clipboard-loupe-btn.is-active {
+  border-color: rgba(232, 176, 98, 0.75);
+  background: rgba(232, 176, 98, 0.2);
+  color: #fff6ea;
+}
+
+.clipboard-sep {
+  color: rgba(244, 235, 224, 0.28);
+}
+
+.clipboard-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.clipboard-social a {
+  color: rgba(244, 235, 224, 0.78);
+  text-decoration: none;
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.clipboard-social a:hover {
+  color: #f4be7a;
+}
+
+/* ==========================================================================
    Responsive Tuning (Tablet & Mobile Portrait)
    ========================================================================== */
 @media (max-width: 820px) {
+  .clipboard-board {
+    width: min(92vw, 520px);
+    padding: 32px 14px 16px;
+  }
+
+  .clipboard-stack {
+    inset: 30px 14px 16px;
+  }
+
+  .clipboard-topbar__actions {
+    gap: 10px;
+  }
+
+  .clipboard-text-action {
+    display: none;
+  }
+
   .negstrip-frames {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1447,10 +2279,60 @@
   }
 }
 
+@media (max-width: 680px) {
+  /* Frame the center cream paper nicely inside portrait mobile screens */
+  .enlarger-view__stage {
+    width: 196vw;
+    height: 110.25vw;
+  }
+
+  .easel-print {
+    padding: 12px;
+    gap: 6px;
+  }
+
+  .easel-print__title {
+    font-size: 1.25rem;
+  }
+
+  .easel-print__note {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+
+  .easel-print__tools {
+    font-size: 9px;
+  }
+
+  .enlarger-dock {
+    bottom: 14px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+
+  .enlarger-dock__filters {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .enlarger-dock__tab {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  .enlarger-dock__focus {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .darkroom-photo,
   .darkroom-photo-canvas {
-    object-position: 46% 54%;
+    object-position: 50% 54%;
   }
 
   .darkroom-pullchain__cord {

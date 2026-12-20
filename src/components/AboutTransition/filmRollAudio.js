@@ -473,3 +473,86 @@ export function playAlbumPageFlip() {
   settle.start(now + 0.135, 0.22);
   settle.stop(now + 0.205);
 }
+
+/**
+ * Tactile darkroom enlarger filter-wheel detent *snick-click* paired with
+ * a brief warm tungsten shutter aperture tick when switching optical lenses.
+ */
+export function playEnlargerShutter() {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const buf = getNoiseBuffer(ctx);
+
+  // 1. Crisp glass-holder detent click
+  const click = ctx.createBufferSource();
+  click.buffer = buf;
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(2450, now);
+  bp.Q.setValueAtTime(3.6, now);
+
+  const cg = ctx.createGain();
+  cg.gain.setValueAtTime(0.0001, now);
+  cg.gain.exponentialRampToValueAtTime(0.16, now + 0.002);
+  cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+
+  click.connect(bp);
+  bp.connect(cg);
+  cg.connect(ctx.destination);
+  click.start(now);
+  click.stop(now + 0.032);
+
+  // 2. Soft mechanical shutter-blade release
+  const shutter = ctx.createBufferSource();
+  shutter.buffer = buf;
+
+  const sbp = ctx.createBiquadFilter();
+  sbp.type = 'bandpass';
+  sbp.frequency.setValueAtTime(1120, now + 0.028);
+  sbp.Q.setValueAtTime(1.8, now + 0.028);
+
+  const sg = ctx.createGain();
+  sg.gain.setValueAtTime(0.0001, now + 0.028);
+  sg.gain.exponentialRampToValueAtTime(0.085, now + 0.032);
+  sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.072);
+
+  shutter.connect(sbp);
+  sbp.connect(sg);
+  sg.connect(ctx.destination);
+  shutter.start(now + 0.028);
+  shutter.stop(now + 0.08);
+}
+
+/**
+ * Crisp electromagnetic relay latch *clack* for the interactive ESP-NOW
+ * offline safety circuit simulator inside the enlarger console.
+ */
+export function playRelayTripClick(isTripped = true) {
+  const ctx = ensureRunningContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(isTripped ? 190 : 280, now);
+  osc.frequency.exponentialRampToValueAtTime(isTripped ? 68 : 130, now + 0.048);
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(980, now);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.11, now + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.056);
+
+  osc.connect(lp);
+  lp.connect(g);
+  g.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.064);
+}
+

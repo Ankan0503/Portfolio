@@ -9,21 +9,32 @@ import {
   UNEXPOSED_REEL_DATA,
   UNEXPOSED_REEL_IMAGE_SRC,
 } from './roomPropsData';
+import { DarkroomDirectorChairView } from './DarkroomDirectorChairView';
+import { DarkroomEnlargerConsole } from './DarkroomEnlargerConsole';
 import { DarkroomPhotoAlbum3D } from './DarkroomPhotoAlbum3D';
 
 /**
  * Tactile physical-artifact inspection overlay for:
+ * - chair          -> Full-screen Director's Chair resume PDF & contact folio
  * - clapperboard   -> Hinged cinema slate whose striped clapstick snaps shut on open
+ * - enlarger       -> Full-bleed overhead enlarger easel with silver-gelatin craft exposures
  * - filmstrips     -> Backlit 35mm celluloid negative strip with 3 journey frames
  * - album          -> Standalone floating Three.js 3D hardcover Photo Album (nothing else pops up)
  * - unexposed-reel -> Macro 35mm unexposed film canister & perforated spool plate
  */
 export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
   const isAlbumOpen = activePropId === 'album';
+  const isEnlargerOpen = activePropId === 'enlarger';
+  const isChairOpen = activePropId === 'chair';
   const isDeskItem = DESK_ITEMS.some((d) => d.id === activePropId);
-  const collection = isDeskItem ? DESK_ITEMS : ROOM_PROPS.filter((p) => p.id !== 'desk');
+  const collection = isDeskItem
+    ? DESK_ITEMS
+    : ROOM_PROPS.filter((p) => p.id !== 'desk' && p.id !== 'enlarger' && p.id !== 'chair');
   const activeIndex = collection.findIndex((p) => p.id === activePropId);
-  const activeProp = activeIndex >= 0 && !isAlbumOpen ? collection[activeIndex] : null;
+  const activeProp =
+    activeIndex >= 0 && !isAlbumOpen && !isEnlargerOpen && !isChairOpen
+      ? collection[activeIndex]
+      : null;
 
   const goStep = useCallback(
     (delta) => {
@@ -51,6 +62,14 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
 
   if (isAlbumOpen) {
     return <DarkroomPhotoAlbum3D onClose={onClose} />;
+  }
+
+  if (isEnlargerOpen) {
+    return <DarkroomEnlargerConsole onClose={onClose} />;
+  }
+
+  if (isChairOpen) {
+    return <DarkroomDirectorChairView onClose={onClose} />;
   }
 
   return (

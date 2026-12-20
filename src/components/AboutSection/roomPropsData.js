@@ -5,24 +5,39 @@
 export const ROOM_NATURAL_WIDTH = 1408;
 export const ROOM_NATURAL_HEIGHT = 768;
 
+export const RESUME_PDF_URL = '/assets/aistudio/AnkanGiri-Resume1_92650b40.pdf';
+export const RESUME_DOWNLOAD_NAME = 'Ankan_Giri_Resume.pdf';
+export const RESUME_PAGE_IMAGES = [
+  {
+    src: '/assets/resume/page-1.png',
+    alt: 'Ankan Giri resume page 1 — summary, expertise, education, scholarship, and project highlights',
+    label: 'Page 1',
+  },
+  {
+    src: '/assets/resume/page-2.png',
+    alt: 'Ankan Giri resume page 2 — achievements, co-curricular activities, interests, and links',
+    label: 'Page 2',
+  },
+];
+
 export const ROOM_PROPS = [
   {
-    id: 'clapperboard',
+    id: 'chair',
     index: '01',
+    propName: "Director's Chair",
+    chapterTitle: 'Resume & Links',
+    u: 0.352,
+    v: 0.642,
+    sound: 'rustle',
+  },
+  {
+    id: 'clapperboard',
+    index: '02',
     propName: 'Clapperboard',
     chapterTitle: 'The Director',
     u: 0.438,
     v: 0.592,
     sound: 'clap',
-  },
-  {
-    id: 'filmstrips',
-    index: '02',
-    propName: '35mm Negatives',
-    chapterTitle: 'The Journey',
-    u: 0.768,
-    v: 0.515,
-    sound: 'rustle',
   },
   {
     id: 'desk',
@@ -31,6 +46,24 @@ export const ROOM_PROPS = [
     chapterTitle: 'Inspect the Desk',
     u: 0.545,
     v: 0.652,
+    sound: 'rustle',
+  },
+  {
+    id: 'enlarger',
+    index: '04',
+    propName: 'Optical Enlarger',
+    chapterTitle: 'The Craft',
+    u: 0.679,
+    v: 0.425,
+    sound: 'shutter',
+  },
+  {
+    id: 'filmstrips',
+    index: '05',
+    propName: '35mm Negatives',
+    chapterTitle: 'The Journey',
+    u: 0.768,
+    v: 0.515,
     sound: 'rustle',
   },
 ];
@@ -281,3 +314,58 @@ export const PHOTO_ALBUM_SPREADS = [
     },
   },
 ];
+
+export const ENLARGER_EASEL_IMAGE_SRC = '/src/assets/images/enlarger_easel_topdown_1797750662367.jpg';
+
+/**
+ * Pure craft & discipline plates exposed directly onto the photographic fiber
+ * paper inside the darkroom enlarger easel. Intentionally separate from the
+ * Work reel and Journey strip — zero repeated project entries.
+ */
+export const ENLARGER_FILTERS = [
+  {
+    id: 'optics',
+    plate: '01',
+    label: '3D & Shaders',
+    gelRgb: '56, 134, 174',
+    safelight: 'rgba(56, 152, 198, 0.24)',
+    heading: 'Spatial Graphics',
+    note: 'Real-time geometry, lighting, and spring physics that hold 60fps in the browser.',
+    tools: ['Three.js', 'WebGL', 'GLSL', 'Canvas 2D', 'Framer Motion'],
+    mode: 'prism',
+  },
+  {
+    id: 'embedded',
+    plate: '02',
+    label: 'Embedded',
+    gelRgb: '186, 74, 38',
+    safelight: 'rgba(218, 92, 46, 0.26)',
+    heading: 'Physical Computing',
+    note: 'Microcontrollers, peer-to-peer radios, sensor calibration, and fail-safe switching.',
+    tools: ['ESP32', 'C / C++', 'ESP-NOW', 'MQTT', 'Arduino', 'Sensors'],
+    mode: 'circuit',
+  },
+  {
+    id: 'systems',
+    plate: '03',
+    label: 'AI & Backend',
+    gelRgb: '108, 72, 172',
+    safelight: 'rgba(136, 94, 212, 0.24)',
+    heading: 'Retrieval & APIs',
+    note: 'Dense vector indexing, voice pipelines, spatial queries, and resilient backend services.',
+    tools: ['Python', 'FastAPI', 'Django', 'PostgreSQL', 'PostGIS', 'Qdrant'],
+    mode: 'vectors',
+  },
+  {
+    id: 'interfaces',
+    plate: '04',
+    label: 'Interfaces',
+    gelRgb: '164, 108, 36',
+    safelight: 'rgba(216, 148, 56, 0.24)',
+    heading: 'Product Craft',
+    note: 'Editorial typography, tactile motion, accessible controls, and crisp responsive layouts.',
+    tools: ['React', 'TypeScript', 'Tailwind', 'Vite', 'Next.js', 'CSS'],
+    mode: 'grid',
+  },
+];
+
