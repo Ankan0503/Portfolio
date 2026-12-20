@@ -6,6 +6,7 @@ import { playAlbumPageFlip } from '../AboutTransition/filmRollAudio';
 import {
   createAlbumPageTexture,
   createAlbumTitlePageTexture,
+  createAntiqueBrassTextures,
   createBookShadowTexture,
   createCoverTextures,
   createEndpaperTexture,
@@ -247,12 +248,12 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     scene.environment = envTarget.texture;
     roomEnv.dispose();
 
-    // 3. Studio darkroom lighting: balanced warm key + soft fill + subtle rim (avoid blowing out matte paper)
-    const hemiLight = new THREE.HemisphereLight('#f2dec2', '#8a6b4e', 0.55);
+    // 3. Studio darkroom lighting: grazing 3/4 warm key sculpts leather pebbles, hinge groove & brass edges
+    const hemiLight = new THREE.HemisphereLight('#f2dec2', '#261a12', 0.48);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight('#ffddb0', 1.18);
-    keyLight.position.set(2.4, 1.8, 6.8);
+    const keyLight = new THREE.DirectionalLight('#ffddb2', 1.68);
+    keyLight.position.set(4.4, 2.8, 4.8);
     if (!isSoftware) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
@@ -266,12 +267,12 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     }
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#ffe4c4', 0.35);
-    fillLight.position.set(-3.2, -1.4, 5.2);
+    const fillLight = new THREE.DirectionalLight('#b9c9de', 0.44);
+    fillLight.position.set(-4.2, 0.8, 3.8);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight('#ffba73', 0.65);
-    rimLight.position.set(0, 3.4, -4.2);
+    const rimLight = new THREE.DirectionalLight('#ffba73', 0.72);
+    rimLight.position.set(-2.2, 3.6, -4.0);
     scene.add(rimLight);
 
     // 4. Track disposable GPU resources cleanly
@@ -294,6 +295,7 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     const leather = createLeatherTextures(anisotropy);
     const frontCoverTex = createCoverTextures({ isFront: true, anisotropy });
     const backCoverTex = createCoverTextures({ isFront: false, anisotropy });
+    const brassTex = createAntiqueBrassTextures(anisotropy);
     const pageEdgeTex = createPageEdgeTexture(anisotropy);
     const endpaperTex = createEndpaperTexture(anisotropy);
     const silkRibbonTex = createSilkRibbonTexture(anisotropy);
@@ -302,10 +304,15 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
     textures.push(
       leather.map,
       leather.bumpMap,
+      leather.roughnessMap,
       frontCoverTex.map,
       frontCoverTex.bumpMap,
+      frontCoverTex.roughnessMap,
       backCoverTex.map,
       backCoverTex.bumpMap,
+      backCoverTex.roughnessMap,
+      brassTex.map,
+      brassTex.roughnessMap,
       pageEdgeTex,
       endpaperTex,
       silkRibbonTex,
@@ -331,40 +338,46 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
       return built.texture;
     });
 
-    // Shared materials
+    // Shared PBR materials
     const leatherMat = new THREE.MeshStandardMaterial({
       map: leather.map,
       bumpMap: leather.bumpMap,
-      bumpScale: 0.02,
-      roughness: 0.62,
+      bumpScale: 0.042,
+      roughnessMap: leather.roughnessMap,
+      roughness: 1.0,
       metalness: 0.04,
+      envMapIntensity: 0.85,
     });
     const brassMat = new THREE.MeshStandardMaterial({
-      color: '#9c7322',
-      roughness: 0.52,
-      metalness: 0.28,
-      envMapIntensity: 0.25,
-      emissive: '#261a04',
-      emissiveIntensity: 0.14,
+      map: brassTex.map,
+      roughnessMap: brassTex.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.88,
+      envMapIntensity: 0.92,
     });
     const edgeMat = new THREE.MeshStandardMaterial({
       map: pageEdgeTex,
-      roughness: 0.88,
+      roughness: 0.92,
       metalness: 0,
+      envMapIntensity: 0.3,
     });
     const frontBoardMat = new THREE.MeshStandardMaterial({
       map: frontCoverTex.map,
       bumpMap: frontCoverTex.bumpMap,
-      bumpScale: 0.032,
-      roughness: 0.86,
+      bumpScale: 0.046,
+      roughnessMap: frontCoverTex.roughnessMap,
+      roughness: 1.0,
       metalness: 0.02,
+      envMapIntensity: 0.68,
     });
     const backBoardMat = new THREE.MeshStandardMaterial({
       map: backCoverTex.map,
       bumpMap: backCoverTex.bumpMap,
-      bumpScale: 0.032,
-      roughness: 0.86,
+      bumpScale: 0.046,
+      roughnessMap: backCoverTex.roughnessMap,
+      roughness: 1.0,
       metalness: 0.02,
+      envMapIntensity: 0.68,
     });
     const endpaperMat = new THREE.MeshStandardMaterial({
       map: endpaperTex,
@@ -436,34 +449,48 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
       bookGroup.add(band);
     });
 
-    // 6b. Woven oxblood silk bookmark ribbon with crisp V-swallowtail notch & natural subtle drape
-    const ribW = 0.098;
-    const ribLen = 0.42;
-    const ribTop = -BOARD_H * 0.5 + 0.09;
-    const ribbonGeo = new THREE.PlaneGeometry(ribW, ribLen, 4, 14);
-    const rPos = ribbonGeo.attributes.position;
-    const rUv = ribbonGeo.attributes.uv;
-    for (let i = 0; i < rPos.count; i += 1) {
-      const u = rUv.getX(i); // 0..1 across width
-      const v = rUv.getY(i); // 1 at top (spine), 0 at bottom (tip)
-      const t = 1 - v; // 0 at spine exit, 1 at bottom tip
+    // 6b. Twin draped oxblood silk bookmark ribbons matching the physical album on the workbench
+    const buildRibbon = ({ w, len, swayAmp, tiltX, zBase, offsetX, notchDepth }) => {
+      const topY = -BOARD_H * 0.5 + 0.09;
+      const geo = new THREE.PlaneGeometry(w, len, 4, 14);
+      const rPos = geo.attributes.position;
+      const rUv = geo.attributes.uv;
+      for (let i = 0; i < rPos.count; i += 1) {
+        const u = rUv.getX(i);
+        const v = rUv.getY(i);
+        const t = 1 - v;
+        const notch = (1 - Math.abs(u - 0.5) * 2) * notchDepth * Math.pow(t, 4);
+        const yPos = topY - t * len + notch;
+        const swayX = Math.sin(t * Math.PI * 0.7) * swayAmp + t * tiltX;
+        const drapeZ = zBase + Math.sin(t * Math.PI * 0.85) * 0.024;
+        rPos.setXYZ(i, rPos.getX(i) + swayX, yPos, drapeZ);
+      }
+      geo.computeVertexNormals();
+      geometries.push(geo);
+      const mesh = new THREE.Mesh(geo, ribbonMat);
+      mesh.position.set(offsetX, 0, -0.004);
+      return mesh;
+    };
 
-      // Crisp swallowtail V-notch cutout at the bottom edge only
-      const notch = (1 - Math.abs(u - 0.5) * 2) * 0.075 * Math.pow(t, 4);
-      const yPos = ribTop - t * ribLen + notch;
-
-      // Subtle natural gravity curve & gentle rightward silk drape
-      const swayX = Math.sin(t * Math.PI * 0.65) * 0.038 + t * 0.018;
-      const drapeZ = -0.018 + Math.sin(t * Math.PI * 0.85) * 0.026;
-      const xPos = rPos.getX(i) + swayX;
-
-      rPos.setXYZ(i, xPos, yPos, drapeZ);
-    }
-    ribbonGeo.computeVertexNormals();
-    geometries.push(ribbonGeo);
-    const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
-    ribbonMesh.position.set(0.015, 0, -0.004);
-    bookGroup.add(ribbonMesh);
+    const ribbonMain = buildRibbon({
+      w: 0.092,
+      len: 0.44,
+      swayAmp: 0.032,
+      tiltX: 0.06,
+      zBase: -0.016,
+      offsetX: 0.02,
+      notchDepth: 0.068,
+    });
+    const ribbonSecond = buildRibbon({
+      w: 0.082,
+      len: 0.36,
+      swayAmp: -0.024,
+      tiltX: 0.14,
+      zBase: -0.028,
+      offsetX: 0.09,
+      notchDepth: 0.056,
+    });
+    bookGroup.add(ribbonMain, ribbonSecond);
 
     // 6c. Front Hardcover Board (pivot at spine x=0, outside = Front Cover, inside = Page 01)
     const frontCoverPivot = new THREE.Group();
@@ -871,6 +898,13 @@ export function DarkroomPhotoAlbum3D({ onClose }) {
       >
         <X size={18} strokeWidth={1.8} />
       </button>
+
+      {/* Quiet minimal cue while the blank linen cover sits closed */}
+      {turnIndex === 0 && (
+        <span className="album3d-cue" aria-hidden="true">
+          Click cover to open
+        </span>
+      )}
 
       {/* Ultra-minimal floating bottom page-turn control strip */}
       <div className="album3d-bar" role="group" aria-label="Album page controls">

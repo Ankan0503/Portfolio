@@ -210,6 +210,7 @@ export function AboutSection({ sectionRef }) {
         src={ROOM_IMAGE_SRC}
         windStateRef={windStateRef}
         isInView={isInView}
+        paused={overlayActive}
         reducedMotion={Boolean(prefersReduced)}
       />
 

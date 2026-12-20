@@ -108,13 +108,16 @@ export function DarkroomRoomSurface({
   src,
   windStateRef,
   isInView = false,
+  paused = false,
   reducedMotion = false,
 }) {
   const canvasRef = useRef(null);
   const inViewRef = useRef(isInView);
+  const pausedRef = useRef(paused);
   const [glReady, setGlReady] = useState(false);
 
   inViewRef.current = isInView;
+  pausedRef.current = paused;
 
   useEffect(() => {
     if (reducedMotion) {
@@ -239,7 +242,7 @@ export function DarkroomRoomSurface({
 
     const render = (now) => {
       if (destroyed) return;
-      if (imgLoaded && inViewRef.current) {
+      if (imgLoaded && inViewRef.current && !pausedRef.current) {
         drawFrame(now);
       }
       rafId = requestAnimationFrame(render);

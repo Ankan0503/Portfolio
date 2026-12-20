@@ -30,215 +30,357 @@ function configureDataTexture(canvas, anisotropy) {
 }
 
 /**
- * Stitched espresso saddle-leather PBR texture set for the book spine,
- * hinge edges, and quarter-binding strips.
+ * Shared generator painting authentic black tumbled/pebbled bookbinding leather
+ * across (x, 0, w, h) into albedo, bump, and roughness canvases simultaneously.
+ * Raised pebble crowns catch soft satin glints while deep creases stay matte black.
+ */
+function paintBlackPebbleLeather(aCtx, bCtx, rCtx, x, w, h, seedOffset = 0) {
+  // Deep jet-black base slightly lifted so grazing light shows real form
+  const baseGrad = aCtx.createLinearGradient(x, 0, x + w, 0);
+  baseGrad.addColorStop(0, '#0b0b0c');
+  baseGrad.addColorStop(0.22, '#141315');
+  baseGrad.addColorStop(0.54, '#1b1a1c');
+  baseGrad.addColorStop(0.84, '#131214');
+  baseGrad.addColorStop(1, '#09090a');
+  aCtx.fillStyle = baseGrad;
+  aCtx.fillRect(x, 0, w, h);
+
+  // Dark recessed valleys baseline for bump & matte roughness
+  bCtx.fillStyle = '#383838';
+  bCtx.fillRect(x, 0, w, h);
+  rCtx.fillStyle = '#e0e0e0'; // ~0.88 matte inside creases
+  rCtx.fillRect(x, 0, w, h);
+
+  // Multi-scale organic pebble grid (true tumbled leather hides rather than sparse dots)
+  const cell = 7.5;
+  const cols = Math.ceil(w / cell);
+  const rows = Math.ceil(h / cell);
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      const idx = row * 1000 + col + seedOffset;
+      const jx = (hash2D(idx, 1.37) - 0.5) * cell * 0.62;
+      const jy = (hash2D(idx, 7.91) - 0.5) * cell * 0.62;
+      const cx = x + (col + 0.5) * cell + jx;
+      const cy = (row + 0.5) * cell + jy;
+      const rx = cell * (0.34 + hash2D(idx, 3.13) * 0.24);
+      const ry = cell * (0.30 + hash2D(idx, 5.47) * 0.24);
+      const rot = hash2D(idx, 9.21) * Math.PI;
+      const tone = hash2D(idx, 2.71);
+
+      // Albedo pebble crown (subtle charcoal-black variation)
+      const lum = Math.round(17 + tone * 18);
+      aCtx.save();
+      aCtx.translate(cx, cy);
+      aCtx.rotate(rot);
+      aCtx.fillStyle = `rgb(${lum}, ${lum}, ${lum + 1})`;
+      aCtx.beginPath();
+      aCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      aCtx.fill();
+      aCtx.restore();
+
+      // Bump pebble mound (brighter center fading to deep crease)
+      const bVal = Math.round(150 + tone * 82);
+      bCtx.save();
+      bCtx.translate(cx, cy);
+      bCtx.rotate(rot);
+      bCtx.fillStyle = `rgb(${bVal}, ${bVal}, ${bVal})`;
+      bCtx.beginPath();
+      bCtx.ellipse(0, 0, rx * 0.88, ry * 0.88, 0, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.restore();
+
+      // Roughness map: raised pebble peaks get soft satin sheen (0.40–0.56)
+      const rVal = Math.round(104 + (1 - tone) * 44);
+      rCtx.save();
+      rCtx.translate(cx, cy);
+      rCtx.rotate(rot);
+      rCtx.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
+      rCtx.beginPath();
+      rCtx.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.restore();
+    }
+  }
+
+  // Subtle organic hide grain creases running softly along the spine height
+  for (let i = 0; i < 42; i += 1) {
+    const lx = x + hash2D(i + seedOffset, 4.4) * w;
+    const ly = hash2D(i + seedOffset, 8.8) * h;
+    const len = 36 + hash2D(i + seedOffset, 1.9) * 140;
+    aCtx.strokeStyle = 'rgba(4, 4, 5, 0.35)';
+    aCtx.lineWidth = 1.2;
+    aCtx.beginPath();
+    aCtx.moveTo(lx, ly);
+    aCtx.quadraticCurveTo(lx + (hash2D(i, 6.1) - 0.5) * 12, ly + len * 0.5, lx + (hash2D(i, 3.2) - 0.5) * 10, ly + len);
+    aCtx.stroke();
+
+    bCtx.strokeStyle = 'rgba(28, 28, 28, 0.55)';
+    bCtx.lineWidth = 1.4;
+    bCtx.beginPath();
+    bCtx.moveTo(lx, ly);
+    bCtx.lineTo(lx + (hash2D(i, 3.2) - 0.5) * 10, ly + len);
+    bCtx.stroke();
+  }
+}
+
+/**
+ * Draws realistic recessed saddle-stitching with needle puncture holes
+ * and subtle warm-taupe waxed linen thread segments.
+ */
+function paintSaddleStitching(aCtx, bCtx, stitchX, h) {
+  const dash = 11;
+  const gap = 8;
+  const step = dash + gap;
+
+  for (let y = 24; y < h - 24; y += step) {
+    // Needle puncture shadows at both ends of each stitch
+    aCtx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+    aCtx.beginPath();
+    aCtx.arc(stitchX, y, 2.2, 0, Math.PI * 2);
+    aCtx.arc(stitchX, y + dash, 2.2, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Recessed thread groove
+    bCtx.strokeStyle = '#202020';
+    bCtx.lineWidth = 5;
+    bCtx.beginPath();
+    bCtx.moveTo(stitchX, y);
+    bCtx.lineTo(stitchX, y + dash);
+    bCtx.stroke();
+
+    // Subtle waxed taupe-charcoal thread catching light slightly
+    aCtx.strokeStyle = 'rgba(138, 122, 98, 0.62)';
+    aCtx.lineWidth = 2.1;
+    aCtx.lineCap = 'round';
+    aCtx.beginPath();
+    aCtx.moveTo(stitchX, y + 1);
+    aCtx.lineTo(stitchX, y + dash - 1);
+    aCtx.stroke();
+
+    // Tiny thread highlight
+    aCtx.strokeStyle = 'rgba(218, 200, 168, 0.34)';
+    aCtx.lineWidth = 0.85;
+    aCtx.beginPath();
+    aCtx.moveTo(stitchX - 0.5, y + 2);
+    aCtx.lineTo(stitchX - 0.5, y + dash - 2);
+    aCtx.stroke();
+
+    // Raised thread ridge in bump map
+    bCtx.strokeStyle = '#d8d8d8';
+    bCtx.lineWidth = 2.4;
+    bCtx.beginPath();
+    bCtx.moveTo(stitchX, y + 1);
+    bCtx.lineTo(stitchX, y + dash - 1);
+    bCtx.stroke();
+  }
+}
+
+/**
+ * Stitched jet-black tumbled leather PBR texture set for the book spine,
+ * rounded hinge edges, and raised binding bands.
  */
 export function createLeatherTextures(anisotropy = 4) {
   const size = 512;
   const { canvas: albedoC, ctx: aCtx } = makeCanvas(size, size);
   const { canvas: bumpC, ctx: bCtx } = makeCanvas(size, size);
+  const { canvas: roughC, ctx: rCtx } = makeCanvas(size, size);
 
-  const grad = aCtx.createLinearGradient(0, 0, size, 0);
-  grad.addColorStop(0, '#0d0d0f');
-  grad.addColorStop(0.28, '#17171a');
-  grad.addColorStop(0.5, '#1e1e22');
-  grad.addColorStop(0.72, '#161619');
-  grad.addColorStop(1, '#0c0c0e');
-  aCtx.fillStyle = grad;
-  aCtx.fillRect(0, 0, size, size);
+  paintBlackPebbleLeather(aCtx, bCtx, rCtx, 0, size, size, 100);
 
-  bCtx.fillStyle = '#808080';
-  bCtx.fillRect(0, 0, size, size);
-
-  // Pebble grain + organic leather pores
-  for (let i = 0; i < 6500; i += 1) {
-    const x = hash2D(i, 1.3) * size;
-    const y = hash2D(i, 7.9) * size;
-    const r = 0.8 + hash2D(i, 3.7) * 2.8;
-    const shade = hash2D(i, 9.1);
-    aCtx.fillStyle =
-      shade > 0.5
-        ? `rgba(88, 88, 96, ${(shade - 0.5) * 0.24})`
-        : `rgba(0, 0, 0, ${(0.5 - shade) * 0.42})`;
-    aCtx.beginPath();
-    aCtx.arc(x, y, r, 0, Math.PI * 2);
-    aCtx.fill();
-
-    const bv = Math.round(108 + shade * 48);
-    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bCtx.beginPath();
-    bCtx.arc(x, y, r, 0, Math.PI * 2);
-    bCtx.fill();
-  }
-
-  // Horizontal raised spine binding ribs subtle shading
+  // Subtle horizontal raised spine rib shading
   [0.18, 0.39, 0.61, 0.82].forEach((t) => {
     const ry = t * size;
-    const rib = aCtx.createLinearGradient(0, ry - 10, 0, ry + 10);
-    rib.addColorStop(0, 'rgba(12, 6, 3, 0)');
-    rib.addColorStop(0.35, 'rgba(14, 7, 3, 0.44)');
-    rib.addColorStop(0.5, 'rgba(130, 88, 56, 0.26)');
-    rib.addColorStop(0.68, 'rgba(14, 7, 3, 0.38)');
-    rib.addColorStop(1, 'rgba(12, 6, 3, 0)');
+    const rib = aCtx.createLinearGradient(0, ry - 12, 0, ry + 12);
+    rib.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    rib.addColorStop(0.32, 'rgba(0, 0, 0, 0.52)');
+    rib.addColorStop(0.5, 'rgba(84, 82, 86, 0.24)');
+    rib.addColorStop(0.7, 'rgba(0, 0, 0, 0.45)');
+    rib.addColorStop(1, 'rgba(0, 0, 0, 0)');
     aCtx.fillStyle = rib;
-    aCtx.fillRect(0, ry - 10, size, 20);
+    aCtx.fillRect(0, ry - 12, size, 24);
   });
 
-  // Subtle stitched linen thread marks along both hinge borders
-  aCtx.strokeStyle = 'rgba(220, 194, 152, 0.38)';
-  aCtx.lineWidth = 2;
-  aCtx.setLineDash([7, 7]);
-  aCtx.beginPath();
-  aCtx.moveTo(26, 20);
-  aCtx.lineTo(26, size - 20);
-  aCtx.moveTo(size - 26, 20);
-  aCtx.lineTo(size - 26, size - 20);
-  aCtx.stroke();
-  aCtx.setLineDash([]);
+  paintSaddleStitching(aCtx, bCtx, 28, size);
+  paintSaddleStitching(aCtx, bCtx, size - 28, size);
 
-  const map = configureColorTexture(albedoC, anisotropy);
-  const bumpMap = configureDataTexture(bumpC, anisotropy);
-  return { map, bumpMap };
+  return {
+    map: configureColorTexture(albedoC, anisotropy),
+    bumpMap: configureDataTexture(bumpC, anisotropy),
+    roughnessMap: configureDataTexture(roughC, anisotropy),
+  };
 }
 
 /**
- * Woven oatmeal linen hardcover board with espresso quarter-leather binding
- * and refined blind-debossed antique gold title on the front cover.
+ * Authentic quarter-bound hardcover matching the top-down workbench album:
+ * deep jet-black pebbled leather on the left (~24% width) joined across a
+ * crisp sculpted French hinge groove and saddle stitching to unbleached woven
+ * oatmeal bookcloth linen on the right.
  */
 export function createCoverTextures({ isFront = true, anisotropy = 4 }) {
   const W = 1024;
   const H = 1320;
   const { canvas: albedoC, ctx } = makeCanvas(W, H);
   const { canvas: bumpC, ctx: bCtx } = makeCanvas(W, H);
+  const { canvas: roughC, ctx: rCtx } = makeCanvas(W, H);
 
-  // Natural warm oatmeal bookcloth linen base (matching the workbench album cover)
-  ctx.fillStyle = '#cabba0';
+  // 1. Unbleached raw oatmeal bookcloth linen base
+  ctx.fillStyle = '#c4b497';
   ctx.fillRect(0, 0, W, H);
-  bCtx.fillStyle = '#7e7e7e';
+  bCtx.fillStyle = '#7c7c7c';
   bCtx.fillRect(0, 0, W, H);
+  rCtx.fillStyle = '#ededed'; // ~0.93 matte natural linen
+  rCtx.fillRect(0, 0, W, H);
 
-  // Multi-scale slubby warp & weft linen weave fibers (albedo + bump)
-  for (let y = 0; y < H; y += 2) {
-    const j1 = hash2D(y, 2.1);
-    const j2 = hash2D(y * 0.37, 9.4);
-    const alpha = j1 > 0.5 ? 0.08 + j2 * 0.08 : 0.07 + j2 * 0.09;
-    ctx.fillStyle = j1 > 0.48 ? `rgba(248, 240, 222, ${alpha.toFixed(3)})` : `rgba(82, 62, 40, ${alpha.toFixed(3)})`;
-    ctx.fillRect(0, y, W, j2 > 0.72 ? 2 : 1.2);
-    const bv = j1 > 0.48 ? Math.round(145 + j2 * 40) : Math.round(92 + j2 * 25);
+  // Multi-scale woven warp & weft basket weave with irregular flax slub thickness
+  for (let y = 0; y < H; y += 3) {
+    const j1 = hash2D(y, 2.13);
+    const j2 = hash2D(y * 0.37, 9.41);
+    const bright = j1 > 0.46;
+    const alpha = bright ? 0.1 + j2 * 0.08 : 0.1 + j2 * 0.11;
+    ctx.fillStyle = bright
+      ? `rgba(248, 240, 222, ${alpha.toFixed(3)})`
+      : `rgba(82, 62, 38, ${alpha.toFixed(3)})`;
+    ctx.fillRect(0, y, W, j2 > 0.72 ? 2 : 1.4);
+
+    const bv = bright ? Math.round(154 + j2 * 38) : Math.round(88 + j2 * 24);
     bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bCtx.fillRect(0, y, W, 1.5);
+    bCtx.fillRect(0, y, W, 1.6);
   }
-  for (let x = 0; x < W; x += 2) {
-    const j1 = hash2D(x, 8.7);
-    const j2 = hash2D(x * 0.41, 3.3);
-    const alpha = j1 > 0.5 ? 0.07 + j2 * 0.07 : 0.07 + j2 * 0.09;
-    ctx.fillStyle = j1 > 0.48 ? `rgba(246, 236, 214, ${alpha.toFixed(3)})` : `rgba(76, 56, 36, ${alpha.toFixed(3)})`;
-    ctx.fillRect(x, 0, j2 > 0.72 ? 2 : 1.2, H);
-    const bv = j1 > 0.48 ? Math.round(142 + j2 * 38) : Math.round(90 + j2 * 26);
+  for (let x = 0; x < W; x += 3) {
+    const j1 = hash2D(x, 8.71);
+    const j2 = hash2D(x * 0.41, 3.31);
+    const bright = j1 > 0.48;
+    const alpha = bright ? 0.09 + j2 * 0.07 : 0.09 + j2 * 0.1;
+    ctx.fillStyle = bright
+      ? `rgba(245, 236, 214, ${alpha.toFixed(3)})`
+      : `rgba(74, 54, 34, ${alpha.toFixed(3)})`;
+    ctx.fillRect(x, 0, j2 > 0.7 ? 2 : 1.4, H);
+
+    const bv = bright ? Math.round(148 + j2 * 36) : Math.round(84 + j2 * 26);
     bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bCtx.fillRect(x, 0, 1.5, H);
+    bCtx.fillRect(x, 0, 1.6, H);
   }
 
-  // Natural flax slub flecks & subtle organic woven variations
-  for (let i = 0; i < 2400; i += 1) {
+  // Natural raw flax seed flecks & organic darker warp threads
+  for (let i = 0; i < 3200; i += 1) {
     const fx = hash2D(i, 1.3) * W;
     const fy = hash2D(i, 7.9) * H;
-    const fw = 1.2 + hash2D(i, 3.1) * 3.8;
-    const fh = 1.0 + hash2D(i, 5.2) * 2.2;
-    const dark = hash2D(i, 9.1) > 0.35;
-    ctx.fillStyle = dark ? 'rgba(92, 62, 34, 0.14)' : 'rgba(252, 246, 232, 0.16)';
+    const horiz = hash2D(i, 2.5) > 0.5;
+    const fw = horiz ? 4 + hash2D(i, 3.1) * 10 : 1.3;
+    const fh = horiz ? 1.3 : 4 + hash2D(i, 5.2) * 10;
+    const dark = hash2D(i, 9.1) > 0.34;
+    ctx.fillStyle = dark ? 'rgba(84, 58, 32, 0.18)' : 'rgba(252, 246, 230, 0.18)';
     ctx.fillRect(fx, fy, fw, fh);
   }
 
-  // Symmetric studio edge falloff so top-right & bottom-right match evenly
-  const vignette = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.16, W * 0.5, H * 0.5, W * 0.88);
-  vignette.addColorStop(0, 'rgba(255, 250, 238, 0.12)');
-  vignette.addColorStop(0.7, 'rgba(130, 102, 68, 0.04)');
-  vignette.addColorStop(1, 'rgba(48, 30, 16, 0.28)');
+  // Subtle natural handling patina along outer corners & edges
+  const vignette = ctx.createRadialGradient(W * 0.54, H * 0.5, W * 0.16, W * 0.54, H * 0.5, W * 0.85);
+  vignette.addColorStop(0, 'rgba(255, 250, 238, 0.08)');
+  vignette.addColorStop(0.66, 'rgba(116, 92, 62, 0.07)');
+  vignette.addColorStop(1, 'rgba(42, 28, 16, 0.34)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, W, H);
 
-  // Quarter-binding pebbled black leather strip along the spine (~23% width)
-  const stripW = 234;
+  // 2. Deep jet-black tumbled pebble leather quarter-binding (~24% width on spine side)
+  const stripW = 248;
   const stripX = isFront ? 0 : W - stripW;
-  const stripGrad = ctx.createLinearGradient(stripX, 0, stripX + stripW, 0);
-  if (isFront) {
-    stripGrad.addColorStop(0, '#0c0c0e');
-    stripGrad.addColorStop(0.18, '#161619');
-    stripGrad.addColorStop(0.72, '#1d1d21');
-    stripGrad.addColorStop(0.95, '#131316');
-    stripGrad.addColorStop(1, '#0b0b0d');
-  } else {
-    stripGrad.addColorStop(0, '#0b0b0d');
-    stripGrad.addColorStop(0.05, '#131316');
-    stripGrad.addColorStop(0.28, '#1d1d21');
-    stripGrad.addColorStop(0.82, '#161619');
-    stripGrad.addColorStop(1, '#0c0c0e');
-  }
-  ctx.fillStyle = stripGrad;
-  ctx.fillRect(stripX, 0, stripW, H);
+  paintBlackPebbleLeather(ctx, bCtx, rCtx, stripX, stripW, H, isFront ? 500 : 900);
 
-  // Rich pebbled black leather grain (albedo + bump relief)
-  for (let i = 0; i < 3600; i += 1) {
-    const x = stripX + hash2D(i, 4.1) * stripW;
-    const y = hash2D(i, 5.9) * H;
-    const r = 1.2 + hash2D(i, 1.8) * 2.8;
-    const sh = hash2D(i, 6.3);
-    ctx.fillStyle = sh > 0.48 ? 'rgba(92, 92, 100, 0.16)' : 'rgba(0, 0, 0, 0.36)';
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+  // Edge bevel shading & realistic leather-over-board thickness lip onto the linen
+  const seamX = isFront ? stripW : W - stripW;
+  const groove = ctx.createLinearGradient(
+    isFront ? seamX - 18 : seamX + 18,
+    0,
+    isFront ? seamX + 26 : seamX - 26,
+    0,
+  );
+  groove.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  groove.addColorStop(0.32, 'rgba(0, 0, 0, 0.72)');
+  groove.addColorStop(0.45, 'rgba(0, 0, 0, 0.88)');
+  groove.addColorStop(0.56, 'rgba(255, 246, 226, 0.14)');
+  groove.addColorStop(0.72, 'rgba(26, 18, 10, 0.24)');
+  groove.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = groove;
+  ctx.fillRect(Math.min(seamX - 26, seamX + 26), 0, 52, H);
 
-    const bv = sh > 0.48 ? 168 : 88;
-    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bCtx.beginPath();
-    bCtx.arc(x, y, r, 0, Math.PI * 2);
-    bCtx.fill();
-  }
+  // Deep French hinge trough in bump map so grazing light carves the real crease
+  bCtx.fillStyle = '#181818';
+  bCtx.fillRect(seamX - 6, 0, 12, H);
 
-  // Hinge crease groove shadow beside the leather strip
-  const creaseX = isFront ? stripW : W - stripW;
-  const crease = ctx.createLinearGradient(creaseX - 10, 0, creaseX + 18, 0);
-  crease.addColorStop(0, 'rgba(12, 6, 3, 0)');
-  crease.addColorStop(0.36, 'rgba(12, 6, 3, 0.48)');
-  crease.addColorStop(0.58, 'rgba(255, 240, 210, 0.16)');
-  crease.addColorStop(1, 'rgba(12, 6, 3, 0)');
-  ctx.fillStyle = crease;
-  ctx.fillRect(creaseX - 10, 0, 28, H);
+  // Recessed waxed saddle-stitching running neatly parallel inside the black leather edge
+  const stitchX = isFront ? stripW - 22 : W - stripW + 22;
+  paintSaddleStitching(ctx, bCtx, stitchX, H);
 
-  // Tight cream-gold saddle-stitched seam down the leather edge
-  const stitchX = isFront ? stripW - 18 : W - stripW + 18;
-  ctx.strokeStyle = 'rgba(218, 194, 152, 0.72)';
-  ctx.lineWidth = 2.8;
-  ctx.setLineDash([7, 6]);
-  ctx.beginPath();
-  ctx.moveTo(stitchX, 24);
-  ctx.lineTo(stitchX, H - 24);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Keep the front cover clean & pure tactile linen + leather like the workbench photo;
-  // back cover keeps a quiet minimal AG archive stamp.
+  // Quiet embossed monogram on back cover only — front stays pure black leather & linen
   if (!isFront) {
     const frameCenterX = (W - stripW) * 0.5;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(62, 40, 22, 0.34)';
+    ctx.strokeStyle = 'rgba(56, 38, 22, 0.34)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(frameCenterX, H * 0.5, 42, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(62, 40, 22, 0.6)';
+    ctx.fillStyle = 'rgba(56, 38, 22, 0.58)';
     ctx.font = '600 28px Georgia, "Cormorant Garamond", serif';
     ctx.fillText('AG', frameCenterX, H * 0.5 + 1);
     ctx.font = '400 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(62, 40, 22, 0.46)';
+    ctx.fillStyle = 'rgba(56, 38, 22, 0.44)';
     ctx.fillText('OFF-SCREEN ARCHIVE', frameCenterX, H * 0.5 + 78);
   }
 
   return {
     map: configureColorTexture(albedoC, anisotropy),
     bumpMap: configureDataTexture(bumpC, anisotropy),
+    roughnessMap: configureDataTexture(roughC, anisotropy),
+  };
+}
+
+/**
+ * Brushed aged antique-brass PBR textures for stamped hardcover corner protectors.
+ */
+export function createAntiqueBrassTextures(anisotropy = 4) {
+  const size = 256;
+  const { canvas: albedoC, ctx: aCtx } = makeCanvas(size, size);
+  const { canvas: roughC, ctx: rCtx } = makeCanvas(size, size);
+
+  const grad = aCtx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#967c4c');
+  grad.addColorStop(0.38, '#bfa167');
+  grad.addColorStop(0.68, '#8a6f3f');
+  grad.addColorStop(1, '#6f562e');
+  aCtx.fillStyle = grad;
+  aCtx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#5c5c5c'; // ~0.36 satin brushed brass
+  rCtx.fillRect(0, 0, size, size);
+
+  // Fine hairline brushed metal grain + faint tarnish micro-specks
+  for (let i = 0; i < 420; i += 1) {
+    const y = hash2D(i, 3.1) * size;
+    const shade = hash2D(i, 7.2);
+    aCtx.strokeStyle =
+      shade > 0.5
+        ? `rgba(244, 222, 168, ${(shade - 0.5) * 0.22})`
+        : `rgba(42, 30, 12, ${(0.5 - shade) * 0.26})`;
+    aCtx.lineWidth = 0.8 + hash2D(i, 1.5) * 1.1;
+    aCtx.beginPath();
+    aCtx.moveTo(0, y);
+    aCtx.lineTo(size, y + (hash2D(i, 4.9) - 0.5) * 6);
+    aCtx.stroke();
+
+    const rv = Math.round(70 + shade * 60);
+    rCtx.strokeStyle = `rgb(${rv},${rv},${rv})`;
+    rCtx.lineWidth = 1;
+    rCtx.beginPath();
+    rCtx.moveTo(0, y);
+    rCtx.lineTo(size, y);
+    rCtx.stroke();
+  }
+
+  return {
+    map: configureColorTexture(albedoC, anisotropy),
+    roughnessMap: configureDataTexture(roughC, anisotropy),
   };
 }
 

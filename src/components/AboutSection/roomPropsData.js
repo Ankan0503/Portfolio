@@ -64,7 +64,6 @@ export const DESK_ITEMS = [
   },
 ];
 
-export const ALBUM_OPEN_IMAGE_SRC = '/src/assets/images/album_open_spread_1797706239869.jpg';
 export const UNEXPOSED_REEL_IMAGE_SRC = '/src/assets/images/unexposed_reel_macro_1797706239128.jpg';
 
 export const DIRECTOR_SLATE_DATA = {
@@ -72,7 +71,7 @@ export const DIRECTOR_SLATE_DATA = {
   director: 'ANKAN GIRI',
   scene: '01',
   take: '04',
-  roll: 'CS UNDERGRAD',
+  role: 'CS UNDERGRAD',
   name: 'Ankan Giri',
   education: 'Heritage Inst. of Technology, Kolkata (2024 – 2028)',
   focus: 'Full-Stack · AI · Embedded Systems',

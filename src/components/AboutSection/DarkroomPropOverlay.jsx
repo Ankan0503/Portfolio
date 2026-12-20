@@ -187,8 +187,8 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
                       <dd>{DIRECTOR_SLATE_DATA.education}</dd>
                     </div>
                     <div className="slate-notes__row">
-                      <dt>ROLL</dt>
-                      <dd>{DIRECTOR_SLATE_DATA.roll}</dd>
+                      <dt>ROLE</dt>
+                      <dd>{DIRECTOR_SLATE_DATA.role}</dd>
                     </div>
                     <div className="slate-notes__row">
                       <dt>FOCUS</dt>
@@ -230,28 +230,38 @@ export function DarkroomPropOverlay({ activePropId, onSelectProp, onClose }) {
               </div>
             )}
 
-            {/* 3. UNEXPOSED REEL — Photorealistic Macro Canister & 35mm Spool Plate */}
+            {/* 3. UNEXPOSED REEL — Brushed-Aluminum Film Canister & 35mm Spool Plate */}
             {activeProp.id === 'unexposed-reel' && (
               <div className="reel-plate">
-                <div className="reel-plate__media">
-                  <img
-                    src={UNEXPOSED_REEL_IMAGE_SRC}
-                    alt="Macro view of an opened brushed-aluminum 35mm film canister and black spool wrapped in unexposed perforated celluloid film on the wooden desk"
-                    className="reel-plate__img"
-                    referrerPolicy="no-referrer"
-                    draggable={false}
-                  />
+                <div className="reel-plate__cap" aria-hidden="true">
+                  <span>{UNEXPOSED_REEL_DATA.stock}</span>
+                  <span>CANISTER {UNEXPOSED_REEL_DATA.code}</span>
                 </div>
-                <div className="reel-plate__body">
-                  <div className="reel-plate__meta">
-                    <span>{UNEXPOSED_REEL_DATA.code}</span>
-                    <span>·</span>
-                    <span>{UNEXPOSED_REEL_DATA.tag}</span>
+
+                <div className="reel-plate__content">
+                  <div className="reel-plate__media">
+                    <img
+                      src={UNEXPOSED_REEL_IMAGE_SRC}
+                      alt="Macro view of an opened brushed-aluminum 35mm film canister and black spool wrapped in unexposed perforated celluloid film on the wooden desk"
+                      className="reel-plate__img"
+                      referrerPolicy="no-referrer"
+                      draggable={false}
+                    />
+                    <span className="reel-plate__seal">{UNEXPOSED_REEL_DATA.tag}</span>
                   </div>
-                  <h3 className="reel-plate__title">{UNEXPOSED_REEL_DATA.title}</h3>
-                  <p className="reel-plate__caption">{UNEXPOSED_REEL_DATA.caption}</p>
-                  <p className="reel-plate__note">{UNEXPOSED_REEL_DATA.note}</p>
+                  <div className="reel-plate__body">
+                    <div className="reel-plate__meta">
+                      <span>{UNEXPOSED_REEL_DATA.code}</span>
+                      <span>·</span>
+                      <span>{UNEXPOSED_REEL_DATA.tag}</span>
+                    </div>
+                    <h3 className="reel-plate__title">{UNEXPOSED_REEL_DATA.title}</h3>
+                    <p className="reel-plate__caption">{UNEXPOSED_REEL_DATA.caption}</p>
+                    <p className="reel-plate__note">{UNEXPOSED_REEL_DATA.note}</p>
+                  </div>
                 </div>
+
+                <div className="reel-plate__sprockets" aria-hidden="true" />
               </div>
             )}
           </motion.div>
