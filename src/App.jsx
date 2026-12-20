@@ -15,10 +15,8 @@ import {
 } from 'framer-motion';
 import { HeroScrollProvider } from './context/HeroScrollContext';
 import {
-  AudioPlayer,
   AvailabilityStatus,
   Character,
-  EnergyRing,
   HeroBackground,
   HeroIntro,
   HeroNameTypography,
@@ -237,12 +235,9 @@ export default function App() {
                 onNavigate={(item) => navigateToSection(item, false)}
               />
               <AvailabilityStatus />
-              <AudioPlayer />
-              <EnergyRing layer="back" />
               <HeroNameTypography part="first" />
               <Character />
               <HeroNameTypography part="last" />
-              <EnergyRing layer="front" />
               <HeroIntro onNavigate={(item) => navigateToSection(item, true)}>
                 <SocialLinks />
               </HeroIntro>

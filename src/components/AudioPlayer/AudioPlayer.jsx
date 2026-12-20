@@ -4,15 +4,13 @@ import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
 import './AudioPlayer.css';
 
-const DEFAULT_TRACK_SRC = '/audio/ashke.mp3';
-
 /**
  * Ambient background audio player with a minimal mute/unmute toggle.
  * Starts muted by default; clicking unmute starts/resumes playback.
  */
 export function AudioPlayer({
-  src = DEFAULT_TRACK_SRC,
-  title = 'Ashke',
+  src = '',
+  title = 'Sound',
   className = '',
 }) {
   const audioRef = useRef(null);
@@ -78,8 +76,8 @@ export function AudioPlayer({
         aria-pressed={!isMuted}
         aria-label={isMuted ? `Unmute ${title} audio` : `Mute ${title} audio`}
         title={
-          hasError
-            ? 'Add ashke.mp3 to public/audio/ashke.mp3'
+          hasError || !src
+            ? 'No audio track configured'
             : isMuted
               ? `Play ${title}`
               : `Mute ${title}`

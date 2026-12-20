@@ -25,8 +25,8 @@ function EditorialWord({ text, variant }) {
  * parallax during scroll transition.
  */
 export function HeroNameTypography({
-  firstName = 'ANKAN',
-  lastName = 'GIRI',
+  firstName = 'Ankan',
+  lastName = 'Giri',
   part = 'both',
   className = '',
 }) {

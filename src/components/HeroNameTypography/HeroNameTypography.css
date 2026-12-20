@@ -1,8 +1,8 @@
 /* ==========================================================================
-   HeroNameTypography — Phase 2.1 Oversized Editorial Typography ("ANKAN GIRI")
-   Straight, horizontal, monumental Archivo Black lettering layered cleanly
-   behind the central character and front orbital ring.
-   Zero modifications to Phase 1 background, character, orbital ring, or navbar.
+   HeroNameTypography — Cinema Opening Title Card ("Ankan Giri")
+   Towering Instrument Serif display title: upright warm ivory "Ankan"
+   behind the portrait, signature italic brushed-amber "Giri" in front.
+   Zero purple shadows, zero chunky extruded blocks.
    ========================================================================== */
 
 .hero-name {
@@ -14,8 +14,6 @@
   overflow: hidden;
 }
 
-/* Foreground layering for GIRI so it always sits cleanly above both the character's
-   T-shirt and the front orbital ring, remaining 100% readable */
 .hero-name--foreground {
   z-index: 13;
 }
@@ -32,38 +30,34 @@
   border: 0;
 }
 
-/* Horizontal anchor wrappers — zero rotation, zero tilt, zero perspective distortion */
 .hero-name__slot {
   position: absolute;
   will-change: clip-path, transform, opacity;
 }
 
-/* Upper-left anchor: ANKAN — clears navbar, extends horizontally behind character hair/head */
+/* Upper-left anchor: Ankan — clears navbar, extends cleanly behind portrait */
 .hero-name__slot--first {
   top: var(--hero-first-top);
   left: var(--hero-left);
-  animation: heroNameRevealLeftToRight 900ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  animation: heroNameRevealLeftToRight 980ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
-/* Lower-right foreground anchor: GIRI — positioned on the right side on desktop,
-   overlapping cleanly over the T-shirt in the foreground on smaller viewports */
+/* Lower-right foreground anchor: Giri — signature italic movie-poster title */
 .hero-name__slot--last {
   right: max(clamp(30px, 3.8vw, 96px), calc(var(--safe-right, 0px) + 18px));
-  bottom: calc(var(--safe-bottom, 0px) + clamp(40px, 7.5svh, 128px));
-  animation: heroNameRevealRightToLeft 900ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+  bottom: calc(var(--safe-bottom, 0px) + clamp(38px, 7svh, 122px));
+  animation: heroNameRevealRightToLeft 980ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
 }
 
-/* Invisible spacer used exclusively on portrait mobile to pair GIRI beside ANKAN */
 .hero-name__mobile-spacer {
   display: none;
 }
 
-/* Directional editorial reveal: ANKAN left-to-right */
 @keyframes heroNameRevealLeftToRight {
   0% {
-    opacity: 0.15;
+    opacity: 0.1;
     clip-path: inset(-12% 100% -18% -6%);
-    transform: translate3d(-24px, 0, 0);
+    transform: translate3d(-22px, 0, 0);
   }
   100% {
     opacity: 1;
@@ -72,12 +66,11 @@
   }
 }
 
-/* Directional editorial reveal: GIRI right-to-left */
 @keyframes heroNameRevealRightToLeft {
   0% {
-    opacity: 0.15;
+    opacity: 0.1;
     clip-path: inset(-12% -6% -18% 100%);
-    transform: translate3d(24px, 0, 0);
+    transform: translate3d(22px, 0, 0);
   }
   100% {
     opacity: 1;
@@ -86,46 +79,42 @@
   }
 }
 
-/* Editorial Word Container */
 .hero-name__word {
   position: relative;
   display: inline-block;
-  font-family: 'Archivo Black', 'Space Grotesk', sans-serif;
+  font-family: 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-style: normal;
-  text-transform: uppercase;
   white-space: nowrap;
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
 }
 
-/* ANKAN & GIRI: matched editorial scale so all 5 letters of ANKAN remain visible */
-.hero-name__word--first,
-.hero-name__word--last {
+.hero-name__word--first {
+  font-style: normal;
   font-size: var(--hero-name-size);
-  line-height: 0.88;
-  letter-spacing: -0.03em;
+  line-height: 0.86;
+  letter-spacing: -0.028em;
 }
 
-/* Subtle 6px extrusion (#29202E) + restrained violet ambient shadow */
+.hero-name__word--last {
+  font-style: italic;
+  font-size: calc(var(--hero-name-size) * 1.06);
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+  padding-right: 0.08em;
+}
+
+/* Soft grounded warm-obsidian depth shadow (no neon purple, no stepped block extrusion) */
 .hero-name__extrusion {
   display: inline-block;
-  color: #29202e;
+  color: rgba(9, 8, 7, 0.55);
   padding: 0.04em 0.06em;
   margin: -0.04em -0.06em;
   text-shadow:
-    1px 1px 0 #29202e,
-    2px 2px 0 #29202e,
-    3px 3px 0 #29202e,
-    4px 4px 0 #29202e,
-    5px 5px 0 #29202e,
-    6px 6px 0 #29202e,
-    0 12px 28px rgba(139, 43, 226, 0.25),
-    0 6px 18px rgba(11, 11, 13, 0.45);
+    0 12px 34px rgba(9, 8, 7, 0.72),
+    0 4px 16px rgba(9, 8, 7, 0.58);
 }
 
-/* Clean, bright, mostly flat warm ivory front surface (#F5F1E8 -> #DCD2C5)
-   with very restrained #FF7518 orange reflection facing the central glow */
 .hero-name__face {
   position: absolute;
   top: 0;
@@ -138,45 +127,26 @@
   color: transparent;
 }
 
+/* Upright warm ivory rag-paper title */
 .hero-name__word--first .hero-name__face {
-  background-image:
-    radial-gradient(
-      ellipse 42% 68% at 96% 86%,
-      rgba(255, 117, 24, 0.18) 0%,
-      rgba(255, 117, 24, 0.06) 45%,
-      rgba(255, 117, 24, 0) 78%
-    ),
-    linear-gradient(
-      180deg,
-      #f5f1e8 0%,
-      #f5f1e8 36%,
-      #ebe3d6 70%,
-      #dcd2c5 100%
-    );
+  background-image: linear-gradient(
+    180deg,
+    #fffaf2 0%,
+    #f5ecdd 52%,
+    #e2cfb2 100%
+  );
 }
 
+/* Signature italic tungsten-gold surname echoing About & Contact accents */
 .hero-name__word--last .hero-name__face {
-  background-image:
-    radial-gradient(
-      ellipse 46% 72% at 6% 18%,
-      rgba(255, 117, 24, 0.2) 0%,
-      rgba(255, 117, 24, 0.07) 45%,
-      rgba(255, 117, 24, 0) 78%
-    ),
-    linear-gradient(
-      180deg,
-      #f5f1e8 0%,
-      #f5f1e8 36%,
-      #ebe3d6 70%,
-      #dcd2c5 100%
-    );
+  background-image: linear-gradient(
+    180deg,
+    #f9d6a4 0%,
+    #f0b26d 50%,
+    #d4863c 100%
+  );
 }
 
-/* ==========================================================================
-   Responsive Scaling — Compact Desktop, Tablet & Mobile
-   ========================================================================== */
-
-/* Large / 4K / Ultrawide Monitor Scaling */
 @media (min-width: 1921px) {
   .hero-name__slot--last {
     right: clamp(64px, 4.2vw, 140px);
@@ -184,7 +154,6 @@
   }
 }
 
-/* Compact desktop (1025px–1320px): smooth proportional scale, begins riding over T-shirt */
 @media (max-width: 1320px) {
   .hero-name__slot--last {
     right: clamp(28px, 4.5vw, 60px);
@@ -192,41 +161,10 @@
   }
 }
 
-/* Tablet: horizontal alignment preserved, GIRI sits clearly over the T-shirt */
 @media (max-width: 1024px) {
   .hero-name__slot--last {
     right: max(clamp(24px, 5.5vw, 60px), calc(var(--safe-right, 0px) + 18px));
     bottom: calc(var(--safe-bottom, 0px) + clamp(44px, 9svh, 96px));
-  }
-
-  .hero-name__extrusion {
-    text-shadow:
-      1px 1px 0 #29202e,
-      2px 2px 0 #29202e,
-      3px 3px 0 #29202e,
-      4px 4px 0 #29202e,
-      5px 5px 0 #29202e,
-      0 10px 22px rgba(139, 43, 226, 0.24),
-      0 5px 14px rgba(11, 11, 13, 0.42);
-  }
-}
-
-/* Mobile portrait: pair ANKAN and GIRI together on one unified top headline line
-   (keeps both slots independent so scroll still splits ANKAN left and GIRI right) */
-@media (max-width: 640px) {
-  .hero-name__word--first,
-  .hero-name__word--last {
-    letter-spacing: -0.025em;
-  }
-
-  .hero-name__extrusion {
-    text-shadow:
-      1px 1px 0 #29202e,
-      2px 2px 0 #29202e,
-      3px 3px 0 #29202e,
-      4px 4px 0 #29202e,
-      0 8px 18px rgba(139, 43, 226, 0.22),
-      0 4px 12px rgba(11, 11, 13, 0.4);
   }
 }
 
@@ -236,7 +174,7 @@
     display: inline-flex;
     align-items: baseline;
     font-size: var(--hero-name-size);
-    line-height: 0.88;
+    line-height: 0.86;
   }
 
   .hero-name__slot--last {
@@ -244,20 +182,24 @@
     bottom: auto;
     top: var(--hero-first-top);
     left: var(--hero-left);
-    animation: heroNameMobileLastReveal 820ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+    animation: heroNameMobileLastReveal 880ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  }
+
+  .hero-name__word--last {
+    font-size: var(--hero-name-size);
+    line-height: 0.86;
   }
 
   .hero-name__mobile-spacer {
     display: inline-block;
-    font-family: 'Archivo Black', 'Space Grotesk', sans-serif;
+    font-family: 'Instrument Serif', Georgia, serif;
     font-weight: 400;
     font-style: normal;
     font-size: 1em;
-    line-height: 0.88;
-    letter-spacing: -0.025em;
-    text-transform: uppercase;
+    line-height: 0.86;
+    letter-spacing: -0.028em;
     white-space: nowrap;
-    margin-right: 0.24em;
+    margin-right: 0.22em;
     visibility: hidden;
     pointer-events: none;
     user-select: none;
@@ -275,24 +217,13 @@
   }
 }
 
-/* Rotated Mobile Landscape */
 @media (max-height: 540px) and (orientation: landscape) {
   .hero-name__slot--last {
     right: max(52px, calc(var(--safe-right, 0px) + 46px));
     bottom: calc(var(--safe-bottom, 0px) + clamp(16px, 5svh, 30px));
   }
-
-  .hero-name__extrusion {
-    text-shadow:
-      1px 1px 0 #29202e,
-      2px 2px 0 #29202e,
-      3px 3px 0 #29202e,
-      0 6px 14px rgba(139, 43, 226, 0.22),
-      0 3px 10px rgba(11, 11, 13, 0.4);
-  }
 }
 
-/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .hero-name__slot--first,
   .hero-name__slot--last {

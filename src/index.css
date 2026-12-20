@@ -8,13 +8,13 @@
 
   --hero-left: clamp(30px, 3.8vw, 96px);
   --hero-right: max(clamp(30px, 3.8vw, 96px), calc(var(--safe-right) + 18px));
-  --hero-first-top: clamp(106px, 14.5svh, 196px);
-  --hero-name-size: clamp(6rem, 7.8vw, 9.5rem);
+  --hero-first-top: clamp(102px, 13.5svh, 186px);
+  --hero-name-size: clamp(6.6rem, 11.2vw, 13.2rem);
 
-  /* Locked Character + 3D EnergyRing coordinate system (exact laptop ratio 105 : 100 : 177.78) */
+  /* Locked Character coordinate system */
   --char-h: 105svh;
   --char-base-bottom: 0px;
-  --hero-halo-size: min(42vw, 76svh);
+  --hero-halo-size: min(44vw, 76svh);
 }
 
 @media (min-width: 1921px) {
@@ -28,8 +28,8 @@
 
 @media (max-width: 1320px) {
   :root {
-    --hero-first-top: clamp(102px, 14svh, 160px);
-    --hero-name-size: clamp(4.75rem, 7.5vw, 6.75rem);
+    --hero-first-top: clamp(98px, 13svh, 152px);
+    --hero-name-size: clamp(5.4rem, 10.2vw, 9.2rem);
   }
 }
 
@@ -37,8 +37,8 @@
   :root {
     --hero-left: clamp(24px, 3.5vw, 44px);
     --hero-right: max(clamp(24px, 3.5vw, 44px), calc(var(--safe-right) + 16px));
-    --hero-first-top: clamp(92px, 12.5svh, 130px);
-    --hero-name-size: clamp(3.5rem, 7.8vw, 5.25rem);
+    --hero-first-top: clamp(90px, 12svh, 128px);
+    --hero-name-size: clamp(4.2rem, 10.4vw, 6.8rem);
     --char-h: min(92svh, 88vw);
     --char-base-bottom: 0px;
     --hero-halo-size: min(56vw, 62svh);
@@ -57,11 +57,11 @@
   :root {
     --hero-left: max(24px, calc(var(--safe-left) + 20px));
     --hero-right: max(24px, calc(var(--safe-right) + 20px));
-    --hero-first-top: calc(var(--safe-top) + 114px);
-    --hero-name-size: clamp(2.15rem, 10.6vw, 3.4rem);
+    --hero-first-top: calc(var(--safe-top) + 108px);
+    --hero-name-size: clamp(3.05rem, 14.5vw, 4.65rem);
     --char-h: min(52svh, 86vw);
     --char-base-bottom: 0px;
-    --hero-halo-size: calc(var(--char-h) * 0.72);
+    --hero-halo-size: calc(var(--char-h) * 0.76);
   }
 }
 
@@ -94,7 +94,7 @@
     padding: 0;
     width: 100%;
     min-height: 100%;
-    background-color: #0b0b0d;
+    background-color: #090807;
     overflow-x: clip;
   }
 }
@@ -145,7 +145,7 @@
   width: 100%;
   height: 100vh;
   height: 100svh;
-  background-color: #0b0b0d;
+  background-color: #090807;
   overflow: hidden;
   isolation: isolate;
 }
@@ -180,7 +180,7 @@
   background-color: transparent;
 }
 
-/* Layer 1: Base dark gradient (upper ~35% predominantly near-black #0B0B0D) */
+/* Layer 1: Base obsidian darkroom gradient matching About & Contact */
 .hero-bg__base {
   position: absolute;
   inset: 0;
@@ -188,15 +188,14 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #0b0b0d 0%,
-    #0b0b0d 24%,
-    #0d0d0f 40%,
-    #0d0d0f 75%,
-    #140f0c 100%
+    #090807 0%,
+    #090807 28%,
+    #0d0a08 56%,
+    #140e0a 100%
   );
 }
 
-/* Layer 2: Central and lower-middle warm dark-brown/orange atmospheric illumination */
+/* Layer 2: Soft tungsten projector spill across center & lower darkroom */
 .hero-bg__warm-transition {
   position: absolute;
   inset: 0;
@@ -204,30 +203,29 @@
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 48% 42% at 49.5% 40%,
-      rgba(255, 114, 0, 0.24) 0%,
-      rgba(168, 68, 10, 0.18) 38%,
-      rgba(54, 24, 10, 0.10) 66%,
-      rgba(11, 11, 13, 0) 100%
+      ellipse 48% 46% at 49.5% 42%,
+      rgba(240, 178, 109, 0.22) 0%,
+      rgba(176, 104, 42, 0.14) 40%,
+      rgba(54, 28, 12, 0.08) 68%,
+      rgba(9, 8, 7, 0) 100%
     ),
     radial-gradient(
-      ellipse 72% 46% at 50% 68%,
-      rgba(92, 42, 10, 0.68) 0%,
-      rgba(58, 28, 10, 0.50) 32%,
-      rgba(32, 20, 14, 0.36) 58%,
-      rgba(11, 11, 13, 0) 86%
+      ellipse 78% 44% at 50% 76%,
+      rgba(104, 58, 24, 0.48) 0%,
+      rgba(54, 30, 14, 0.32) 38%,
+      rgba(22, 14, 9, 0.18) 68%,
+      rgba(9, 8, 7, 0) 90%
     ),
     linear-gradient(
       180deg,
-      rgba(11, 11, 13, 0) 0%,
-      rgba(11, 11, 13, 0) 36%,
-      rgba(32, 20, 14, 0.42) 66%,
-      rgba(78, 36, 8, 0.58) 89%,
-      rgba(84, 39, 8, 0.72) 100%
+      rgba(9, 8, 7, 0) 0%,
+      rgba(9, 8, 7, 0) 44%,
+      rgba(28, 18, 10, 0.38) 76%,
+      rgba(68, 38, 16, 0.48) 100%
     );
 }
 
-/* Layer 3: Bottom radial orange floor illumination with smooth outer falloff */
+/* Layer 3: Subtle warm amber floor wash — never garish neon */
 .hero-bg__bottom-glow {
   position: absolute;
   inset: 0;
@@ -235,25 +233,23 @@
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 60% 32% at 50% 102%,
-      rgba(255, 114, 0, 0.88) 0%,
-      rgba(232, 117, 0, 0.76) 18%,
-      rgba(169, 74, 0, 0.58) 42%,
-      rgba(84, 39, 8, 0.34) 66%,
-      rgba(32, 20, 14, 0.12) 84%,
-      rgba(11, 11, 13, 0) 100%
+      ellipse 62% 30% at 50% 102%,
+      rgba(232, 152, 74, 0.48) 0%,
+      rgba(174, 96, 36, 0.34) 26%,
+      rgba(92, 46, 16, 0.2) 56%,
+      rgba(22, 14, 9, 0.08) 80%,
+      rgba(9, 8, 7, 0) 100%
     ),
     radial-gradient(
-      ellipse 98% 38% at 50% 104%,
-      rgba(232, 117, 0, 0.48) 0%,
-      rgba(169, 74, 0, 0.38) 32%,
-      rgba(84, 39, 8, 0.24) 60%,
-      rgba(32, 20, 14, 0.10) 82%,
-      rgba(11, 11, 13, 0) 100%
+      ellipse 96% 36% at 50% 104%,
+      rgba(196, 118, 48, 0.24) 0%,
+      rgba(112, 58, 20, 0.18) 38%,
+      rgba(36, 20, 10, 0.08) 72%,
+      rgba(9, 8, 7, 0) 100%
     );
 }
 
-/* Upper corner vignette safeguard to keep upper 35% and upper corners deeply dark */
+/* Upper corner vignette safeguard to keep upper frame deep velvety obsidian */
 .hero-bg__upper-vignette {
   position: absolute;
   inset: 0;
@@ -261,20 +257,20 @@
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 50% 42% at 0% 0%,
-      #0b0b0d 0%,
-      rgba(11, 11, 13, 0.72) 48%,
-      rgba(11, 11, 13, 0) 100%
+      ellipse 52% 44% at 0% 0%,
+      #090807 0%,
+      rgba(9, 8, 7, 0.72) 48%,
+      rgba(9, 8, 7, 0) 100%
     ),
     radial-gradient(
-      ellipse 50% 42% at 100% 0%,
-      #0b0b0d 0%,
-      rgba(11, 11, 13, 0.72) 48%,
-      rgba(11, 11, 13, 0) 100%
+      ellipse 52% 44% at 100% 0%,
+      #090807 0%,
+      rgba(9, 8, 7, 0.72) 48%,
+      rgba(9, 8, 7, 0) 100%
     );
 }
 
-/* Central Orange Halo Disc — luminous primary studio light source */
+/* Central Tungsten Halo Disc — warm cinema backlight behind the character */
 .hero-bg__halo-wrap {
   position: absolute;
   inset: 0;
@@ -295,19 +291,122 @@
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 42%,
-    #ff9a36 0%,
-    #ff8618 26%,
-    #ff7200 58%,
-    #e66000 84%,
-    #c94d00 100%
+    rgba(248, 204, 142, 0.92) 0%,
+    rgba(226, 152, 74, 0.86) 32%,
+    rgba(168, 88, 32, 0.72) 66%,
+    rgba(92, 42, 14, 0.42) 88%,
+    rgba(9, 8, 7, 0) 100%
   );
-  border: 1.5px solid rgba(255, 182, 92, 0.72);
+  border: none;
   box-shadow:
-    0 0 28px rgba(255, 154, 54, 0.36),
-    0 0 78px rgba(255, 114, 0, 0.30),
-    0 0 150px rgba(255, 114, 0, 0.18),
-    0 0 220px rgba(232, 102, 0, 0.10),
-    inset 0 0 36px rgba(255, 178, 86, 0.24);
+    0 0 42px rgba(240, 178, 109, 0.22),
+    0 0 118px rgba(212, 128, 52, 0.2),
+    0 0 218px rgba(154, 78, 24, 0.14),
+    inset 0 0 54px rgba(255, 224, 178, 0.16);
+}
+
+/* Engraved brushed-brass 35mm camera lens & aperture ring */
+.hero-lens-ring {
+  position: absolute;
+  inset: -14.5%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-lens-ring__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform;
+}
+
+.hero-lens-ring__svg--outer {
+  filter: drop-shadow(0 0 10px rgba(240, 178, 109, 0.16));
+}
+
+.hero-lens-ring__drift {
+  transform-origin: 500px 500px;
+  animation: heroLensIrisDrift 120s linear infinite;
+}
+
+@keyframes heroLensIrisDrift {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-lens-ring__label {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  fill: rgba(248, 218, 174, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-lens-ring__label--muted {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  fill: rgba(244, 206, 152, 0.44);
+}
+
+@media (max-width: 640px) {
+  .hero-lens-ring {
+    inset: -13%;
+  }
+
+  .hero-lens-ring__label {
+    font-size: 16px;
+  }
+
+  .hero-lens-ring__label--muted {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-lens-ring__drift {
+    animation: none;
+  }
+}
+
+/* Fine 35mm cinema grain uniting Hero with Work, About & Contact */
+.hero-bg__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: radial-gradient(rgba(255, 244, 224, 0.8) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+/* Authentic 16fps 35mm old-film overlay canvas over the hero opening title card */
+.hero-bg__flicker {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.hero-bg__flicker-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg__flicker {
+    display: none;
+  }
 }
 
 /* Portal Shockwave Rings, Floating Light Motes & Sunlit Peach-Ivory Bloom */
@@ -370,15 +469,15 @@
   will-change: transform, opacity;
 }
 
-/* Decorative Corner Markers */
+/* Brushed-brass cinema viewfinder corner brackets */
 .hero-bg__corner {
   position: absolute;
   width: clamp(18px, 1.45vw, 32px);
   height: clamp(18px, 1.45vw, 32px);
   z-index: 6;
   pointer-events: none;
-  opacity: 0.85;
-  border-color: #eaeaea;
+  opacity: 0.72;
+  border-color: rgba(240, 198, 142, 0.58);
   border-style: solid;
   border-width: 0;
   border-radius: 0;
@@ -387,29 +486,56 @@
 .hero-bg__corner--tl {
   top: calc(var(--safe-top) + clamp(14px, 1.35vw, 32px));
   left: calc(var(--safe-left) + clamp(14px, 1.35vw, 32px));
-  border-top-width: 2px;
-  border-left-width: 2px;
+  border-top-width: 1px;
+  border-left-width: 1px;
 }
 
 .hero-bg__corner--tr {
   top: calc(var(--safe-top) + clamp(14px, 1.35vw, 32px));
   right: calc(var(--safe-right) + clamp(14px, 1.35vw, 32px));
-  border-top-width: 2px;
-  border-right-width: 2px;
+  border-top-width: 1px;
+  border-right-width: 1px;
 }
 
 .hero-bg__corner--bl {
   bottom: calc(var(--safe-bottom) + clamp(14px, 1.35vw, 32px));
   left: calc(var(--safe-left) + clamp(14px, 1.35vw, 32px));
-  border-bottom-width: 2px;
-  border-left-width: 2px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
 }
 
 .hero-bg__corner--br {
   bottom: calc(var(--safe-bottom) + clamp(14px, 1.35vw, 32px));
   right: calc(var(--safe-right) + clamp(14px, 1.35vw, 32px));
-  border-bottom-width: 2px;
-  border-right-width: 2px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.hero-bg__frame-tag {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + clamp(18px, 1.6vw, 38px));
+  z-index: 6;
+  pointer-events: none;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 232, 214, 0.52);
+  white-space: nowrap;
+}
+
+.hero-bg__frame-tag--bl {
+  left: calc(var(--safe-left) + clamp(38px, 3.2vw, 72px));
+}
+
+.hero-bg__frame-tag--br {
+  right: calc(var(--safe-right) + clamp(38px, 3.2vw, 72px));
+}
+
+@media (max-width: 640px) {
+  .hero-bg__frame-tag {
+    display: none;
+  }
 }
 
 /* Portrait tablet & mobile: center orange halo directly behind the character's head/visor */

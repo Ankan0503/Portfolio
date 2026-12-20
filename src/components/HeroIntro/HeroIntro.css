@@ -44,18 +44,19 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: #ff7518;
+  background-color: #f0b26d;
+  box-shadow: 0 0 10px rgba(240, 178, 109, 0.55);
   flex-shrink: 0;
 }
 
 .hero-intro__label {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 600;
-  font-size: 14px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 11px;
   line-height: 1.2;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #ff7518;
+  color: #f0b26d;
 }
 
 /* Description paragraph */
@@ -65,9 +66,9 @@
   font-family: 'DM Sans', sans-serif;
   font-weight: 400;
   font-size: 15px;
-  line-height: 1.7;
-  color: #d6d1cc;
-  text-shadow: 0 1px 10px rgba(11, 11, 13, 0.65);
+  line-height: 1.66;
+  color: rgba(244, 235, 224, 0.8);
+  text-shadow: 0 2px 12px rgba(9, 8, 7, 0.72);
 }
 
 /* CTA Button Row */
@@ -84,47 +85,47 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  padding: 15px 23px;
-  border-radius: 3px;
+  padding: 15px 22px;
+  border-radius: 4px;
   cursor: pointer;
   user-select: none;
   box-sizing: border-box;
   transition:
-    background-color 250ms ease,
-    border-color 250ms ease,
-    color 250ms ease;
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
 }
 
 .hero-intro__cta:focus-visible {
-  outline: 2px solid #ff8a32;
+  outline: 2px solid #f0b26d;
   outline-offset: 3px;
 }
 
 /* Primary CTA: EXPLORE MY WORK */
 .hero-intro__cta--primary {
-  background-color: #ff7518;
-  border: 1px solid #ff7518;
-  color: #0b0b0d;
-  font-weight: 700;
+  background-color: #df9e54;
+  border: 1px solid #df9e54;
+  color: #140d07;
+  font-weight: 600;
 }
 
 .hero-intro__cta--primary:hover {
-  background-color: #ff8a32;
-  border-color: #ff8a32;
+  background-color: #f0be7a;
+  border-color: #f0be7a;
 }
 
 .hero-intro__cta-arrow {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  transition: transform 250ms ease;
+  transition: transform 240ms ease;
 }
 
 .hero-intro__cta--primary:hover .hero-intro__cta-arrow {
@@ -133,15 +134,15 @@
 
 /* Secondary CTA: LET'S CONNECT */
 .hero-intro__cta--secondary {
-  background-color: transparent;
-  border: 1px solid rgba(245, 241, 232, 0.45);
-  color: #f5f1e8;
-  font-weight: 600;
+  background-color: rgba(14, 11, 9, 0.36);
+  border: 1px solid rgba(244, 232, 214, 0.38);
+  color: #f6ede0;
+  font-weight: 500;
 }
 
 .hero-intro__cta--secondary:hover {
-  border-color: #ff7518;
-  color: #ff8a32;
+  border-color: rgba(240, 178, 109, 0.85);
+  color: #f0b26d;
 }
 
 /* ==========================================================================

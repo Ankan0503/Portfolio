@@ -1,5 +1,7 @@
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useHeroScroll } from '../../context/HeroScrollContext';
+import { ApertureLensRing } from './ApertureLensRing';
+import { OldFilmOverlay } from './OldFilmOverlay';
 
 /**
  * Reusable Phase 1 HeroBackground component.
@@ -64,10 +66,19 @@ export function HeroBackground({ children, className = '' }) {
         }}
         aria-hidden="true"
       >
-        <div className="hero-bg__halo" />
+        <div className="hero-bg__halo">
+          <ApertureLensRing scrollProgress={progress} />
+        </div>
       </motion.div>
 
-      {/* Four minimal corner brackets */}
+      {/* Subtle 35mm film grain matching Work, About & Contact */}
+      <motion.div
+        className="hero-bg__grain"
+        style={{ opacity: baseLayersOpacity }}
+        aria-hidden="true"
+      />
+
+      {/* Four minimal brushed-brass cinema viewfinder corner brackets */}
       <motion.div
         className="hero-bg__corner hero-bg__corner--tl"
         style={{ opacity: cornerOpacity, scale: cornerScale }}
@@ -88,6 +99,31 @@ export function HeroBackground({ children, className = '' }) {
         style={{ opacity: cornerOpacity, scale: cornerScale }}
         aria-hidden="true"
       />
+
+      {/* Quiet opening-reel frame markings */}
+      <motion.div
+        className="hero-bg__frame-tag hero-bg__frame-tag--bl"
+        style={{ opacity: cornerOpacity }}
+        aria-hidden="true"
+      >
+        35MM · 24FPS
+      </motion.div>
+      <motion.div
+        className="hero-bg__frame-tag hero-bg__frame-tag--br"
+        style={{ opacity: cornerOpacity }}
+        aria-hidden="true"
+      >
+        REEL 01 · KOLKATA
+      </motion.div>
+
+      {/* Authentic flickering 35mm old-film overlay (flashes, grain, scratches, dust, hairs & light leaks) */}
+      <motion.div
+        className="hero-bg__flicker"
+        style={{ opacity: baseLayersOpacity }}
+        aria-hidden="true"
+      >
+        <OldFilmOverlay className="hero-bg__flicker-canvas" scrollProgress={progress} />
+      </motion.div>
 
       {children}
     </main>
